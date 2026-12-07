@@ -2,7 +2,7 @@
 
 ## Indonesia-First Consumer Intelligence & Evidence-Based Reality Check Affiliate System
 
-**Versi:** 5.0 — Evidence-Based Consumer Intelligence  
+**Versi:** 5.1 — Product Value & Problem Solving Intelligence  
 **Status:** Blueprint arsitektur dan kontrak produk  
 **Bahasa utama:** Bahasa Indonesia  
 **Target implementasi awal:** Python + Gradio, dengan arsitektur data yang siap dipindahkan ke database relasional.
@@ -387,7 +387,7 @@ Sebelum import:
 - Satu evidence dapat terkait ke beberapa finding.
 - Satu publication harus menunjuk ke versi data dan riset yang digunakan.
 
-### 7.3 Kontrak JSON pertukaran — versi 1.0
+### 7.3 Kontrak JSON pertukaran — versi 1.2
 
 Schema JSON kanonis untuk output NotebookLM ditetapkan dalam dokumen [NotebookLM Synthesis Prompt v1.2](NotebookLM/NotebookLM_Synthesis_Prompt_v1.1.md), bukan pada contoh JSON parsial di blueprint ini.
 
