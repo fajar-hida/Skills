@@ -4,7 +4,7 @@
 **Versi:** 1.0  
 **Bahasa:** Indonesia  
 **Status:** Panduan operasional  
-**Berlaku untuk:** SidePanel Skills 01–04, Google AI Mode Master Prompt 4.0, NotebookLM Synthesis Prompt 1.1, dan Canonical Data Contract 1.0  
+**Berlaku untuk:** SidePanel Skills 01–04, Google AI Mode Master Prompt 4.1, NotebookLM Synthesis Prompt 1.1, dan Canonical Data Contract 1.1  
 **Repository:** https://github.com/fajar-hida/Skills/tree/main/Research
 
 ---
@@ -32,7 +32,7 @@ Kedua jalur digabungkan di **NotebookLM**. Hasil NotebookLM adalah draft sintesi
 | Skill 03 | [03-shopee-review-auditor.md](SidePanel/03-shopee-review-auditor.md) | Mengaudit dataset review |
 | Skill 04 | [04-shopee-review-exporter.md](SidePanel/04-shopee-review-exporter.md) | Membuat export package dan Evidence Mapping |
 | Panduan SidePanel | [SidePanel README](SidePanel/README.md) | Petunjuk ringkas penggunaan empat skill |
-| Riset AI Mode | [Master_Prompt.md](ModeAI/Master_Prompt.md) | Riset independen dan AI Mode handoff |
+| Riset AI Mode | [ModeAI_Master_Prompt_4.1_Product_Value_Intelligence.md](ModeAI/ModeAI_Master_Prompt_4.1_Product_Value_Intelligence.md) | Riset independen dan AI Mode handoff |
 | Prompt NotebookLM | [NotebookLM_Synthesis_Prompt_v1.1.md](NotebookLM/NotebookLM_Synthesis_Prompt_v1.1.md) | Mengubah seluruh input menjadi JSON sintesis |
 
 **Urutan otoritas:** Canonical Data Contract mengatur kontrak lintas tahap. Skill dan prompt mengatur pelaksanaan masing-masing tahap. Jika ada perbedaan instruksi, jangan menebak atau mengubah data mentah; catat konflik dan minta pemeriksaan.
@@ -51,7 +51,7 @@ Kedua jalur digabungkan di **NotebookLM**. Hasil NotebookLM adalah draft sintesi
                   /          \
                  v            v
        Skill 02 — Extractor   Google AI Mode
-                 |            Master Prompt 4.0
+                 |            Master Prompt 4.1
                  v            |
           Review CSV +        v
           Metadata       AI Mode Research Dossier
@@ -93,7 +93,7 @@ Tahap AI Mode dapat berjalan setelah Product Manifest tersedia, bersamaan dengan
 
 - Google Chrome dengan akses ke listing Shopee yang akan diteliti.
 - Gemini in Chrome / Side Panel yang dapat menjalankan Custom Skills.
-- Google Search AI Mode untuk menjalankan Master Prompt 4.0.
+- Google Search AI Mode untuk menjalankan Master Prompt 4.1.
 - Google NotebookLM untuk menggabungkan dokumen sumber.
 - Penyimpanan lokal atau folder proyek untuk menyimpan seluruh output.
 
@@ -356,12 +356,12 @@ Pastikan output berisi:
 
 ## 6. Jalur B — Riset independen Google AI Mode
 
-Jalur ini dapat dimulai setelah Product Manifest tersedia. Master Prompt 4.0 menggunakan Manifest sebagai referensi listing, bukan sebagai fakta yang telah diverifikasi.
+Jalur ini dapat dimulai setelah Product Manifest tersedia. Master Prompt 4.1 menggunakan Manifest sebagai referensi listing, bukan sebagai fakta yang telah diverifikasi.
 
-### Tahap 5 — Jalankan Master Prompt 4.0
+### Tahap 5 — Jalankan Master Prompt 4.1
 
 1. Buka Google Search AI Mode.
-2. Ambil isi file [Master_Prompt.md](ModeAI/Master_Prompt.md) dari repository.
+2. Ambil isi file [ModeAI_Master_Prompt_4.1_Product_Value_Intelligence.md](ModeAI/ModeAI_Master_Prompt_4.1_Product_Value_Intelligence.md) dari repository.
 3. Salin seluruh prompt yang berlaku, termasuk bagian output dan Canonical Data Contract handoff.
 4. Berikan Product Manifest v2.0 yang berasal dari Skill 01.
 5. Tambahkan konteks pengguna bila tersedia: kebutuhan, skenario pemakaian, batas anggaran, lokasi penggunaan, dan prioritas.
@@ -371,7 +371,7 @@ Jalur ini dapat dimulai setelah Product Manifest tersedia. Master Prompt 4.0 men
 Gunakan perintah awal berikut setelah prompt dan Manifest diberikan:
 
 ~~~text
-Lakukan penelitian lengkap untuk satu listing ini berdasarkan Master Prompt 4.0.
+Lakukan penelitian lengkap untuk satu listing ini berdasarkan Master Prompt 4.1.
 Gunakan Product Manifest sebagai referensi awal, bukan sebagai fakta terverifikasi.
 Verifikasi identitas dan klaim melalui sumber independen.
 Pertahankan Source ID SRC-AI dan Evidence ID EV-AI yang stabil.
@@ -415,6 +415,8 @@ Periksa bahwa dossier memiliki:
 
 Jika bagian handoff tidak tersedia, jangan meminta NotebookLM mengarangnya. Perbaiki dossier AI Mode terlebih dahulu atau tandai data yang tidak tersedia.
 
+Quality gate Workstream G: pastikan `CAP-AI` (capability), `NEED-AI` (user need), `UP-AI` (user problem), `PRB-AI` (product limitation/defect), `MAP-AI` (mapping), dan `VAL-AI` (value/outcome) terpisah dengan evidence IDs valid. Jangan samakan user problem dengan product defect. Periksa statement class, confidence, mapping status, trade-off, dan buyer fit; jika bukti tidak tersedia, pertahankan UNKNOWN/UNVERIFIED dan catat open question.
+
 ## 7. Jalur C — Sintesis NotebookLM
 
 ### Tahap 6 — Siapkan satu NotebookLM untuk satu listing
@@ -432,7 +434,7 @@ Tambahkan sumber berikut:
 5. Provenance Register dan Evidence Mapping.
 6. Audit and Handoff Status.
 7. Coverage and Limitations.
-8. AI Mode Research Dossier dari Master Prompt 4.0.
+8. AI Mode Research Dossier dari Master Prompt 4.1.
 
 **Tambahan jika digunakan dalam riset:**
 
@@ -444,24 +446,24 @@ Tambahkan sumber berikut:
 
 Jangan menambahkan file instruksi sebagai bukti produk. Prompt NotebookLM adalah instruksi pemrosesan, bukan sumber fakta produk.
 
-### Tahap 7 — Jalankan NotebookLM Synthesis Prompt v1.1
+### Tahap 7 — Jalankan NotebookLM Synthesis Prompt v1.2
 
 1. Buka file [NotebookLM_Synthesis_Prompt_v1.1.md](NotebookLM/NotebookLM_Synthesis_Prompt_v1.1.md).
 2. Salin bagian prompt utama dan addendum Canonical Data Contract secara lengkap.
 3. Masukkan prompt ke NotebookLM sebagai instruksi untuk sintesis.
 4. Pastikan seluruh sumber listing yang benar sudah tersedia.
-5. Minta NotebookLM menghasilkan satu objek JSON sesuai schema v1.1.
+5. Minta NotebookLM menghasilkan satu objek JSON sesuai schema v1.2.
 
 Perintah eksekusi:
 
 ~~~text
 Lakukan sintesis untuk product_id ini saja.
-Gunakan seluruh sumber yang tersedia dan ikuti NotebookLM Synthesis Prompt v1.1
+Gunakan seluruh sumber yang tersedia dan ikuti NotebookLM Synthesis Prompt v1.2
 serta Canonical Data Contract v1.0.
 Pertahankan semua upstream Source ID dan Evidence ID.
 Gunakan evidence_mapping SidePanel yang disediakan oleh Exporter.
 Jangan mengarang bukti atau ID sumber.
-Keluarkan tepat satu objek JSON valid sesuai schema_version 1.1,
+Keluarkan tepat satu objek JSON valid sesuai schema_version 1.2,
 tanpa Markdown fence atau teks di luar JSON.
 ~~~
 
@@ -469,7 +471,7 @@ Simpan hasil sebagai P001_notebooklm_synthesis.json.
 
 ### Tahap 8 — Periksa hasil sintesis
 
-NotebookLM menghasilkan draft. Sebelum digunakan lebih lanjut, lakukan pemeriksaan:
+NotebookLM menghasilkan draft schema v1.2. Pastikan object `product_value_problem_solving_intelligence` hadir dan ID Workstream G tetap utuh. Sebelum digunakan lebih lanjut, lakukan pemeriksaan:
 
 - [ ] Output dapat diparse sebagai JSON standar.
 - [ ] schema_version bernilai 1.1.
@@ -570,6 +572,6 @@ Jangan memperbarui satu skill secara terpisah jika perubahan tersebut memengaruh
 - [Research folder](https://github.com/fajar-hida/Skills/tree/main/Research)
 - [Canonical Data Contract v1.0](Canonical_Data_Contract_v1.0.md)
 - [SidePanel Skills](SidePanel/README.md)
-- [Master Prompt 4.0](ModeAI/Master_Prompt.md)
-- [NotebookLM Synthesis Prompt v1.1](NotebookLM/NotebookLM_Synthesis_Prompt_v1.1.md)
+- [Master Prompt 4.1](ModeAI/ModeAI_Master_Prompt_4.1_Product_Value_Intelligence.md)
+- [NotebookLM Synthesis Prompt v1.2](NotebookLM/NotebookLM_Synthesis_Prompt_v1.1.md)
 - [Web App Blueprint v5.0](dokumentasi_rencana_web_app.md)
