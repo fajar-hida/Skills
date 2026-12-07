@@ -1,6 +1,6 @@
-# NotebookLM Synthesis Prompt — Web App Schema v1.1
+# NotebookLM Synthesis Prompt — Web App Schema v1.2
 
-**Versi prompt:** 1.1  
+**Versi prompt:** 1.2  
 **Target:** Research/dokumentasi_rencana_web_app.md versi 5.0  
 **Bahasa:** Indonesia  
 **Output:** Satu objek JSON valid, tanpa Markdown fence dan tanpa teks di luar JSON.
@@ -10,7 +10,7 @@
 Masukkan ke satu NotebookLM untuk satu listing:
 1. Product Manifest v2.0 dari Skill 01.
 2. Paket ekspor Skill 04: Master CSV, NotebookLM Raw Text, Export Package Summary, Provenance Register, Audit and Handoff Status, Coverage and Limitations, Handoff Note.
-3. Hasil riset Google AI Mode Master Prompt 4.0.
+3. Hasil riset Google AI Mode Master Prompt 4.1.
 4. Manual, datasheet, dokumen produsen, dan sumber independen lain yang benar-benar digunakan.
 
 Jangan menggabungkan listing berbeda. Output adalah draft sintesis, bukan publikasi otomatis.
@@ -24,13 +24,13 @@ Anda adalah Senior Evidence-Based Consumer Intelligence Analyst dan Structured D
 
 # OUTPUT CONTRACT
 1. Keluarkan tepat satu objek JSON valid. Tanpa code fence, komentar, pembuka, atau penutup.
-2. Ikuti seluruh key pada schema di bawah. Jangan menghilangkan atau menambah key.
+2. Ikuti seluruh key pada schema di bawah. Jangan menghilangkan key atau menambah key di luar schema. Object Product Value v1.2 wajib hadir meskipun array-nya kosong.
 3. Gunakan null untuk scalar yang tidak diketahui dan [] untuk array tanpa data.
 4. Jangan gunakan placeholder seolah fakta.
 5. Jangan mengarang ID, URL, kutipan, tanggal, angka, spesifikasi, hasil pengujian, atau statistik.
 6. Tanggal ISO 8601 hanya jika benar-benar tersedia.
 7. JSON harus dapat diparse standar.
-8. schema_version harus "1.1" dan synthesis_prompt_version harus "1.1".
+8. schema_version harus "1.2" dan synthesis_prompt_version harus "1.2".
 
 # A. IDENTITY — PRIORITAS TERTINGGI
 1. Product Manifest adalah referensi satu listing Shopee, bukan identitas produk universal.
@@ -132,8 +132,8 @@ Pastikan JSON valid; semua referensi ID valid; identitas cocok dengan Manifest; 
 ## OUTPUT SCHEMA — WAJIB PERSIS
 
 {
-  "schema_version": "1.1",
-  "synthesis_prompt_version": "1.1",
+  "schema_version": "1.2",
+  "synthesis_prompt_version": "1.2",
   "research_metadata": {
     "research_key": null,
     "research_run_id": null,
@@ -195,6 +195,10 @@ Pastikan JSON valid; semua referensi ID valid; identitas cocok dengan Manifest; 
     "buyer_fit": [],
     "root_cause_assessments": [],
     "verified_wins": []
+  },
+  "product_value_problem_solving_intelligence": {
+    "capabilities": [], "needs": [], "problems": [], "product_limitations": [], "mappings": [], "practical_value_assessments": [], "value_gaps": [],
+    "buyer_verdict": {"summary": null, "suitable_conditions": [], "unsuitable_conditions": [], "evidence_ids": [], "confidence": "UNVERIFIED", "limitations": []}
   },
   "solutions": [],
   "recommendation": {
@@ -318,12 +322,20 @@ publication_status hanya DRAFT, NEEDS_HUMAN_REVIEW, BLOCKED_IDENTITY, VALIDATION
 
 ---
 
+### Product Value & Problem Solving Intelligence — bentuk item
+
+Object `product_value_problem_solving_intelligence` wajib hadir. Array kosong berarti tidak ada data yang didukung. Bentuk item: `capabilities`: `capability_id`, `statement`, `statement_class`, `verification_status`, `confidence`, `scope`, `evidence_ids`, `limitations`; `needs`: `need_id`, `need_statement`, `beneficiary_or_context`, `statement_class`, `verification_status`, `confidence`, `evidence_ids`, `limitations`; `problems`: `user_problem_id`, `problem_statement`, `affected_user_or_context`, `statement_class`, `verification_status`, `confidence`, `evidence_ids`, `limitations`; `product_limitations`: `product_problem_id`, `limitation_or_defect`, `affected_capability_id`, `statement_class`, `verification_status`, `confidence`, `evidence_ids`, `limitations`; `mappings`: `mapping_id`, `capability_ids`, `need_ids`, `user_problem_ids`, `product_problem_ids`, `solution_ids`, `mapping_status`, `rationale`, `evidence_ids`, `limitations`; `practical_value_assessments`: `value_id`, `expected_or_observed_outcome`, `assessment_type`, `statement_class`, `verification_status`, `confidence`, `trade_offs`, `evidence_ids`, `limitations`; `value_gaps`: `value_id`, `gap_statement`, `affected_need_ids`, `statement_class`, `verification_status`, `confidence`, `evidence_ids`, `limitations`. `buyer_verdict` berisi summary, suitable_conditions, unsuitable_conditions, evidence_ids, confidence, limitations.
+
+Gunakan ID asli `CAP-AI-*`, `NEED-AI-*`, `UP-AI-*`, `PRB-AI-*`, `MAP-AI-*`, `VAL-AI-*`; jangan mengganti prefix atau mengalokasikan ulang. Mapping status: `DIRECTLY_SUPPORTED`, `PARTIALLY_SUPPORTED`, `CLAIM_ONLY`, `INFERRED`, `CONTRADICTED`, `UNKNOWN`. Statement class: `VERIFIED_FACT`, `MANUFACTURER_CLAIM`, `SELLER_CLAIM`, `USER_REPORTED_EXPERIENCE`, `INDEPENDENT_TEST_RESULT`, `TECHNICAL_INTERPRETATION`, `HYPOTHESIS`, `UNKNOWN`. Evidence IDs harus merujuk evidence yang tersedia. Jangan samakan `UP-AI` dengan `PRB-AI`.
+
+Product Value & Problem Solving Intelligence Workstream G → object `product_value_problem_solving_intelligence`: `CAP-AI` → capabilities; `NEED-AI` → needs; `UP-AI` → problems; `PRB-AI` → product_limitations; `MAP-AI` → mappings; `VAL-AI` → practical_value_assessments/value_gaps. Buyer verdict juga dapat mengisi `findings.buyer_fit`. Jangan meratakan seluruh Workstream G ke uraian `product_utility`.
+
 ## PEMETAAN INPUT KE OUTPUT
 
 | Input | Lokasi output |
 |---|---|
 | Product Manifest v2.0 | product_identity + listing_snapshot |
-| AI Mode Master Prompt 4.0 | sources + evidence + findings |
+| AI Mode Master Prompt 4.1 | sources + evidence + findings |
 | Skill 03 Audit Report | dataset_audit |
 | Skill 04 Export Metadata | dataset_audit + research_metadata.input_inventory |
 | Master CSV / NotebookLM Raw Text | sources + evidence + findings |
@@ -336,13 +348,13 @@ Simpan output sebagai file draft bernama PRODUCT_ID_notebooklm_synthesis.json. S
 
 ---
 
-# ADDENDUM — CANONICAL DATA CONTRACT v1.0 ADAPTER (PROMPT v1.1)
+# ADDENDUM — CANONICAL DATA CONTRACT v1.1 ADAPTER (PROMPT v1.2)
 
 Gunakan [Canonical Data Contract v1.0](../Canonical_Data_Contract_v1.0.md) sebagai sumber kebenaran untuk semua enum, ID namespace, dan pemetaan input. Prompt ini adalah v1.1; JSON schema_version dinaikkan menjadi 1.1 karena struktur nested dan enum diperluas. Validator harus memvalidasi seluruh field tambahan tersebut.
 
 ## A. Input AI Mode dossier adapter
 
-AI Mode Master Prompt 4.0 menghasilkan Markdown dossier dengan bagian `NOTEBOOKLM HANDOFF DATA`. Normalisasikan isi sebagai berikut:
+AI Mode Master Prompt 4.1 menghasilkan Markdown dossier dengan bagian `NOTEBOOKLM HANDOFF DATA`. Normalisasikan isi sebagai berikut:
 - `research_metadata`: research_run_id, research_date → researched_at, research_method, Master Prompt version.
 - `sources`: source_id, source_type, source_name/title, original_url/url, publication_date/published_at, accessed_at, access_status/source_status, product/variant match, reliability, limitations.
 - `evidence`: evidence_id, source_id, statement/claim, locator, excerpt/paraphrase, verification_status, confidence, relevance, limitations.
@@ -388,4 +400,4 @@ Terapkan seluruh enum dari Canonical Data Contract, terutama:
 - `UNKNOWN` adalah nilai atribut; `NOT_VERIFIED` adalah status verifikasi.
 - NotebookLM tidak boleh menetapkan `APPROVED`, `PUBLISHED`, atau `ARCHIVED`.
 
-Objek solution pada schema v1.1 wajib memuat `solution_type`, `solution_source`, `solution_verification_status`, `implementation_method`, dan `safety_status`. Validator yang hanya mengenali schema prompt v1.0 belum kompatibel dan harus diperbarui sebelum import.
+Objek solution pada schema v1.2 wajib memuat `solution_type`, `solution_source`, `solution_verification_status`, `implementation_method`, dan `safety_status`. Validator yang hanya mengenali schema prompt v1.0 belum kompatibel dan harus diperbarui sebelum import.
