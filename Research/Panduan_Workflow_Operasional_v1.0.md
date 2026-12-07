@@ -4,7 +4,7 @@
 **Versi:** 1.0  
 **Bahasa:** Indonesia  
 **Status:** Panduan operasional  
-**Berlaku untuk:** SidePanel Skills 01–04, Google AI Mode Master Prompt 4.1, NotebookLM Synthesis Prompt 1.1, dan Canonical Data Contract 1.1  
+**Berlaku untuk:** SidePanel Skills 01–04, Google AI Mode Master Prompt 4.1, NotebookLM Synthesis Prompt 1.2, dan Canonical Data Contract 1.1  
 **Repository:** https://github.com/fajar-hida/Skills/tree/main/Research
 
 ---
@@ -73,7 +73,7 @@ Kedua jalur digabungkan di **NotebookLM**. Hasil NotebookLM adalah draft sintesi
                    DUA JALUR INPUT      |
                                         v
                               NotebookLM
-                         Synthesis Prompt v1.1
+                         Synthesis Prompt v1.2
                                         |
                                         v
                           JSON Synthesis v1.1
@@ -309,7 +309,7 @@ Konsolidasikan seluruh input yang saya berikan untuk product_id ini.
 Pertahankan Product Manifest, header CSV kanonis, original_text,
 provenance, hasil audit, coverage, dan seluruh keterbatasan.
 Buat Master CSV, NotebookLM Raw Text, Export Package Summary,
-Provenance Register, dan evidence_mapping sesuai Canonical Data Contract v1.0.
+Provenance Register, dan evidence_mapping sesuai Canonical Data Contract v1.1.
 Jangan mengubah atau mengarang ID.
 ~~~
 
@@ -459,7 +459,7 @@ Perintah eksekusi:
 ~~~text
 Lakukan sintesis untuk product_id ini saja.
 Gunakan seluruh sumber yang tersedia dan ikuti NotebookLM Synthesis Prompt v1.2
-serta Canonical Data Contract v1.0.
+serta Canonical Data Contract v1.1.
 Pertahankan semua upstream Source ID dan Evidence ID.
 Gunakan evidence_mapping SidePanel yang disediakan oleh Exporter.
 Jangan mengarang bukti atau ID sumber.
@@ -474,8 +474,8 @@ Simpan hasil sebagai P001_notebooklm_synthesis.json.
 NotebookLM menghasilkan draft schema v1.2. Pastikan object `product_value_problem_solving_intelligence` hadir dan ID Workstream G tetap utuh. Sebelum digunakan lebih lanjut, lakukan pemeriksaan:
 
 - [ ] Output dapat diparse sebagai JSON standar.
-- [ ] schema_version bernilai 1.1.
-- [ ] synthesis_prompt_version bernilai 1.1.
+- [ ] schema_version bernilai 1.2.
+- [ ] synthesis_prompt_version bernilai 1.2.
 - [ ] product_identity.product_id sama dengan Manifest dan export package.
 - [ ] Listing identity dan canonical identity tidak tercampur.
 - [ ] Semua Source ID dan Evidence ID merujuk ke input yang tersedia.
@@ -570,7 +570,7 @@ Jangan memperbarui satu skill secara terpisah jika perubahan tersebut memengaruh
 ## 12. Referensi repository
 
 - [Research folder](https://github.com/fajar-hida/Skills/tree/main/Research)
-- [Canonical Data Contract v1.0](Canonical_Data_Contract_v1.0.md)
+- [Canonical Data Contract v1.1](Canonical_Data_Contract_v1.0.md)
 - [SidePanel Skills](SidePanel/README.md)
 - [Master Prompt 4.1](ModeAI/ModeAI_Master_Prompt_4.1_Product_Value_Intelligence.md)
 - [NotebookLM Synthesis Prompt v1.2](NotebookLM/NotebookLM_Synthesis_Prompt_v1.1.md)
