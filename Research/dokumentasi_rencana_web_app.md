@@ -46,7 +46,7 @@ Aplikasi bukan laboratorium pengujian produk, lembaga sertifikasi, layanan diagn
 
 ### 2.1 Pipeline riset
 
-1. **Google AI Mode — Master Prompt 4.0:** riset independen lintas platform, identitas produk, spesifikasi produsen, pengalaman penggunaan, kegagalan, solusi, pesaing, dan kecocokan pembeli.
+1. **Google AI Mode — Master Prompt 4.1:** riset independen lintas platform, identitas produk, spesifikasi produsen, pengalaman penggunaan, kegagalan, solusi, pesaing, dan kecocokan pembeli.
 2. **Chrome Side Panel — Skill 01 Product Profiler:** menangkap snapshot satu listing Shopee ke Product Manifest.
 3. **Chrome Side Panel — Skill 02 Review Extractor:** mengekstrak data ulasan mentah sesuai kontrak CSV, tanpa membuat analisis kualitas atau rekomendasi.
 4. **Chrome Side Panel — Skill 03 Review Auditor:** memeriksa konsistensi identitas, provenance, record, duplikasi, dan cakupan dataset.
@@ -58,7 +58,7 @@ Aplikasi bukan laboratorium pengujian produk, lembaga sertifikasi, layanan diagn
 
 ### 2.2 Diagram alur
 
-    [Google AI Mode / Master Prompt 4.0] ----> [Research Sources]
+    [Google AI Mode / Master Prompt 4.1] ----> [Research Sources]
                                                     |
     [Skill 01 Product Profiler] ----------------> [Product Manifest]
                                                     |
@@ -283,7 +283,7 @@ Banyak review yang menyalin pola kalimat atau berasal dari konteks yang sama tid
 
 NotebookLM menghasilkan **draft sintesis JSON** yang mengikuti kontrak Web App. Prompt operasional lengkap dan schema kanonis dipisahkan ke dokumen khusus agar dapat disalin ke NotebookLM tanpa mengambil instruksi yang bersifat dokumentasi aplikasi.
 
-**Prompt kanonis:** [NotebookLM Synthesis Prompt v1.1](NotebookLM/NotebookLM_Synthesis_Prompt_v1.1.md)
+**Prompt kanonis:** [NotebookLM Synthesis Prompt v1.2](NotebookLM/NotebookLM_Synthesis_Prompt_v1.1.md)
 
 ### 6.1 Input wajib
 
@@ -291,7 +291,7 @@ Untuk satu proses sintesis satu listing, masukkan:
 
 1. Product Manifest v2.0 dari Skill 01.
 2. Paket ekspor Skill 04: Master CSV, NotebookLM Raw Text, Export Package Summary, Provenance Register, Audit and Handoff Status, Coverage and Limitations, dan Handoff Note jika tersedia.
-3. Hasil riset Google AI Mode dengan Master Prompt 4.0.
+3. Hasil riset Google AI Mode dengan Master Prompt 4.1.
 4. Dokumen resmi produsen, manual, datasheet, pengujian independen, atau sumber pendukung lain yang benar-benar digunakan.
 
 Jangan mencampur listing berbeda. Jika sumber beberapa listing terlanjur berada dalam notebook yang sama, NotebookLM harus melaporkan konflik identitas dan tidak menyintesisnya sebagai satu produk.
@@ -311,7 +311,7 @@ Jangan mencampur listing berbeda. Jika sumber beberapa listing terlanjur berada 
 
 ### 6.3 Output yang diharapkan
 
-NotebookLM mengeluarkan satu objek JSON dengan schema_version 1.1. Objek mencakup:
+NotebookLM mengeluarkan satu objek JSON dengan schema_version 1.2. Objek mencakup:
 
 - research_metadata dan input_inventory;
 - product_identity dan listing_snapshot;
@@ -326,6 +326,24 @@ NotebookLM mengeluarkan satu objek JSON dengan schema_version 1.1. Objek mencaku
 Jika data tidak tersedia, gunakan null atau array kosong. Jangan mengisi field agar tampak lengkap. Prompt kanonis mendefinisikan struktur lengkap setiap objek, enum status, aturan referensi, dan quality gate.
 
 ### 6.4 File output dan handoff
+
+### 6.5 Product Value & Problem Solving Intelligence — Master Prompt 4.1
+
+NotebookLM v1.2 wajib mempertahankan Workstream G dalam object `product_value_problem_solving_intelligence`, bukan meratakannya ke `findings.product_utility`.
+
+| ID AI Mode | Field JSON | Definisi |
+|---|---|---|
+| `CAP-AI-*` | `capabilities[]` | Kapabilitas produk; bukan bukti outcome dengan sendirinya |
+| `NEED-AI-*` | `needs[]` | Kebutuhan pengguna |
+| `UP-AI-*` | `problems[]` | Masalah pengguna |
+| `PRB-AI-*` | `product_limitations[]` | Keterbatasan/defect produk yang memiliki bukti |
+| `MAP-AI-*` | `mappings[]` | Relasi capability–need–problem–solution dengan status dukungan |
+| `VAL-AI-*` | `practical_value_assessments[]` / `value_gaps[]` | Nilai, outcome, trade-off, dan gap |
+
+`buyer_verdict` menyimpan fit bersyarat, kondisi cocok/tidak cocok, evidence IDs, confidence, dan limitations. Setiap record mempertahankan upstream ID, statement class, verification status, confidence, scope, Source/Evidence IDs, dan limitations. Jangan samakan user problem dengan product defect.
+
+Schema v1.1 → v1.2 menambah object ini. Validator memeriksa object, array, enum, keunikan ID, Evidence ID, dan provenance. Data historis v1.1 tidak ditimpa; migration terpisah dapat mengisi array kosong tanpa merekonstruksi data.
+
 
 Simpan hasil sebagai file draft bernama `PRODUCT_ID_notebooklm_synthesis.json`. Nama tersebut adalah pola penamaan, bukan ID baru. Simpan semua input mentah secara terpisah.
 
@@ -371,7 +389,7 @@ Sebelum import:
 
 ### 7.3 Kontrak JSON pertukaran — versi 1.0
 
-Schema JSON kanonis untuk output NotebookLM ditetapkan dalam dokumen [NotebookLM Synthesis Prompt v1.1](NotebookLM/NotebookLM_Synthesis_Prompt_v1.1.md), bukan pada contoh JSON parsial di blueprint ini.
+Schema JSON kanonis untuk output NotebookLM ditetapkan dalam dokumen [NotebookLM Synthesis Prompt v1.2](NotebookLM/NotebookLM_Synthesis_Prompt_v1.1.md), bukan pada contoh JSON parsial di blueprint ini.
 
 Kontrak tersebut adalah sumber kebenaran untuk:
 - nama dan struktur seluruh key;
@@ -659,7 +677,7 @@ Struktur modul yang disarankan:
 - [ ] Tetapkan identity resolution dan aturan varian.
 
 ### Fase 2 — Pipeline riset
-- [ ] Gunakan Master Prompt 4.0.
+- [ ] Gunakan Master Prompt 4.1.
 - [ ] Jalankan SidePanel Skill 01–04.
 - [ ] Simpan raw export dan audit report.
 - [ ] Finalisasi prompt NotebookLM sesuai kontrak schema.
@@ -741,15 +759,15 @@ Perubahan terpenting dari versi 4.0 adalah bahwa **bukti, identitas listing, pro
 
 ---
 
-## 17. Canonical Data Contract v1.0 — Normative Cross-Pipeline Standard
+## 17. Canonical Data Contract v1.1 — Normative Cross-Pipeline Standard
 
-Dokumen normatif: [Canonical Data Contract v1.0](Canonical_Data_Contract_v1.0.md).
+Dokumen normatif: [Canonical Data Contract v1.1](Canonical_Data_Contract_v1.0.md).
 
 ### 17.1 Source of truth
 Kontrak kanonis menetapkan identity model, Source/Evidence ID namespace, deterministic SidePanel evidence mapping, source type, verification, audit, export readiness, coverage, solution taxonomy, recommendation, dan publication status. Prompt/skill tidak boleh mendefinisikan enum yang bertentangan. Bila ada konflik, pertahankan raw value dan tandai untuk review.
 
 ### 17.2 AI Mode adapter
-Master Prompt 4.0 tetap menghasilkan Markdown dossier untuk riset manusia, disertai `NOTEBOOKLM HANDOFF DATA` yang memuat research metadata, source registry, evidence registry, findings index, dan unresolved items. NotebookLM Prompt v1.1 mengubah dossier tersebut menjadi JSON canonical. Jangan mengharuskan AI Mode menghasilkan schema NotebookLM secara langsung.
+Master Prompt 4.1 tetap menghasilkan Markdown dossier untuk riset manusia, disertai `NOTEBOOKLM HANDOFF DATA` yang memuat research metadata, source registry, evidence registry, findings index, dan unresolved items. NotebookLM Prompt v1.1 mengubah dossier tersebut menjadi JSON canonical. Jangan mengharuskan AI Mode menghasilkan schema NotebookLM secara langsung.
 
 Pemetaan section Master Prompt ke JSON dan alias field diatur pada Canonical Data Contract §6 dan NotebookLM Prompt v1.1.
 
