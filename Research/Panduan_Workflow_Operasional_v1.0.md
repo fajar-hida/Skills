@@ -1,7 +1,7 @@
 # PANDUAN WORKFLOW OPERASIONAL
 ## Shopee Consumer Intelligence Research Pipeline
 
-**Versi:** 1.0  
+**Versi:** 1.1  
 **Bahasa:** Indonesia  
 **Status:** Panduan operasional  
 **Berlaku untuk:** SidePanel Skills 01–04, Google AI Mode Master Prompt 4.1, NotebookLM Synthesis Prompt 1.2, dan Canonical Data Contract 1.1  
