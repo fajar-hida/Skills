@@ -1,7 +1,7 @@
 # Shopee Consumer Research — Gemini in Chrome Skills
 
 **Dokumentasi pipeline:** SidePanel Skills v2.0  
-**Kompatibilitas riset lanjutan:** Google Search AI Mode Master Prompt 4.0  
+**Kompatibilitas riset lanjutan:** Google Search AI Mode Master Prompt 4.1  
 **Bahasa operasional:** Indonesia
 
 Paket ini berisi empat Custom Skill untuk membangun dataset penelitian konsumen dari satu listing Shopee. Pipeline memisahkan profiling listing, ekstraksi ulasan, audit integritas data, dan ekspor agar setiap tahap memiliki tanggung jawab yang jelas serta data tetap dapat ditelusuri.
@@ -23,7 +23,7 @@ Paket ini berisi empat Custom Skill untuk membangun dataset penelitian konsumen 
 - **Review Extractor** menyalin informasi dari kartu ulasan yang benar-benar terlihat. Ia tidak menilai kualitas produk.
 - **Review Auditor** memeriksa integritas dan keterlacakan dataset. Audit dataset bukan audit kualitas produk.
 - **Review Exporter** menggabungkan data yang tersedia tanpa mengubah teks asli atau menghilangkan temuan audit.
-- **Google Search AI Mode Master Prompt 4.0** menjalankan riset independen: verifikasi identitas kanonis, spesifikasi, klaim, pengalaman penggunaan, failure modes, DIY fixes, kompetitor, dan buyer fit.
+- **Google Search AI Mode Master Prompt 4.1** menjalankan riset independen: verifikasi identitas kanonis, spesifikasi, klaim, pengalaman penggunaan, failure modes, DIY fixes, kompetitor, dan buyer fit.
 - **NotebookLM** digunakan untuk membaca serta merekonsiliasi sumber SidePanel dan temuan riset independen. NotebookLM bukan pengganti audit data mentah.
 
 ---
@@ -44,7 +44,7 @@ Product Manifest adalah snapshot informasi yang ditampilkan satu listing.
 
 Field seperti product_name, brand, seller_claims, listing_specifications, listing_description, displayed_price, displayed_rating, displayed_review_count, dan displayed_sold_count harus tetap diperlakukan sebagai informasi listing, klaim penjual, atau snapshot marketplace. Field tersebut tidak otomatis menjadi fakta independen.
 
-Verifikasi identitas kanonis, manufacturer, model resmi, spesifikasi teknis, dan klaim dilakukan melalui riset independen, terutama dengan Master Prompt 4.0.
+Verifikasi identitas kanonis, manufacturer, model resmi, spesifikasi teknis, dan klaim dilakukan melalui riset independen, terutama dengan Master Prompt 4.1.
 
 ### 2.3 Data ulasan harus tetap mentah dan dapat ditelusuri
 
@@ -307,7 +307,7 @@ Praktik yang disarankan:
 
 ---
 
-## 9. Hubungan dengan Master Prompt 4.0 dan NotebookLM
+## 9. Hubungan dengan Master Prompt 4.1 dan NotebookLM
 
 Pipeline SidePanel mengumpulkan dan mengaudit bukti marketplace. Riset AI Mode memiliki fungsi berbeda: memeriksa klaim dan identitas produk menggunakan sumber independen.
 
@@ -316,7 +316,7 @@ Alur integrasi yang disarankan:
 1. Buat Product Manifest dari listing Shopee.
 2. Kumpulkan review dan jalankan audit SidePanel.
 3. Ekspor Product Manifest, Master CSV, NotebookLM Raw Text, dan metadata ekspor.
-4. Gunakan Product Manifest sebagai referensi listing ketika menjalankan Google Search AI Mode Master Prompt 4.0.
+4. Gunakan Product Manifest sebagai referensi listing ketika menjalankan Google Search AI Mode Master Prompt 4.1.
 5. Jangan perlakukan informasi Manifest sebagai fakta terverifikasi; Master Prompt harus menguji identitas dan klaim melalui bukti independen.
 6. Masukkan hasil riset AI Mode dan paket ekspor SidePanel ke NotebookLM.
 7. Rekonsiliasi bukti dengan mempertahankan asal sumber dan mencatat konflik.
@@ -333,6 +333,8 @@ Pertahankan namespace sumber sesuai asal data. Contoh:
 Jangan menggunakan ulang ID yang sama untuk sumber berbeda. Jangan mengubah asal bukti hanya karena bukti tersebut dipindahkan ke NotebookLM.
 
 ---
+
+Batas tanggung jawab: Workstream G Product Value & Problem Solving Intelligence (`CAP-AI`, `NEED-AI`, `UP-AI`, `PRB-AI`, `MAP-AI`, `VAL-AI`) berasal dari riset independen Google AI Mode Master Prompt 4.1. Itu bukan tugas SidePanel dan tidak boleh ditambahkan ke Product Manifest, Master CSV, ekstraksi ulasan, atau audit review. SidePanel tetap menangani snapshot listing, review marketplace, provenance, dan audit dataset. NotebookLM v1.2 menggabungkan kedua jalur tanpa mencampur namespace atau Evidence ID.
 
 ## 10. Perintah singkat
 
@@ -396,7 +398,7 @@ Sebelum menggunakan hasil untuk analisis atau keputusan pembelian, pastikan:
 Folder:
 https://github.com/fajar-hida/Skills/tree/main/Research/SidePanel
 
-Master Prompt 4.0:
+Master Prompt 4.1:
 https://raw.githubusercontent.com/fajar-hida/Skills/main/Research/AI%20Mode/Master_Prompt.md
 
 ---
@@ -405,9 +407,9 @@ https://raw.githubusercontent.com/fajar-hida/Skills/main/Research/AI%20Mode/Mast
 
 Untuk petunjuk operasional lengkap dari Product Profiler sampai JSON sintesis NotebookLM, lihat [Panduan Workflow Operasional v1.0](../Panduan_Workflow_Operasional_v1.0.md). Dokumen tersebut menjelaskan persiapan, urutan eksekusi, perintah siap salin, quality gate, Evidence Mapping, dan handoff ke Web App.
 
-## Canonical Data Contract v1.0
+## Canonical Data Contract v1.1
 
-Kontrak lintas pipeline sekarang ditetapkan dalam [Canonical Data Contract v1.0](../Canonical_Data_Contract_v1.0.md). Dokumen tersebut menjadi acuan normatif untuk identitas, namespace Source/Evidence ID, status, enum, pemetaan AI Mode–NotebookLM, dan kompatibilitas.
+Kontrak lintas pipeline sekarang ditetapkan dalam [Canonical Data Contract v1.1](../Canonical_Data_Contract_v1.0.md). Dokumen tersebut menjadi acuan normatif untuk identitas, namespace Source/Evidence ID, status, enum, pemetaan AI Mode–NotebookLM, dan kompatibilitas.
 
 Perubahan penting:
 - Header Master CSV tetap 23 kolom dan tidak berubah.
@@ -415,4 +417,4 @@ Perubahan penting:
 - Evidence ID SidePanel menggunakan `EV-SP-000001` dan seterusnya, dengan mapping stabil ke `source_id`, `review_id`, `collection_id`, `product_id`, serta locator halaman/posisi.
 - Handoff Skill 03 tetap tiga status. `PARTIAL_EXPORT` hanya status Exporter.
 - Audit Status, Export Readiness, dan Publication Status adalah dimensi yang berbeda.
-- NotebookLM menerima AI Mode dossier dan SidePanel export package melalui adapter prompt v1.1.
+- NotebookLM menerima AI Mode dossier dan SidePanel export package melalui adapter prompt v1.2.
