@@ -350,7 +350,7 @@ Simpan output sebagai file draft bernama PRODUCT_ID_notebooklm_synthesis.json. S
 
 # ADDENDUM — CANONICAL DATA CONTRACT v1.1 ADAPTER (PROMPT v1.2)
 
-Gunakan [Canonical Data Contract v1.0](../Canonical_Data_Contract_v1.0.md) sebagai sumber kebenaran untuk semua enum, ID namespace, dan pemetaan input. Prompt ini adalah v1.1; JSON schema_version dinaikkan menjadi 1.1 karena struktur nested dan enum diperluas. Validator harus memvalidasi seluruh field tambahan tersebut.
+Gunakan [Canonical Data Contract v1.1](../Canonical_Data_Contract_v1.0.md) sebagai sumber kebenaran untuk semua enum, ID namespace, dan pemetaan input. Prompt ini adalah v1.2; JSON schema_version adalah 1.2 karena object Product Value ditambahkan. Validator harus memvalidasi seluruh field tambahan tersebut.
 
 ## A. Input AI Mode dossier adapter
 
