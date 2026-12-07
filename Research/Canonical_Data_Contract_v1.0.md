@@ -1,10 +1,10 @@
-# CANONICAL DATA CONTRACT v1.0
+# CANONICAL DATA CONTRACT v1.1
 ## Shopee Consumer Intelligence Research Pipeline
 
 **Contract ID:** `CDC-SHOPEE-001`  
-**Contract Version:** `1.0`  
+**Contract Version:** `1.1`  
 **Status:** Normative — source of truth for cross-document data exchange  
-**Applies to:** SidePanel Skills 01–04, Google AI Mode Master Prompt 4.0, NotebookLM Synthesis, Web App backend and database.
+**Applies to:** SidePanel Skills 01–04, Google AI Mode Master Prompt 4.1, NotebookLM Synthesis, Web App backend and database.
 
 ---
 
@@ -298,11 +298,11 @@ NotebookLM may emit only `DRAFT`, `VALIDATION_FAILED`, `NEEDS_HUMAN_REVIEW`, or 
 - `RESOLVED`
 - `NEEDS_HUMAN_REVIEW`
 
-## 6. AI Mode → NotebookLM mapping
+## 6. AI Mode 4.1 → NotebookLM mapping
 
-Master Prompt 4.0 may produce a Markdown research dossier. NotebookLM must treat it as a research source and normalize it into the canonical synthesis JSON. The Markdown dossier is not itself the canonical JSON schema.
+Master Prompt 4.1 may produce a Markdown research dossier. NotebookLM must treat it as a research source and normalize it into the canonical synthesis JSON. The Markdown dossier is not itself the canonical JSON schema.
 
-| Master Prompt 4.0 concept/section | Canonical NotebookLM destination | Mapping rule |
+| Master Prompt 4.1 concept/section | Canonical NotebookLM destination | Mapping rule |
 |---|---|---|
 | research_id / research_date / method | research_metadata.research_run_id / researched_at / research_method | Preserve exact values; missing values null |
 | Product identity and listing reconciliation | product_identity + listing_snapshot | Keep listing identity separate from canonical identity |
@@ -312,6 +312,12 @@ Master Prompt 4.0 may produce a Markdown research dossier. NotebookLM must treat
 | User experiences | findings + evidence | Mark USER_REPORTED; do not infer population prevalence |
 | Failure modes | findings.risks_and_limitations + root_cause_assessments | Root cause remains hypothesis unless proven |
 | Problem-solution intelligence | root_cause_assessments + solutions | Use multidimensional solution fields |
+| Workstream G — Product Value & Problem Solving Intelligence | `product_value_problem_solving_intelligence` | Preserve `CAP-AI`, `NEED-AI`, `UP-AI`, `PRB-AI`, `MAP-AI`, `VAL-AI`; distinguish user problems from product defects |
+| `CAP-AI` / `NEED-AI` / `UP-AI` | `.capabilities` / `.needs` / `.problems` | Preserve typed records, evidence, statement class, confidence and scope |
+| `PRB-AI` | `.product_limitations` | Do not infer a product defect merely from an unmet user need |
+| `MAP-AI` | `.mappings` | Preserve linked IDs, mapping status, rationale and evidence |
+| `VAL-AI` | `.practical_value_assessments` / `.value_gaps` | Separate claims, observed outcomes, interpretation and unknown |
+| Buyer verdict | `.buyer_verdict` and `findings.buyer_fit` | Conditional fit with evidence and limitations |
 | Alternatives / competitors | findings.buyer_fit and open_questions, plus product references if schema supports | Never merge alternative identity into target product |
 | Evidence ledger | sources + evidence | One source record per source; one evidence record per atomic claim/locator |
 | Recommendation | recommendation | Use canonical recommendation enum; retain rationale/evidence |
@@ -334,13 +340,19 @@ Field mapping for evidence:
 
 If the AI Mode dossier contains no explicit source/evidence IDs, NotebookLM must not fabricate them. Set the affected record references empty/null, add an open question, and set `publication_status: NEEDS_HUMAN_REVIEW` when material findings cannot be traced.
 
+### 6.1 Product Value & Problem Solving Intelligence — canonical mapping
+
+Workstream G Master Prompt 4.1 adalah output riset AI Mode, bukan tanggung jawab SidePanel. NotebookLM v1.2 wajib mempertahankan record typed dalam object khusus. ID `CAP-AI` (capability), `NEED-AI` (user need), `UP-AI` (user problem), `PRB-AI` (product limitation/defect), `MAP-AI` (mapping), dan `VAL-AI` (value/outcome) harus dipertahankan bersama Source/Evidence ID, statement class, verification status, confidence, scope, dan limitations.
+
+Mapping status: `DIRECTLY_SUPPORTED`, `PARTIALLY_SUPPORTED`, `CLAIM_ONLY`, `INFERRED`, `CONTRADICTED`, `UNKNOWN`. Statement class: `VERIFIED_FACT`, `MANUFACTURER_CLAIM`, `SELLER_CLAIM`, `USER_REPORTED_EXPERIENCE`, `INDEPENDENT_TEST_RESULT`, `TECHNICAL_INTERPRETATION`, `HYPOTHESIS`, `UNKNOWN`. Tanpa bukti/locator yang dapat ditelusuri, jangan menyajikan record sebagai fakta; tambahkan open question.
+
 ## 7. NotebookLM canonical JSON contract
 
-The current NotebookLM prompt defines the JSON object shape. Its top-level required keys are:
-`schema_version`, `synthesis_prompt_version`, `research_metadata`, `product_identity`, `listing_snapshot`, `dataset_audit`, `sources`, `evidence`, `findings`, `solutions`, `recommendation`, `conflicts`, `open_questions`, `affiliate`.
+NotebookLM Synthesis Prompt v1.2 defines the JSON object shape. Its top-level required keys are:
+`schema_version`, `synthesis_prompt_version`, `research_metadata`, `product_identity`, `listing_snapshot`, `dataset_audit`, `sources`, `evidence`, `findings`, `product_value_problem_solving_intelligence`, `solutions`, `recommendation`, `conflicts`, `open_questions`, `affiliate`.
 
 Rules:
-- `schema_version` is `1.1` for the NotebookLM output defined by Prompt v1.1. Canonical Data Contract document version remains `1.0`.
+- `schema_version` is `1.2` for NotebookLM Prompt v1.2. Canonical Data Contract document version is `1.1`.
 - Source and evidence references must resolve.
 - Every finding and solution must cite at least one valid evidence item unless explicitly marked as an unresolved question or insufficient evidence.
 - Synthesis-generated IDs follow §3.5.
