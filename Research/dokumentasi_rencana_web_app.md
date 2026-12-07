@@ -301,7 +301,7 @@ Jangan mencampur listing berbeda. Jika sumber beberapa listing terlanjur berada 
 - Product Manifest menjadi referensi identitas listing dan snapshot, bukan bukti kebenaran klaim.
 - Skill 03/04 menyediakan status integritas dataset dan provenance; status tersebut tidak boleh diubah menjadi penilaian kualitas produk.
 - AI Mode menyediakan riset independen. Klaim seller, laporan pengguna, dokumen produsen, dan hasil uji harus tetap dibedakan.
-- NotebookLM mempertahankan upstream Source ID dan Evidence ID; ID upstream yang hilang tidak boleh dibuat-buat. ID untuk entitas sintesis baru (finding, solution, conflict, question) dibuat deterministik sesuai Canonical Data Contract §3.5.
+- NotebookLM mempertahankan upstream Source ID dan Evidence ID; ID upstream yang hilang tidak boleh dibuat-buat. ID untuk entitas sintesis baru (finding, solution, conflict, question) dibuat deterministik sesuai Canonical Data Contract v1.1 §3.5.
 - Setiap finding dan solution wajib memiliki evidence_ids yang valid.
 - Bukti yang bertentangan harus dipertahankan sebagai conflict, bukan dipilih diam-diam.
 - Review asli tetap berada pada raw package. NotebookLM tidak boleh menulis ulang original_text atau membuat kutipan seolah berasal dari reviewer.
@@ -767,9 +767,9 @@ Dokumen normatif: [Canonical Data Contract v1.1](Canonical_Data_Contract_v1.0.md
 Kontrak kanonis menetapkan identity model, Source/Evidence ID namespace, deterministic SidePanel evidence mapping, source type, verification, audit, export readiness, coverage, solution taxonomy, recommendation, dan publication status. Prompt/skill tidak boleh mendefinisikan enum yang bertentangan. Bila ada konflik, pertahankan raw value dan tandai untuk review.
 
 ### 17.2 AI Mode adapter
-Master Prompt 4.1 tetap menghasilkan Markdown dossier untuk riset manusia, disertai `NOTEBOOKLM HANDOFF DATA` yang memuat research metadata, source registry, evidence registry, findings index, dan unresolved items. NotebookLM Prompt v1.1 mengubah dossier tersebut menjadi JSON canonical. Jangan mengharuskan AI Mode menghasilkan schema NotebookLM secara langsung.
+Master Prompt 4.1 tetap menghasilkan Markdown dossier untuk riset manusia, disertai `NOTEBOOKLM HANDOFF DATA` yang memuat research metadata, source registry, evidence registry, findings index, dan unresolved items. NotebookLM Prompt v1.2 mengubah dossier tersebut menjadi JSON canonical. Jangan mengharuskan AI Mode menghasilkan schema NotebookLM secara langsung.
 
-Pemetaan section Master Prompt ke JSON dan alias field diatur pada Canonical Data Contract §6 dan NotebookLM Prompt v1.1.
+Pemetaan section Master Prompt ke JSON dan alias field diatur pada Canonical Data Contract v1.1 §6 dan NotebookLM Prompt v1.2.
 
 ### 17.3 SidePanel Evidence Registry
 Skill 04 wajib mengeluarkan `evidence_mapping` pada Export Package Summary dan NotebookLM Raw Text. Mapping menghubungkan `EV-SP-000001` ke source_id, product_id, collection_id, review_id, serta page/position locator. Header CSV tidak berubah. Package tanpa mapping belum memiliki full evidence traceability dan harus ditandai PARTIAL_EXPORT atau diregenerasi sesuai kontrak.
@@ -784,7 +784,7 @@ Simpan terpisah:
 NotebookLM tidak memiliki kewenangan menyetujui atau memublikasikan. Hanya editorial workflow Web App dapat menetapkan APPROVED/PUBLISHED/ARCHIVED.
 
 ### 17.5 Solution model
-Backend menyimpan solution_type, solution_source, solution_verification_status, dan safety_status secara terpisah sesuai Canonical Data Contract §5.10. Jangan memetakan workaround pengguna menjadi solusi resmi produsen.
+Backend menyimpan solution_type, solution_source, solution_verification_status, dan safety_status secara terpisah sesuai Canonical Data Contract v1.1 §5.10. Jangan memetakan workaround pengguna menjadi solusi resmi produsen.
 
 ### 17.6 Migration and validation
 Validator wajib memeriksa enum membership, listing identity, canonical identity status, source/evidence referential integrity, deterministic mapping uniqueness, evidence locator, solution safety, dan publication gate. Jangan mengubah raw data atau renumber ID saat migrasi.
