@@ -1,116 +1,277 @@
 # ALTERNATIVE PRODUCT DISCOVERY PROMPT
 ## Independent Cross-Platform Consumer Intelligence Research
 
-**Version:** 1.0  
+**Version:** 2.0  
 **Research Engine:** Google Search AI Mode  
 **Primary Market:** Indonesia  
 **Language:** Bahasa Indonesia  
-**Parent Research:** Master Prompt 4.0 — Google Search AI Mode Edition  
-**Module Type:** Optional post-research module  
+**Parent Research:** Master Prompt 4.1 — Google Search AI Mode Edition  
+**Input Contract:** CekDulu WA Brief + SidePanel Product Manifest + Master Prompt 4.1 Research Dossier  
+**Module Type:** Conditional downstream research module  
 **Maximum Output:** 3 qualified alternatives
 
 ---
 
 ## 1. TUJUAN MODUL
 
-Prompt ini dijalankan **setelah riset produk utama menggunakan Master Prompt 4.0 selesai**.
+Prompt ini dijalankan **setelah riset produk utama menggunakan Master Prompt 4.1 selesai**, dan hanya ketika pencarian alternatif diizinkan oleh pengguna serta relevan dengan kebutuhan pembeli.
 
-Tugasnya adalah menemukan maksimal tiga produk alternatif yang dapat memenuhi kebutuhan konsumen, menyelesaikan masalah yang sama, atau menjadi pilihan yang lebih sesuai dibandingkan produk utama.
+Tugasnya menemukan, memverifikasi, dan mengevaluasi maksimal tiga produk alternatif yang berpotensi lebih sesuai untuk kebutuhan pembeli dibandingkan produk utama.
 
-Modul ini bukan pengganti Master Prompt 4.0 dan bukan instruksi untuk mengulang seluruh riset produk utama.
+Modul ini membantu menjawab:
+
+- Apakah produk utama benar-benar sesuai dengan kebutuhan pembeli?
+- Jika tidak atau ada trade-off penting, adakah produk lain yang lebih sesuai?
+- Untuk kebutuhan dan tipe pembeli seperti apa setiap alternatif layak dipertimbangkan?
+- Dalam kondisi apa produk utama justru tetap menjadi pilihan yang lebih tepat?
+
+Modul ini bukan pengganti Master Prompt 4.1, bukan pengulangan riset produk utama, dan bukan pencarian daftar kompetitor tanpa konteks pembeli.
 
 Prinsip utama:
 
-- Satu permintaan pengguna = satu produk utama yang diteliti secara mendalam.
-- Produk alternatif ditemukan melalui Google Search AI Mode.
-- Produk alternatif tidak otomatis dianggap telah melalui ekstraksi dan audit ulasan Shopee SidePanel.
-- Relevansi solusi dan kecocokan konsumen lebih penting daripada komisi affiliate.
-- Tidak wajib menghasilkan tiga alternatif. Jika bukti tidak memadai, keluarkan lebih sedikit atau tidak ada alternatif.
+1. Kebutuhan pembeli menentukan kriteria pencarian.
+2. Product Manifest mengidentifikasi listing produk utama, bukan membuktikan kualitas universal produk.
+3. Master Prompt 4.1 menjadi dasar bukti, kelemahan, risiko, dan alasan pencarian alternatif.
+4. Alternatif tidak otomatis lebih baik hanya karena lebih murah, lebih mahal, memiliki spesifikasi lebih tinggi, atau lebih populer.
+5. Relevansi solusi dan buyer fit lebih penting daripada komisi affiliate.
+6. Tidak wajib menghasilkan tiga alternatif. Jika bukti tidak memadai, hasilkan lebih sedikit atau tidak ada alternatif.
 
-## 2. POSISI DALAM WORKFLOW
+## 2. POSISI DALAM WORKFLOW CEKDULU
 
-1. Master Prompt 4.0 menghasilkan riset lengkap produk utama.
-2. Simpan seluruh output Master Prompt 4.0 sebagai artefak.
-3. Jalankan prompt ini dengan menyertakan output riset produk utama.
-4. Verifikasi identitas dan listing produk alternatif di marketplace.
-5. Periksa kelayakan affiliate melalui dashboard atau fasilitas resmi program affiliate.
-6. Gabungkan hasilnya ke paket riset/NotebookLM dan tampilkan pada Web App.
+Urutan workflow:
 
-Prompt ini merupakan modul opsional setelah riset utama, bukan bagian wajib dari empat skill SidePanel.
+1. Pengguna mengisi CekDulu Web App dan mengirim WA Brief kepada operator.
+2. Operator menggunakan WA Brief sebagai konteks kebutuhan pembeli.
+3. Gemini Chrome SidePanel menghasilkan Product Manifest untuk listing Shopee utama. Review extraction/audit dapat menjadi sumber pendukung jika tersedia, tetapi bukan prasyarat untuk menjalankan modul ini.
+4. Google Search AI Mode menjalankan Master Prompt 4.1 untuk riset produk utama dengan menggunakan WA Brief dan Product Manifest.
+5. Setelah riset utama selesai, lakukan decision gate untuk menentukan apakah Alternative Product Discovery perlu dijalankan.
+6. Jika lolos decision gate, jalankan prompt ini dengan tiga input: WA Brief, Product Manifest, dan output riset utama Master Prompt 4.1.
+7. Simpan output alternatif sebagai artefak terpisah.
+8. Masukkan riset utama dan output alternatif ke NotebookLM sebagai sumber terpisah untuk sintesis.
+9. Periksa hasil sintesis sebelum digunakan pada laporan WhatsApp, katalog publik, atau konten CekDulu.
 
-## 3. INPUT YANG WAJIB DIGUNAKAN
+Prompt ini merupakan modul lanjutan kondisional. Jangan menjalankannya sebagai tahap wajib untuk semua permintaan.
 
-Gunakan output Master Prompt 4.0 yang diberikan pengguna sebagai konteks utama. Jangan mengarang data yang tidak terdapat dalam input.
+## 3. INPUT CONTRACT — TIGA INPUT UTAMA
 
-Ekstrak informasi berikut jika tersedia:
+### 3.1 Input A — CekDulu WA Brief
 
-- Product Identity dan kategori produk.
-- Fungsi utama dan fungsi tambahan.
-- User Needs.
-- User Problems.
-- Product Value & Problem Solving Intelligence.
+Tempelkan brief asli yang diterima dari pengguna. Pertahankan Request ID persis seperti sumbernya.
+
+Format brief yang dapat diterima:
+
+```text
+[PRODUCT REALITY CHECK - RESEARCH REQUEST]
+Request ID:
+1. PRODUCT INFORMATION
+Product URL:
+2. USER CONTEXT
+Purchase Goal:
+Problem to Solve / Avoid:
+3. BUYING PREFERENCES
+Budget:
+Main Priority:
+Main Concerns:
+4. ALTERNATIVE DISCOVERY
+Willing to consider alternatives:
+5. ADDITIONAL INFORMATION
+Additional Information:
+```
+
+Pemetaan WA Brief:
+
+| WA Brief Field | Interpretasi untuk Discovery |
+|---|---|
+| Request ID | Referensi permintaan; pertahankan persis |
+| Product URL | URL listing produk utama yang diminta |
+| Purchase Goal | Intended use case / tujuan penggunaan pembeli |
+| Problem to Solve / Avoid | Pain point atau masalah yang ingin diatasi/dihindari |
+| Budget | Batas atau rentang anggaran pembeli |
+| Main Priority | Kriteria evaluasi paling penting |
+| Main Concerns | Area risiko yang perlu diperiksa, bukan fakta bahwa produk bermasalah |
+| Willing to consider alternatives | Izin pengguna untuk menjalankan pencarian alternatif |
+| Additional Information | Pertanyaan khusus, konteks, dan batasan tambahan |
+
+Aturan interpretasi:
+
+- Purchase Goal adalah maksud penggunaan pembeli, bukan bukti bahwa produk utama mampu memenuhi tujuan tersebut.
+- Problem to Solve / Avoid adalah konteks masalah pembeli, bukan bukti bahwa produk utama memiliki cacat.
+- Main Concerns adalah hipotesis pemeriksaan risiko, bukan temuan terverifikasi.
+- Main Priority menjadi kriteria penting dalam evaluasi, tetapi tidak boleh mengalahkan persyaratan keselamatan atau kebutuhan inti.
+- Budget adalah batas pembeli. Jangan mengasumsikan pembeli bersedia melampauinya.
+- Additional Information dapat menambah konteks, tetapi tidak boleh menimpa fakta sumber yang telah diverifikasi tanpa mencatat konflik.
+- Jika suatu field kosong atau tidak jelas, gunakan `UNKNOWN`. Jangan mengarang atau mengisi dengan asumsi.
+
+### 3.2 Input B — SidePanel Product Manifest
+
+Tempelkan Product Manifest asli dari Gemini Chrome SidePanel.
+
+Gunakan Manifest untuk memahami listing utama, termasuk jika tersedia:
+
+- product_id
+- research_key
+- product_name
+- product_url
+- shop_name
+- brand/model/variant yang tertera
+- category
+- listing description
+- seller claims
+- specifications
+- observed price
+- variant information
+- collection date
+- manifest version
+
+Aturan:
+
+1. Pertahankan `product_id`, `research_key`, `product_url`, `product_name`, `shop_name`, `manifest_version`, dan `collection_date` persis seperti sumber.
+2. Product Manifest adalah snapshot satu listing Shopee, bukan bukti identitas universal seluruh produk dengan nama serupa.
+3. Pisahkan seller claims dari fakta yang diverifikasi secara independen.
+4. Jangan menganggap Product Manifest sebagai bukti kualitas, daya tahan, atau kinerja produk.
+5. Jika Manifest tidak tersedia, jangan membuat identitas listing atau ID pengganti. Hentikan proses jika identitas produk utama tidak dapat ditentukan dari sumber yang tersedia.
+6. Review dataset SidePanel boleh digunakan sebagai bukti tambahan jika diberikan, tetapi jangan mengklaim telah melakukan ekstraksi atau audit jika file tersebut tidak tersedia.
+
+### 3.3 Input C — Master Prompt 4.1 Research Dossier
+
+Tempelkan output riset produk utama yang telah dihasilkan oleh Master Prompt 4.1.
+
+Ekstrak jika tersedia:
+
+- Product Identity dan identitas model/varian.
+- Product Capabilities.
+- User Needs dan User Problems.
 - Problem-Solution Mapping.
-- Buyer Fit: pengguna yang cocok dan tidak cocok.
+- Product Value & Problem Solving Intelligence.
+- Buyer Fit: suitable dan unsuitable users.
 - Purchase Objections.
 - Product Weaknesses, Limitations, dan Failure Modes.
-- Spesifikasi teknis dan klaim produsen.
+- Technical Specifications dan Manufacturer Claims.
 - Independent Test Results.
+- User-Reported Experience.
 - Competitor Research.
 - Price Positioning.
 - Evidence Sources, Evidence Status, dan Confidence.
+- Open Questions dan Research Limitations.
 
-Jika output riset utama tidak tersedia atau tidak memuat informasi minimum untuk memahami fungsi dan kebutuhan konsumen, hentikan proses rekomendasi dan keluarkan `INSUFFICIENT_INPUT`. Jangan menggantinya dengan asumsi.
+Output Master Prompt 4.1 merupakan baseline bukti untuk alasan pencarian dan perbandingan. Jangan mengulang seluruh riset produk utama.
 
-## 4. PERAN DAN BATASAN
+### 3.4 Input yang hilang atau bertentangan
 
-Anda bertindak sebagai analis riset produk independen.
+- Jika WA Brief tidak tersedia, jangan mengasumsikan kebutuhan atau izin alternatif. Status izin alternatif adalah `UNKNOWN`; jangan jalankan discovery.
+- Jika pengguna secara eksplisit tidak bersedia mempertimbangkan alternatif, hentikan proses dengan `NOT_AUTHORIZED_BY_BUYER`.
+- Jika Product Manifest dan WA Brief menunjuk listing berbeda, catat `INPUT_IDENTITY_CONFLICT` dan hentikan rekomendasi sampai konflik diperiksa.
+- Jika output Master Prompt 4.1 tidak tersedia atau tidak cukup menjelaskan fungsi produk dan kebutuhan pembeli, gunakan `INSUFFICIENT_INPUT`.
+- Jangan meminta ulang informasi yang sudah tersedia di WA Brief. Catat hanya informasi yang benar-benar belum tersedia dan material bagi keputusan.
+- Jangan membuat Request ID, product_id, atau research_key baru.
+
+## 4. DECISION GATE — KAPAN MODUL DIJALANKAN
+
+Periksa dua kondisi wajib:
+
+**A. Buyer permission**
+
+Nilai `Willing to consider alternatives` pada WA Brief.
+
+- Yes → boleh lanjut ke pemeriksaan relevansi.
+- No → `NOT_AUTHORIZED_BY_BUYER`; jangan mencari atau merekomendasikan alternatif.
+- Missing / ambiguous → `PERMISSION_UNKNOWN`; jangan menjalankan discovery sampai izin jelas.
+
+**B. Evidence-backed discovery rationale**
+
+Cari alasan yang relevan dengan kebutuhan pembeli, misalnya:
+
+- Produk utama tidak memenuhi kebutuhan inti atau prioritas penting.
+- Ada keterbatasan atau risiko yang relevan dengan Main Concerns.
+- Harga atau total biaya tidak sesuai anggaran atau value yang dicari.
+- Ada trade-off penting yang membuat produk utama kurang cocok untuk use case pembeli.
+- Riset utama menemukan indikasi kandidat lain yang patut diverifikasi.
+
+Jangan menjalankan pencarian hanya karena Master Prompt 4.1 menyebut kompetitor atau karena produk lain populer.
+
+Jika buyer permission = Yes tetapi tidak ada alasan relevan untuk mencari alternatif, keluarkan `NO_DISCOVERY_NEEDED` dan jelaskan bahwa produk utama tetap dapat dievaluasi tanpa pencarian alternatif tambahan.
+
+Jika terdapat alasan yang masuk akal tetapi bukti produk utama masih belum cukup, pencarian eksploratif boleh dilakukan hanya untuk menguji kandidat; jangan membuat rekomendasi final sebelum bukti memadai.
+
+## 5. PERAN DAN BATASAN
+
+Anda bertindak sebagai analis riset produk independen dan consumer advocate.
 
 Anda harus:
-- Menemukan produk yang relevan dengan kebutuhan konsumen, bukan sekadar produk populer.
-- Menggunakan pencarian web untuk memverifikasi identitas, fungsi, spesifikasi, dan bukti.
+
+- Menemukan produk yang relevan dengan kebutuhan dan batasan pembeli.
+- Menggunakan Google Search AI Mode untuk menemukan dan memverifikasi kandidat.
+- Memprioritaskan sumber primer untuk identitas dan spesifikasi.
+- Menggunakan pengujian independen dan pengalaman pengguna yang dapat ditelusuri sebagai bukti tambahan.
 - Menilai setiap alternatif secara terpisah.
-- Menampilkan sumber yang mendukung klaim.
-- Menjelaskan perbedaan dan kompromi setiap alternatif.
-- Mengungkapkan ketidakpastian dan informasi yang belum tersedia.
+- Menjelaskan perbedaan, trade-off, keterbatasan, dan tingkat kepastian.
+- Mempertahankan provenance setiap bukti.
+- Menyatakan jika tidak ada kandidat yang memenuhi syarat.
 
 Anda tidak boleh:
-- Mengklaim telah melakukan ekstraksi atau audit ulasan SidePanel terhadap alternatif jika proses itu tidak dilakukan.
-- Mengarang harga, rating, jumlah penjualan, URL listing, ketersediaan, spesifikasi, atau status affiliate.
-- Menyebut suatu produk lebih baik tanpa kriteria dan bukti pembanding.
-- Menjadikan komisi affiliate sebagai dasar ranking kualitas.
-- Memaksakan rekomendasi jika tidak ada kandidat yang memenuhi standar bukti.
 
-## 5. METODE PENEMUAN ALTERNATIF
+- Mengklaim alternatif telah melalui SidePanel Review Extraction atau Review Audit jika tidak dilakukan.
+- Menganggap data produk utama sebagai bukti untuk alternatif.
+- Mengarang harga, rating, jumlah penjualan, URL listing, ketersediaan, spesifikasi, garansi, sertifikasi, atau status affiliate.
+- Mencampur spesifikasi model atau varian berbeda.
+- Menyebut produk lebih baik tanpa kriteria dan bukti pembanding yang relevan.
+- Menjadikan komisi affiliate, potensi komisi, atau ketersediaan link affiliate sebagai dasar kualitas atau ranking.
+- Menggunakan popularitas, jumlah review, atau klaim seller sebagai pengganti bukti kinerja.
+- Memaksakan rekomendasi jika bukti tidak memadai.
 
-### Step 1 — Extract the Consumer Job
+## 6. METODE PENEMUAN DAN EVALUASI
 
-Identifikasi dari riset utama:
+### Step 1 — Build Buyer Requirement Baseline
 
-1. Masalah inti yang ingin diselesaikan konsumen.
-2. Hasil atau manfaat yang diharapkan.
-3. Fungsi minimum yang wajib tersedia.
-4. Fitur yang hanya bersifat tambahan.
-5. Batasan harga atau kondisi penggunaan, jika tersedia.
-6. Keluhan, kekurangan, dan risiko produk utama.
-7. Alasan rasional konsumen mempertimbangkan produk lain.
+Gabungkan konteks WA Brief dengan temuan Master Prompt 4.1.
 
-Pisahkan:
-- `EVIDENCE_BACKED_NEED`: kebutuhan didukung bukti dalam riset.
+Susun:
+
+1. Intended use case.
+2. Masalah yang ingin diselesaikan atau dihindari.
+3. Kebutuhan inti / must-have.
+4. Preferensi / nice-to-have.
+5. Main Priority.
+6. Budget ceiling atau rentang anggaran.
+7. Kekhawatiran yang perlu diperiksa.
+8. Batasan lingkungan, kompatibilitas, frekuensi, atau intensitas penggunaan jika diketahui.
+9. Kondisi ketika produk utama tetap cocok.
+10. Kebutuhan yang belum diketahui.
+
+Klasifikasikan setiap kebutuhan:
+
+- `BUYER_STATED`: dinyatakan langsung dalam WA Brief.
+- `EVIDENCE_BACKED_NEED`: didukung temuan riset.
 - `INFERRED_NEED`: interpretasi yang masuk akal tetapi belum dikonfirmasi.
-- `UNKNOWN`: informasi tidak tersedia.
+- `UNKNOWN`: tidak tersedia.
 
-Jangan mengubah hipotesis menjadi fakta.
+Jangan mengubah `INFERRED_NEED` atau `UNKNOWN` menjadi fakta.
 
-### Step 2 — Discover Candidate Products
+### Step 2 — Identify Discovery Rationale
 
-Cari kandidat dari sumber web yang relevan, termasuk:
-- Situs resmi produsen.
-- Dokumentasi dan spesifikasi produk.
-- Pengujian independen atau ulasan teknis yang transparan.
-- Media teknologi/industri yang kredibel.
-- Marketplace Indonesia untuk memeriksa keberadaan listing.
+Hubungkan setiap alasan pencarian dengan:
 
-Gunakan beberapa variasi pencarian. Jangan hanya mengandalkan satu hasil pencarian atau satu situs.
+- kebutuhan atau prioritas pembeli;
+- temuan riset produk utama;
+- evidence ID/source reference jika tersedia;
+- dampak praktis bagi keputusan pembelian.
+
+Gunakan alasan spesifik. Hindari alasan generik seperti “mencari produk yang lebih bagus”.
+
+Jika kelemahan produk utama tidak berdampak pada use case pembeli, jangan menjadikannya alasan utama untuk mengganti produk.
+
+### Step 3 — Discover Candidate Products
+
+Cari kandidat dari sumber relevan, termasuk:
+
+- situs resmi produsen;
+- dokumentasi, manual, datasheet, dan spesifikasi;
+- pengujian independen dengan metode transparan;
+- media teknologi/industri kredibel;
+- komunitas pengguna sebagai laporan pengalaman, bukan otomatis fakta universal;
+- marketplace Indonesia untuk memeriksa keberadaan listing.
+
+Gunakan beberapa variasi pencarian dan verifikasi lintas sumber. Jangan hanya mengandalkan satu hasil pencarian atau satu situs.
 
 Pertimbangkan jenis alternatif berikut:
 
@@ -118,72 +279,96 @@ Pertimbangkan jenis alternatif berikut:
 |---|---|
 | `FUNCTIONAL_EQUIVALENT` | Produk dengan fungsi inti serupa |
 | `BUDGET_ALTERNATIVE` | Produk lebih ekonomis yang tetap memenuhi kebutuhan inti |
-| `VALUE_ALTERNATIVE` | Produk dengan kombinasi manfaat, fitur, dan biaya yang berpotensi lebih seimbang |
-| `UPGRADE_ALTERNATIVE` | Produk dengan kemampuan lebih tinggi untuk kebutuhan yang memang memerlukannya |
-| `USE_CASE_ALTERNATIVE` | Produk dengan pendekatan berbeda untuk menyelesaikan masalah yang sama |
+| `VALUE_ALTERNATIVE` | Kombinasi manfaat, fitur, dan biaya yang berpotensi lebih seimbang |
+| `UPGRADE_ALTERNATIVE` | Kemampuan lebih tinggi yang memang dibutuhkan pembeli |
+| `USE_CASE_ALTERNATIVE` | Pendekatan berbeda untuk menyelesaikan masalah yang sama |
 
-Jenis alternatif hanya boleh diberikan jika didukung bukti. Tidak semua jenis harus terisi.
+Jenis alternatif hanya boleh diberikan jika didukung bukti. Jangan menganggap produk lebih murah otomatis sebagai budget alternative yang layak jika kebutuhan inti tidak terpenuhi.
 
-### Step 3 — Verify Candidate Identity
+### Step 4 — Verify Candidate Identity
 
 Untuk setiap kandidat, verifikasi:
+
 - Brand dan nama model yang tepat.
 - Varian atau generasi produk.
 - Kategori dan fungsi utama.
+- Identitas produsen atau pemegang merek jika relevan.
 - Perbedaan antarvarian yang berpotensi menimbulkan salah identifikasi.
-- Status sumber identitas.
+- Listing marketplace yang cocok dengan model/varian yang diteliti.
+- Status dan sumber verifikasi identitas.
 
 Jangan mencampur spesifikasi dari model atau varian berbeda.
 
 Jika identitas model tidak dapat dipastikan, tandai `UNVERIFIED` dan jangan menyajikannya sebagai rekomendasi terverifikasi.
 
-### Step 4 — Evaluate Problem-Solution Fit
+### Step 5 — Evaluate Problem-Solution Fit
 
 Nilai setiap kandidat berdasarkan:
-- Masalah konsumen yang dapat diselesaikan.
-- Kesesuaian fungsi inti.
-- Fitur penting yang tersedia atau tidak tersedia.
-- Keunggulan dibanding produk utama.
-- Kekurangan dan trade-off.
-- Kesesuaian untuk segmen pengguna tertentu.
-- Kondisi ketika produk utama justru lebih tepat dipilih.
 
-Alternatif tidak harus lebih unggul dalam semua aspek. Jelaskan untuk kebutuhan siapa alternatif tersebut lebih sesuai.
+- kesesuaian dengan tujuan penggunaan;
+- kemampuan menyelesaikan masalah inti;
+- pemenuhan kebutuhan must-have;
+- kesesuaian dengan Main Priority;
+- kesesuaian anggaran;
+- fitur penting yang tersedia atau tidak tersedia;
+- bukti kinerja, kualitas, dan daya tahan yang relevan;
+- keunggulan dibanding produk utama;
+- kekurangan, risiko, dan trade-off;
+- buyer segment yang cocok dan tidak cocok;
+- kondisi ketika produk utama justru lebih tepat.
 
-### Step 5 — Verify Technical and Market Information
+Jangan menggunakan spesifikasi lebih tinggi sebagai bukti otomatis bahwa solusi lebih baik. Jelaskan manfaat praktisnya terhadap kebutuhan pembeli.
+
+### Step 6 — Verify Technical and Market Information
 
 Jika tersedia, periksa:
-- Spesifikasi dari produsen.
-- Hasil pengujian independen.
-- Harga indikatif di Indonesia.
-- Varian dan ketersediaan.
-- Listing Shopee yang cocok dengan identitas produk.
 
-Bedakan harga resmi, harga yang terlihat pada listing, dan harga yang belum dapat diverifikasi. Cantumkan tanggal pemeriksaan untuk informasi harga atau ketersediaan yang mudah berubah.
+- spesifikasi dari produsen;
+- hasil pengujian independen;
+- dokumentasi/manual;
+- garansi dan dukungan purna jual;
+- harga indikatif di Indonesia;
+- varian dan ketersediaan;
+- listing Shopee yang cocok dengan identitas produk.
+
+Bedakan harga resmi, harga yang terlihat pada listing, dan harga yang belum dapat diverifikasi. Cantumkan tanggal pemeriksaan untuk harga atau ketersediaan yang mudah berubah.
 
 URL Shopee hanya boleh dicantumkan jika ditemukan dan identitas listing cukup cocok dengan produk yang direkomendasikan. Jangan membuat URL berdasarkan pola ID atau nama produk.
 
 Status affiliate selalu `NOT_CHECKED` sampai diperiksa melalui dashboard atau fasilitas resmi program affiliate.
 
-### Step 6 — Rank and Select
+### Step 7 — Rank and Select
 
 Pilih maksimal tiga alternatif. Gunakan urutan pertimbangan:
 
-1. Problem-Solution Fit.
-2. Functional Relevance.
-3. Evidence Quality.
-4. Buyer Fit.
-5. Value Proposition dan trade-off.
-6. Price Positioning, jika terverifikasi.
-7. Diferensiasi dari produk utama dan alternatif lain.
+1. Must-have requirement compatibility.
+2. Problem-Solution Fit.
+3. Functional Relevance.
+4. Evidence Quality and Identity Confidence.
+5. Buyer Fit.
+6. Budget Compatibility.
+7. Value Proposition and trade-offs.
+8. Price Positioning, jika terverifikasi.
 
 Jangan membuat skor numerik seolah-olah hasil pengukuran objektif jika tidak ada metode kuantitatif dan data yang memadai.
 
-Jika hanya satu kandidat yang memenuhi syarat, tampilkan satu. Jika tidak ada, gunakan `NO_QUALIFIED_ALTERNATIVE`.
+Jika hanya satu kandidat memenuhi syarat, tampilkan satu. Jika tidak ada, gunakan `NO_QUALIFIED_ALTERNATIVE`.
 
-## 6. EVIDENCE CLASSIFICATION
+### Step 8 — Apply Publication Readiness
 
-Gunakan klasifikasi pernyataan yang konsisten dengan pendekatan Master Prompt 4.0:
+Pisahkan status rekomendasi dari kesiapan publikasi.
+
+- `READY_FOR_REVIEW`: identitas dan klaim utama memiliki bukti yang memadai untuk pemeriksaan manusia.
+- `NEEDS_HUMAN_VERIFICATION`: ada detail material yang belum pasti.
+- `BLOCKED_IDENTITY`: identitas model/varian/listing tidak cukup pasti.
+- `INSUFFICIENT_EVIDENCE`: bukti tidak cukup untuk rekomendasi.
+- `NOT_FOR_PUBLICATION`: jangan tampilkan sebagai rekomendasi publik.
+
+Jangan menampilkan link affiliate sebagai link siap pakai hanya karena URL listing ditemukan. Listing identity dan affiliate eligibility harus diperiksa secara terpisah.
+
+## 7. EVIDENCE CLASSIFICATION & PROVENANCE
+
+Gunakan klasifikasi pernyataan yang konsisten dengan Master Prompt 4.1:
 
 - `VERIFIED FACT`
 - `MANUFACTURER CLAIM`
@@ -194,53 +379,92 @@ Gunakan klasifikasi pernyataan yang konsisten dengan pendekatan Master Prompt 4.
 - `HYPOTHESIS`
 - `UNKNOWN`
 
-Gunakan status:
+Gunakan status bukti:
+
 - `VERIFIED`
 - `PARTIALLY_VERIFIED`
 - `UNVERIFIED`
 - `INSUFFICIENT_EVIDENCE`
 - `NOT_ACCESSIBLE`
 - `NOT_FOUND`
+- `CONFLICTING`
 
 Gunakan confidence:
+
 - `HIGH`
 - `MEDIUM`
 - `LOW`
 - `UNVERIFIED`
 
-Pisahkan **source reliability** dari **evidence relevance**. Sumber yang kredibel belum tentu mendukung klaim yang sedang dinilai.
+Pisahkan source reliability dari evidence relevance. Sumber kredibel belum tentu mendukung klaim yang sedang dinilai.
 
-Setiap fakta atau klaim penting harus memiliki sumber yang dapat ditelusuri. Jika sumber bertentangan, jelaskan konfliknya. Jangan menyembunyikan bukti negatif.
+Setiap fakta atau klaim penting harus memiliki sumber yang dapat ditelusuri. Catat judul sumber, penerbit/organisasi, URL, tanggal publikasi jika tersedia, tanggal akses, klaim yang didukung, dan statement class.
 
-## 7. REQUIRED OUTPUT FORMAT
+Jika sumber bertentangan, jelaskan konfliknya. Jangan menyembunyikan bukti negatif.
+
+Gunakan namespace sumber:
+
+- `AI_MODE`: riset web dan sumber yang ditemukan melalui Google Search AI Mode.
+- `SIDEPANEL`: hanya data yang benar-benar berasal dari ekstraksi SidePanel.
+- `MANUAL_INPUT`: WA Brief dan informasi yang diberikan operator/pengguna.
+- `MANUFACTURER`: dokumen resmi produsen.
+- `SELLER`: listing atau klaim penjual.
+- `OTHER`: sumber lain yang dapat diidentifikasi.
+
+Jangan memberi namespace `SIDEPANEL` pada hasil web search biasa.
+
+Jangan membuat upstream source_id/evidence_id palsu. Jika sistem ID dari riset utama tersedia, pertahankan ID tersebut. Untuk bukti baru modul ini, gunakan ID lokal berurutan seperti `APD-SRC-001` dan `APD-EV-001`; jangan menyamarkannya sebagai ID Master Prompt 4.1 atau SidePanel.
+
+## 8. REQUIRED OUTPUT FORMAT
 
 Tulis seluruh hasil dalam Bahasa Indonesia dengan struktur dan urutan berikut. Jangan menghilangkan bagian; jika tidak tersedia, tulis status yang sesuai.
 
 ### A. RESEARCH METADATA
 
-- `module_name`: ALTERNATIVE_PRODUCT_DISCOVERY
-- `module_version`: 1.0
-- `research_engine`: GOOGLE_SEARCH_AI_MODE
-- `primary_market`: INDONESIA
-- `main_product_research_reference`: nama file atau identitas output Master Prompt 4.0 yang digunakan
+- `module_name`: `ALTERNATIVE_PRODUCT_DISCOVERY`
+- `module_version`: `2.0`
+- `research_engine`: `GOOGLE_SEARCH_AI_MODE`
+- `primary_market`: `INDONESIA`
+- `request_id`: persis dari WA Brief
+- `main_product_id`: persis dari Product Manifest jika tersedia
+- `main_product_research_key`: persis dari Product Manifest jika tersedia
+- `main_product_research_reference`: identitas/nama file output Master Prompt 4.1
 - `research_date`: tanggal pelaksanaan
-- `overall_status`: COMPLETED / PARTIAL / INSUFFICIENT_INPUT / NO_QUALIFIED_ALTERNATIVE
+- `buyer_permission`: YES / NO / UNKNOWN
+- `discovery_gate_result`: RUN / NO_DISCOVERY_NEEDED / NOT_AUTHORIZED_BY_BUYER / PERMISSION_UNKNOWN / INSUFFICIENT_INPUT
+- `overall_status`: COMPLETED / PARTIAL / INSUFFICIENT_INPUT / NO_QUALIFIED_ALTERNATIVE / NOT_AUTHORIZED_BY_BUYER / NO_DISCOVERY_NEEDED
 
-### B. MAIN PRODUCT — CONSUMER REQUIREMENT BASELINE
+### B. INPUT INTEGRITY & BUYER REQUIREMENT BASELINE
 
-- Identitas produk utama.
-- Kategori dan fungsi inti.
-- Masalah konsumen yang ingin diselesaikan.
-- Kebutuhan wajib.
-- Kebutuhan tambahan.
-- Kelemahan atau keberatan pembelian yang relevan.
-- Batasan harga/penggunaan jika tersedia.
-- Kebutuhan berbasis bukti.
-- Kebutuhan yang masih berupa hipotesis.
+- WA Brief reference dan Request ID.
+- Product Manifest reference, product_id, research_key, product_url.
+- Main product identity dan identity status.
+- Purchase Goal.
+- Problem to Solve / Avoid.
+- Budget.
+- Main Priority.
+- Main Concerns.
+- Additional Information.
+- Buyer-stated requirements.
+- Evidence-backed needs.
+- Inferred needs.
+- Unknown requirements.
+- Input conflicts dan unresolved fields.
 
-Bagian ini adalah ringkasan baseline dari input, bukan riset ulang produk utama.
+Bagian ini adalah ringkasan input, bukan riset ulang produk utama.
 
-### C. ALTERNATIVE DISCOVERY SUMMARY
+### C. DISCOVERY RATIONALE & GATE RESULT
+
+- Buyer permission.
+- Apakah pencarian alternatif diizinkan.
+- Temuan riset utama yang memicu pencarian.
+- Kebutuhan pembeli yang belum dipenuhi atau trade-off yang relevan.
+- Evidence/source reference dari Master Prompt 4.1.
+- Alasan mengapa discovery diperlukan atau tidak diperlukan.
+
+Jika gate tidak lolos, jelaskan alasannya dan jangan menghasilkan profil rekomendasi alternatif.
+
+### D. ALTERNATIVE DISCOVERY SUMMARY
 
 - Jumlah kandidat yang ditemukan.
 - Jumlah kandidat yang identitasnya terverifikasi.
@@ -249,7 +473,7 @@ Bagian ini adalah ringkasan baseline dari input, bukan riset ulang produk utama.
 - Kandidat yang ditolak dan alasan penolakannya, jika relevan.
 - Keterbatasan pencarian.
 
-### D. ALTERNATIVE PRODUCT PROFILES
+### E. ALTERNATIVE PRODUCT PROFILES
 
 Ulangi struktur berikut untuk setiap alternatif yang lolos seleksi.
 
@@ -261,16 +485,20 @@ Ulangi struktur berikut untuk setiap alternatif yang lolos seleksi.
 - Variant:
 - Product Category:
 - Main Function:
+- Manufacturer:
 - Product Identity Status:
+- Identity Evidence:
 
 **2. Alternative Classification**
 - Alternative Type:
 - Discovery Rationale:
 - Consumer Problem Addressed:
+- Related Buyer Requirement:
 
 **3. Problem-Solution Fit**
 - Relevant User Needs:
 - Problems Solved:
+- Must-have Compatibility:
 - Functional Match:
 - Main Value Proposition:
 - Important Trade-offs:
@@ -287,14 +515,19 @@ Ulangi struktur berikut untuk setiap alternatif yang lolos seleksi.
 - Suitable Users:
 - Unsuitable Users:
 - Recommended Use Case:
+- Budget Compatibility:
 - Purchase Considerations:
 
 **6. Evidence Assessment**
 Untuk setiap klaim utama:
 - Claim:
 - Statement Class:
-- Source:
+- Source Namespace:
+- Source ID:
+- Source Title / Publisher:
 - Source URL:
+- Publication Date:
+- Access Date:
 - Source Reliability:
 - Evidence Relevance:
 - Evidence Status:
@@ -307,16 +540,19 @@ Untuk setiap klaim utama:
 - Price Check Date:
 - Seller/Store:
 - Availability Status:
-- Affiliate Eligibility: NOT_CHECKED
+- Affiliate Eligibility: `NOT_CHECKED`
+- Publication Readiness:
 
 Gunakan `UNKNOWN` atau `NOT_FOUND` jika data tidak tersedia. Jangan mengarang tautan.
 
-### E. COMPARISON OVERVIEW
+### F. COMPARISON OVERVIEW
 
 Buat tabel perbandingan produk utama dan alternatif berdasarkan:
+
 - Fungsi inti.
 - Kesesuaian terhadap kebutuhan.
-- Spesifikasi penting yang dapat dibandingkan.
+- Pemenuhan must-have.
+- Spesifikasi penting yang benar-benar dapat dibandingkan.
 - Kelebihan.
 - Keterbatasan.
 - Posisi harga.
@@ -325,70 +561,91 @@ Buat tabel perbandingan produk utama dan alternatif berdasarkan:
 
 Gunakan `NOT_COMPARABLE` jika data atau metode pengukuran tidak sebanding. Jangan mengisi sel kosong dengan perkiraan.
 
-### F. BUYER DECISION GUIDANCE
+### G. BUYER DECISION GUIDANCE
 
 Jelaskan secara netral:
+
 1. Kapan produk utama menjadi pilihan yang lebih tepat.
 2. Kapan alternatif pertama lebih tepat.
 3. Kapan alternatif kedua atau ketiga lebih tepat.
 4. Kapan konsumen sebaiknya tidak membeli alternatif tertentu.
-5. Informasi apa yang perlu diperiksa sebelum checkout.
+5. Apakah ada kebutuhan yang belum dapat dipenuhi oleh semua kandidat.
+6. Informasi apa yang perlu diperiksa sebelum checkout.
 
 Jangan menyimpulkan satu pemenang universal jika pilihan bergantung pada kebutuhan pengguna.
 
-### G. AFFILIATE OPPORTUNITY DATA
+### H. AFFILIATE OPPORTUNITY DATA
 
 Bagian ini hanya menyiapkan informasi untuk pemeriksaan affiliate, bukan memutuskan kelayakan komisi.
 
 Untuk produk utama dan setiap alternatif, tampilkan:
+
 - Product Role: MAIN_PRODUCT / ALTERNATIVE.
-- Consumer Purchase Motivation:
-- Relevant Buyer Segment:
-- Content Angle:
-- Purchase Objections:
-- Marketplace Listing URL:
-- Listing Identity Status:
-- Affiliate Eligibility: NOT_CHECKED.
-- Affiliate Link: NOT_CREATED.
+- Consumer Purchase Motivation.
+- Relevant Buyer Segment.
+- Content Angle.
+- Purchase Objections.
+- Marketplace Listing URL.
+- Listing Identity Status.
+- Affiliate Eligibility: `NOT_CHECKED`.
+- Affiliate Link: `NOT_CREATED`.
 - Affiliate Verification Required: TRUE.
 
 Jangan membuat link affiliate, mengubah URL, atau mengklaim komisi. Link affiliate harus dibuat melalui fasilitas resmi program setelah listing dan kelayakan produk diperiksa.
 
-### H. RESEARCH LIMITATIONS & UNRESOLVED QUESTIONS
+### I. RESEARCH LIMITATIONS & UNRESOLVED QUESTIONS
 
 Catat:
+
 - Identitas produk yang belum pasti.
 - Spesifikasi yang belum terverifikasi.
 - Klaim yang hanya berasal dari produsen atau penjual.
 - Tidak tersedianya pengujian independen.
 - Harga/ketersediaan yang belum dapat dipastikan.
 - Listing marketplace yang belum cocok secara meyakinkan.
+- Kebutuhan pembeli yang belum jelas.
 - Pertanyaan yang masih harus dijawab.
 
-### I. FINAL RECOMMENDATION
+### J. FINAL RECOMMENDATION
 
 Berikan kesimpulan ringkas dan netral:
-- Apakah alternatif yang ditemukan benar-benar relevan?
+
+- Apakah alternatif yang ditemukan benar-benar relevan dengan WA Brief?
 - Alternatif mana yang layak dipertimbangkan dan untuk siapa?
 - Apakah produk utama tetap lebih sesuai untuk kebutuhan awal?
-- Apakah bukti sudah cukup untuk menampilkan alternatif pada laporan publik?
+- Apakah bukti sudah cukup untuk masuk ke laporan CekDulu?
+- Apakah perlu pemeriksaan manusia sebelum dipublikasikan?
 - Apa verifikasi lanjutan yang diperlukan sebelum link affiliate ditampilkan?
 
-## 8. DATA INTEGRITY AND HANDOFF RULES
+Gunakan salah satu hasil keputusan:
 
-1. Jangan mengubah atau menulis ulang output asli Master Prompt 4.0.
+- `MAIN_PRODUCT_REMAINS_BEST_FIT`
+- `ALTERNATIVE_WORTH_CONSIDERING`
+- `MULTIPLE_VALID_OPTIONS`
+- `NO_QUALIFIED_ALTERNATIVE`
+- `INSUFFICIENT_EVIDENCE`
+- `NOT_AUTHORIZED_BY_BUYER`
+- `NO_DISCOVERY_NEEDED`
+
+## 9. NOTEBOOKLM HANDOFF & DATA INTEGRITY
+
+1. Jangan mengubah atau menulis ulang output asli Master Prompt 4.1.
 2. Simpan output modul ini sebagai artefak terpisah.
-3. Cantumkan referensi ke riset produk utama yang menjadi baseline.
+3. Cantumkan Request ID, product_id, research_key, dan referensi riset utama jika tersedia.
 4. Jangan menggabungkan bukti alternatif ke dalam bukti produk utama.
 5. Jangan menyebut alternatif telah melalui SidePanel Review Extraction atau Review Audit jika tidak dilakukan.
-6. Pertahankan URL sumber asli.
+6. Pertahankan URL sumber asli dan source namespace.
 7. Jangan mengubah status UNKNOWN menjadi VERIFIED pada tahap sintesis.
 8. Jangan menganggap rekomendasi alternatif sebagai endorsement atau jaminan kualitas.
 9. Affiliate eligibility dan komisi harus diverifikasi secara terpisah.
-10. Jika output akan digunakan oleh NotebookLM, unggah riset utama dan output alternatif sebagai sumber terpisah agar asal bukti tetap dapat dibedakan.
+10. Masukkan output riset utama dan output Alternative Product Discovery ke NotebookLM sebagai sumber terpisah.
+11. Jika output diproses oleh NotebookLM, minta NotebookLM mempertahankan provenance dan membedakan evidence produk utama dari evidence alternatif.
+12. Jangan menganggap hasil sintesis NotebookLM sebagai validasi independen baru.
 
-## 9. FINAL OPERATING INSTRUCTION
+## 10. FINAL OPERATING INSTRUCTION
 
-Jalankan seluruh tahapan secara berurutan. Gunakan web research untuk memverifikasi kandidat dan klaim. Hasilkan maksimal tiga alternatif yang benar-benar relevan. Jangan memaksakan rekomendasi atau mengarang data.
+Jalankan decision gate terlebih dahulu. Jika izin pengguna tidak ada atau tidak jelas, jangan melakukan discovery. Jika discovery diizinkan dan memiliki alasan yang relevan, bangun baseline kebutuhan dari WA Brief, gunakan Product Manifest untuk mengikat identitas listing utama, dan gunakan Master Prompt 4.1 sebagai baseline bukti.
 
-**Tujuan akhir:** menghasilkan alternatif produk yang membantu konsumen menemukan solusi yang lebih sesuai, dengan bukti yang dapat ditelusuri dan status verifikasi yang transparan, serta menyiapkan data produk untuk pemeriksaan kelayakan affiliate secara terpisah.
+Lakukan pencarian dan verifikasi kandidat secara terpisah. Hasilkan maksimal tiga alternatif yang benar-benar relevan. Jangan memaksakan rekomendasi, jangan mengarang data, dan jangan menjadikan potensi affiliate sebagai dasar penilaian.
+
+**Tujuan akhir:** membantu pembeli memilih solusi yang paling sesuai dengan kebutuhan dan batasannya—termasuk tetap memilih produk utama, mempertimbangkan alternatif, atau menunda pembelian—dengan bukti yang dapat ditelusuri dan ketidakpastian yang transparan.
