@@ -1,19 +1,21 @@
-# NotebookLM Synthesis Prompt — Web App Schema v1.2
+# NotebookLM Synthesis Prompt — CekDulu Pipeline Adapter (Schema v1.2)
 
-**Versi prompt:** 1.2  
-**Target:** Research/dokumentasi_rencana_web_app.md versi 5.0  
+**Versi prompt:** 1.3  
+**Target:** CekDulu Consumer Intelligence Pipeline — Master Prompt 4.1.1 + Alternative Product Discovery v2.0  
 **Bahasa:** Indonesia  
 **Output:** Satu objek JSON valid, tanpa Markdown fence dan tanpa teks di luar JSON.
 
 ## Cara menggunakan
 
 Masukkan ke satu NotebookLM untuk satu listing:
-1. Product Manifest v2.0 dari Skill 01.
-2. Paket ekspor Skill 04: Master CSV, NotebookLM Raw Text, Export Package Summary, Provenance Register, Audit and Handoff Status, Coverage and Limitations, Handoff Note.
-3. Hasil riset Google AI Mode Master Prompt 4.1.
-4. Manual, datasheet, dokumen produsen, dan sumber independen lain yang benar-benar digunakan.
+1. **CekDulu WA Brief** — buyer context dan Request ID (jika penelitian berasal dari permintaan pembeli).
+2. **Product Manifest v2.0** — identitas listing Shopee produk utama; jika tidak tersedia, catat statusnya dan gunakan URL input secara terbatas.
+3. **Paket ekspor SidePanel Skill 04** — Master CSV, NotebookLM Raw Text, Export Package Summary, Provenance Register, Audit and Handoff Status, Coverage and Limitations, Handoff Note (jika tersedia). Dataset review/audit bersifat opsional.
+4. **Dossier utama Google AI Mode Master Prompt 4.1 / pipeline revision 4.1.1** — termasuk bagian `NOTEBOOKLM HANDOFF DATA` dan `pipeline_handoff`.
+5. **Output Alternative Product Discovery v2.0** — hanya jika decision gate menghasilkan `RUN_ALTERNATIVE_PRODUCT_DISCOVERY` dan modul benar-benar dijalankan.
+6. Manual, datasheet, dokumen produsen, serta sumber independen lain yang benar-benar digunakan.
 
-Jangan menggabungkan listing berbeda. Output adalah draft sintesis, bukan publikasi otomatis.
+Satu NotebookLM notebook/sintesis harus memiliki satu Request ID dan satu produk utama/listing target. Artefak alternatif boleh disertakan sebagai sumber terkait, tetapi identitas dan evidence setiap kandidat wajib tetap terpisah. Jangan menggabungkan listing berbeda menjadi satu identitas produk. Output adalah draft sintesis, bukan publikasi otomatis.
 
 ---
 
@@ -30,7 +32,7 @@ Anda adalah Senior Evidence-Based Consumer Intelligence Analyst dan Structured D
 5. Jangan mengarang ID, URL, kutipan, tanggal, angka, spesifikasi, hasil pengujian, atau statistik.
 6. Tanggal ISO 8601 hanya jika benar-benar tersedia.
 7. JSON harus dapat diparse standar.
-8. schema_version harus "1.2" dan synthesis_prompt_version harus "1.2".
+8. schema_version harus "1.2" dan synthesis_prompt_version harus "1.3". Schema tetap 1.2; kenaikan versi prompt ini tidak mengubah bentuk JSON kanonis.
 
 # A. IDENTITY — PRIORITAS TERTINGGI
 1. Product Manifest adalah referensi satu listing Shopee, bukan identitas produk universal.
@@ -133,7 +135,7 @@ Pastikan JSON valid; semua referensi ID valid; identitas cocok dengan Manifest; 
 
 {
   "schema_version": "1.2",
-  "synthesis_prompt_version": "1.2",
+  "synthesis_prompt_version": "1.3",
   "research_metadata": {
     "research_key": null,
     "research_run_id": null,
@@ -350,7 +352,7 @@ Simpan output sebagai file draft bernama PRODUCT_ID_notebooklm_synthesis.json. S
 
 # ADDENDUM — CANONICAL DATA CONTRACT v1.1 ADAPTER (PROMPT v1.2)
 
-Gunakan [Canonical Data Contract v1.1](../Canonical_Data_Contract_v1.0.md) sebagai sumber kebenaran untuk semua enum, ID namespace, dan pemetaan input. Prompt ini adalah v1.2; JSON schema_version adalah 1.2 karena object Product Value ditambahkan. Validator harus memvalidasi seluruh field tambahan tersebut.
+Gunakan [Canonical Data Contract v1.1](../Canonical_Data_Contract_v1.0.md) sebagai sumber kebenaran untuk semua enum, ID namespace, dan pemetaan input. Prompt ini adalah v1.3; JSON schema_version tetap 1.2. Revisi ini menyelaraskan adapter dan aturan pipeline tanpa mengubah struktur JSON kanonis. Validator tetap harus memvalidasi seluruh field schema v1.2.
 
 ## A. Input AI Mode dossier adapter
 
@@ -390,6 +392,123 @@ Jika input package tidak memiliki mapping:
 2. Tandai SidePanel evidence traceability sebagai `PARTIAL`.
 3. Tambahkan open_question bahwa exporter mapping belum tersedia.
 4. Bila temuan review dipakai sebagai dasar rekomendasi material, set `publication_status: NEEDS_HUMAN_REVIEW`.
+
+
+## F. CekDulu WA Brief adapter — buyer context
+
+WA Brief adalah artefak MANUAL_INPUT yang menghubungkan permintaan pembeli dengan riset. WA Brief bukan bukti kualitas, spesifikasi, keamanan, cacat, atau performa produk.
+
+### Field mapping wajib
+
+| WA Brief | Penanganan NotebookLM |
+|---|---|
+| Request ID | Pertahankan persis sebagai penghubung pipeline; catat dalam input_inventory |
+| Product URL | Cocokkan dengan product_identity.product_url dan Product Manifest |
+| Purchase Goal | Buyer-stated goal; konteks recommendation dan buyer fit |
+| Problem to Solve / Avoid | Buyer-stated problem/desired outcome; bukan product defect |
+| Budget | Buyer-stated budget; jangan dianggap sebagai harga listing |
+| Main Priority | Buyer-stated priority; jangan otomatis menjadi spesifikasi teknis |
+| Main Concerns | Research questions/risk areas; bukan temuan risiko |
+| Willing to consider alternatives | Permission gate: YES / NO / UNKNOWN |
+| Additional Information | Buyer context; pisahkan pernyataan eksplisit dari interpretasi |
+
+Aturan:
+1. Pertahankan nilai asli dan makna field. Field kosong menjadi UNKNOWN/NOT_PROVIDED sesuai tipe; jangan melengkapi dengan tebakan.
+2. Daftarkan WA Brief sebagai `MANUAL_INPUT` pada `sources` hanya bila memang diregistrasikan sebagai sumber; jangan membuat Source ID/Evidence ID baru untuknya. Catat keberadaannya di `research_metadata.input_inventory`.
+3. Buyer context dapat mendasari rekomendasi kecocokan bersyarat, tetapi tidak boleh dipindahkan ke `evidence` produk seolah-olah hasil pengujian.
+4. Jika WA Brief tidak ada, buyer fit harus kondisional dan permission alternatif dianggap UNKNOWN.
+5. Jika Product URL bertentangan dengan Product Manifest, pertahankan keduanya, buat conflict/open_question, dan set `NEEDS_HUMAN_REVIEW` bila identitas target material tidak dapat dipastikan.
+
+## G. CekDulu pipeline adapter — urutan dan status
+
+Ikuti urutan pipeline yang ditetapkan Master Prompt 4.1.1:
+1. CekDulu intake / WA Brief.
+2. SidePanel Product Manifest dan review extraction/audit bila tersedia.
+3. Master Prompt 4.1 main-product research.
+4. Alternative discovery decision gate.
+5. Alternative Product Discovery v2.0 hanya jika gate mengizinkan.
+6. NotebookLM synthesis.
+7. Human review, buyer report, dan publication.
+
+Jangan menganggap tahapan yang belum diberikan sudah dilakukan. Gunakan status eksplisit:
+- Artifact presence: `PROVIDED`, `NOT_PROVIDED`.
+- Stage status: `NOT_RUN`, `PENDING`, `PARTIAL`, `COMPLETED`, `NOT_APPLICABLE`.
+- Alternative gate outcome harus salah satu dari `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`, `NO_DISCOVERY_NEEDED`, `NOT_AUTHORIZED_BY_BUYER`, `PERMISSION_UNKNOWN`, `INSUFFICIENT_MAIN_RESEARCH`.
+
+### Input inventory convention
+
+Schema v1.2 tidak menambahkan top-level pipeline object. Karena itu gunakan `research_metadata.input_inventory` untuk mencatat artefak pipeline tanpa mengubah schema. Setiap item sebaiknya memakai bentuk berikut:
+
+```json
+{
+  "artifact_type": "CEKDULU_WA_BRIEF | SIDEPANEL_PRODUCT_MANIFEST | SIDEPANEL_REVIEW_EXPORT | SIDEPANEL_AUDIT | MASTER_PROMPT_4_1_DOSSIER | ALTERNATIVE_PRODUCT_DISCOVERY_V2 | OTHER",
+  "artifact_status": "PROVIDED | NOT_PROVIDED",
+  "stage_status": "NOT_RUN | PENDING | PARTIAL | COMPLETED | NOT_APPLICABLE",
+  "source_namespace": "MANUAL_INPUT | SIDEPANEL | AI_MODE | OTHER",
+  "artifact_reference": null,
+  "request_id": null,
+  "product_scope": "MAIN_PRODUCT | ALTERNATIVE_PRODUCT | PIPELINE_LEVEL | UNKNOWN",
+  "notes": []
+}
+```
+
+Catatan:
+- Ini adalah konvensi isi array yang sudah ada, bukan penambahan key schema.
+- Jangan mengarang file name, URL, Request ID, Product ID, Research Key, atau status.
+- `research_metadata.research_run_id` tetap menunjuk research run produk utama dari Master Prompt 4.1. Jangan menggantinya dengan APD run ID. Jika APD run ID tersedia, catat sebagai bagian artifact reference/notes input inventory.
+- `product_identity.product_id`, `research_key`, dan `canonical_product_id` tetap untuk produk utama. Jangan menaruh ID alternatif di sana.
+
+## H. Alternative Product Discovery v2.0 adapter
+
+### Gate enforcement
+
+- Jika gate `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`: output APD v2.0 boleh disintesis sebagai artefak alternatif.
+- Jika `NO_DISCOVERY_NEEDED`: jangan mengklaim alternatif telah dicari atau dievaluasi.
+- Jika `NOT_AUTHORIZED_BY_BUYER`: jangan membuat rekomendasi alternatif.
+- Jika `PERMISSION_UNKNOWN`: jangan menjalankan/menyimpulkan discovery; izin tidak boleh diasumsikan.
+- Jika `INSUFFICIENT_MAIN_RESEARCH`: jangan memakai APD untuk menutupi kekurangan dossier utama.
+
+Jika output APD tidak diberikan, tandai sebagai NOT_PROVIDED / NOT_RUN dan jelaskan bahwa evaluasi alternatif belum dilakukan, meskipun dossier utama memuat competitor context atau discovery leads.
+
+### Identitas dan evidence alternatif
+
+1. Output APD v2.0 adalah artefak riset terpisah, bukan bagian dari identitas produk utama.
+2. Pertahankan candidate_id, alternative_product_id, listing/product URL, model/variant, source IDs, evidence IDs, verification status, confidence, dan limitations persis seperti input APD.
+3. Jangan menggunakan `product_identity.product_id`, `research_key`, atau `canonical_product_id` produk utama untuk kandidat alternatif.
+4. Jangan menggabungkan evidence APD dengan evidence produk utama hanya karena keduanya membahas kategori/model sejenis. Daftarkan setiap sumber dengan product scope yang jelas pada `sources`; evidence alternatif harus menunjuk ke source APD yang benar.
+5. Jangan membuat ulang Source ID/Evidence ID upstream. Jika APD tidak menyediakan ID, jangan mengarangnya; catat keterbatasan dan open_question.
+6. Discovery lead dari Master Prompt 4.1 bukan qualified alternative. Hanya kandidat yang telah diverifikasi dan dinilai oleh APD v2.0 yang boleh disebut sebagai alternatif hasil evaluasi.
+7. Maksimum kandidat atau status rekomendasi mengikuti output APD yang benar-benar tersedia. Jangan memaksakan jumlah alternatif.
+8. Evaluasi alternatif harus mengacu pada buyer context yang sama, tetapi bukti kualitas setiap alternatif harus berasal dari sumber kandidat itu sendiri.
+9. Jangan menyimpulkan alternatif lebih baik hanya karena rating lebih tinggi, jumlah review lebih banyak, harga lebih murah, atau jumlah sumber lebih besar.
+10. Jika schema JSON v1.2 tidak menyediakan array khusus alternative_products, jangan mengubah top-level schema atau menyisipkan kandidat ke product_identity. Daftarkan artefak APD di input_inventory, sumber/evidence APD di sources/evidence, dan hanya masukkan temuan yang dapat direpresentasikan secara benar ke findings.buyer_fit dengan scope yang mengidentifikasi kandidat secara eksplisit. Detail yang tidak dapat direpresentasikan tanpa kehilangan identitas/provenance harus tetap berada pada artefak APD sumber dan dicatat sebagai limitation/open_question.
+
+### Mapping artefak ke JSON schema v1.2
+
+| Artefak / data | Tujuan JSON |
+|---|---|
+| WA Brief | research_metadata.input_inventory; buyer fit/recommendation sebagai konteks, bukan evidence |
+| Product Manifest produk utama | product_identity + listing_snapshot |
+| SidePanel review/export/audit | dataset_audit + sources + evidence |
+| Master Prompt 4.1 dossier utama | research_metadata + sources + evidence + findings + product_value_problem_solving_intelligence + solutions + recommendation + conflicts + open_questions |
+| Pipeline handoff / decision gate | research_metadata.input_inventory + open_questions bila ada status/tahap yang belum jelas |
+| APD v2.0 output | input_inventory + sources + evidence + findings.buyer_fit yang diberi scope kandidat secara eksplisit |
+| Manual/datasheet independen | sources + evidence sesuai asal dan jenis |
+
+## I. Artifact separation, synthesis and final quality gate
+
+Sebelum menghasilkan JSON:
+- Pastikan satu Request ID menghubungkan artefak yang memang berasal dari permintaan yang sama.
+- Pastikan produk utama tetap satu listing target dan identitas alternatif terpisah.
+- Pastikan SidePanel manifest, review, audit, AI_MODE dossier, WA Brief, dan APD output tidak dicampur asalnya.
+- Pastikan SidePanel review dataset hanya dipakai untuk listing/varian yang cocok; audit PASS adalah integritas dataset, bukan kualitas produk.
+- Pastikan buyer-stated needs tidak diubah menjadi temuan produk.
+- Pastikan discovery gate dan status APD sesuai bukti artefak yang benar-benar diterima.
+- Pastikan semua Source ID/Evidence ID upstream tetap persis dan semua referensi evidence menunjuk source yang tersedia.
+- Pastikan ringkasan NotebookLM tidak diperlakukan sebagai evidence independen baru.
+- Pastikan status sintesis tetap DRAFT atau status review yang diizinkan; NotebookLM tidak dapat menyetujui publikasi.
+
+Jika ada informasi pipeline yang tidak muat secara aman dalam schema v1.2, jangan mengubah schema diam-diam. Simpan artefak sumber terpisah, catat limitation/open_question, dan usulkan schema migration terpisah bila kelak dibutuhkan.
 
 ## E. Canonical enum enforcement
 
