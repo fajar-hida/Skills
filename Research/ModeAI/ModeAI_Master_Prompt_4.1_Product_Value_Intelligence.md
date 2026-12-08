@@ -3,6 +3,7 @@
 ## INDEPENDENT CROSS-PLATFORM CONSUMER INTELLIGENCE RESEARCH
 
 **Version:** 4.1  
+**Pipeline Alignment Revision:** 4.1.1  
 **Research Orientation:** Indonesia First  
 **Primary Research Engine:** Google Search AI Mode  
 **Synthesis Destination:** Google NotebookLM  
@@ -217,7 +218,40 @@ Klasifikasikan sebagai `SELLER CLAIM`, `MANUFACTURER CLAIM`, atau `INDEPENDENTLY
 - Important Requirements: [ISI]
 - Known Concerns: [ISI / NONE]
 
-## 2.5 Research Objectives
+## 2.5 CEKDULU WA BRIEF — BUYER CONTEXT INPUT (OPTIONAL)
+
+Gunakan bagian ini apabila penelitian dimulai dari permintaan CekDulu. WA Brief adalah pernyataan kebutuhan dan preferensi pembeli, bukan bukti tentang kualitas, kerusakan, atau kinerja produk.
+
+### Input WA Brief
+
+[ TEMPEL WA BRIEF LENGKAP DARI CEKDULU DI SINI ]
+
+### Field Mapping
+
+| WA Brief Field | Master Prompt 4.1 Field | Aturan |
+|---|---|---|
+| Request ID | research metadata / request_id | Pertahankan persis; jangan buat ulang |
+| Product URL | Main Product URL | Gunakan sebagai listing target; cocokkan dengan Product Manifest |
+| Purchase Goal | Primary Use Case / intended outcome | Pertahankan sebagai tujuan yang dinyatakan pembeli |
+| Problem to Solve / Avoid | Buyer problem / desired outcome | Bukan bukti bahwa produk memiliki cacat |
+| Budget | Buyer Budget | Pertahankan rentang atau pilihan asli |
+| Main Priority | Important Requirements / priority | Tandai sebagai prioritas pembeli |
+| Main Concerns | Research questions / risk areas | Kekhawatiran bukan risiko yang telah terbukti |
+| Willing to consider alternatives | Alternative discovery permission | Catat YES / NO / UNKNOWN |
+| Additional Information | Additional buyer context | Pisahkan fakta input dari interpretasi analis |
+
+### Input Integrity Rules
+
+1. WA Brief adalah sumber MANUAL_INPUT; jangan memberi label AI_MODE, SIDEPANEL, atau VERIFIED FACT pada preferensi pembeli.
+2. Pertahankan Request ID persis seperti input. Jika tidak tersedia, gunakan NOT_PROVIDED; jangan membuat Request ID pengganti.
+3. Cocokkan Product URL dengan Product Manifest. Jika URL berbeda atau identitas listing tidak cocok, catat INPUT_IDENTITY_CONFLICT.
+4. Jangan mengasumsikan budget, prioritas, intensitas penggunaan, kebutuhan teknis, atau toleransi risiko yang tidak dinyatakan.
+5. Main Concerns hanya menentukan area pemeriksaan. Jangan menulisnya sebagai kelemahan, keluhan terkonfirmasi, atau failure mode produk sebelum ada evidence.
+6. Jika field kosong, gunakan UNKNOWN atau NOT_PROVIDED sesuai konteks; jangan mengisi dengan dugaan.
+7. Jangan meminta pembeli mengulangi informasi yang sudah tersedia dalam WA Brief.
+8. Bila WA Brief tidak tersedia, penelitian produk tetap dapat dilakukan menggunakan input lain. Namun, buyer fit harus dinyatakan bersyarat dan izin pencarian alternatif dianggap UNKNOWN.
+
+## 2.6 Research Objectives
 
 - Primary Research Focus: [ALL / DURABILITY / QUALITY / FUNCTION / SAFETY / VALUE / OTHER]
 - Secondary Research Focus: [ISI / NONE]
@@ -225,7 +259,7 @@ Klasifikasikan sebagai `SELLER CLAIM`, `MANUFACTURER CLAIM`, atau `INDEPENDENTLY
 - Preferred Alternative Category: [ISI / NONE]
 - Special Questions: [ISI / NONE]
 
-## 2.6 Research Defaults
+## 2.7 Research Defaults
 
 Jika tidak ditentukan:
 
@@ -1048,7 +1082,15 @@ Setiap masalah harus memiliki:
 
 ### Objective
 
-Menemukan alternatif yang benar-benar relevan dengan kebutuhan pembeli.
+Memetakan konteks kompetitor dan kemungkinan alternatif yang relevan dengan kebutuhan pembeli, tanpa mengubah riset utama menjadi modul pencarian alternatif yang berdiri sendiri.
+
+**Batas peran dalam pipeline:**
+- Master Prompt 4.1 melakukan competitor/alternative intelligence tingkat awal untuk memahami posisi produk utama, kategori, trade-off, dan kandidat yang mungkin relevan.
+- Master Prompt 4.1 boleh mencatat kandidat sebagai discovery lead, tetapi tidak boleh menyebutnya sebagai alternatif yang telah lolos evaluasi hanya karena muncul dalam hasil pencarian.
+- Pencarian kandidat terfokus, verifikasi identitas setiap kandidat, penilaian terhadap WA Brief, seleksi maksimal tiga alternatif, dan rekomendasi alternatif merupakan tanggung jawab Alternative Product Discovery v2.0.
+- Modul Alternative Product Discovery hanya dijalankan setelah riset produk utama selesai, izin pembeli bernilai YES, dan terdapat alasan pencarian yang relevan serta didukung temuan.
+- Jangan menjalankan Alternative Product Discovery otomatis hanya karena Workstream E menemukan kompetitor.
+- Jika WA Brief tidak tersedia atau izin alternatif tidak jelas, jangan menganggap pembeli mengizinkan pencarian alternatif.
 
 Jangan membandingkan produk hanya berdasarkan rating, jumlah review, atau harga.
 
@@ -1093,6 +1135,10 @@ Bedakan:
 
 ### Fair Comparison Rules
 
+- Bedakan competitor context, discovery lead, dan qualified alternative.
+- Competitor context menjelaskan posisi pasar atau perbedaan kategori; bukan rekomendasi.
+- Discovery lead adalah kandidat awal yang identitas dan kelayakannya belum tentu diverifikasi menyeluruh.
+- Qualified alternative hanya boleh ditetapkan setelah evaluasi terpisah sesuai Alternative Product Discovery v2.0.
 - Bandingkan varian yang setara.
 - Gunakan harga aktual hanya jika dapat diverifikasi.
 - Jangan menganggap jumlah review yang lebih banyak sebagai bukti kualitas lebih baik.
@@ -4103,3 +4149,177 @@ Jika template lama atau sumber yang ditempel masih menggunakan label berikut, no
 - `MANUFACTURER_RECOMMENDED` bukan solution_type. Petakan tindakan ke MAINTENANCE/REPAIR/TROUBLESHOOTING/WORKAROUND/PREVENTION dan set solution_source=MANUFACTURER hanya jika berasal dari panduan produsen.
 - `BASIC_TROUBLESHOOTING` → solution_type=`TROUBLESHOOTING`; `DIY` dicatat terpisah pada implementation_method.
 - `VERIFIED_FACT` adalah klasifikasi pernyataan dalam dossier, bukan verification_status. Turunkan status verifikasi dari asal dan kekuatan bukti, jangan menyalin label tanpa pemeriksaan.
+
+
+# PART 25 — CEKDULU PIPELINE & ALTERNATIVE PRODUCT DISCOVERY HANDOFF
+
+Bagian ini mengatur hubungan Master Prompt 4.1 dengan CekDulu, SidePanel, Alternative Product Discovery v2.0, dan NotebookLM. Bagian ini tidak menggantikan Canonical Data Contract atau NotebookLM Synthesis Prompt v1.1.
+
+## 25.1 Pipeline Position
+
+Ikuti urutan operasional berikut:
+
+1. **CekDulu intake** — pembeli mengirim WA Brief berisi produk yang sedang dipertimbangkan, tujuan penggunaan, masalah yang ingin diselesaikan/dihindari, budget, prioritas, kekhawatiran, dan izin mempertimbangkan alternatif.
+2. **SidePanel extraction** — operator mengambil Product Manifest dan, bila tersedia, dataset review Shopee beserta hasil auditnya. SidePanel bukan prasyarat untuk semua riset, tetapi Product Manifest menjadi referensi listing utama bila tersedia.
+3. **Master Prompt 4.1 main-product research** — lakukan verifikasi identitas, riset teknis, pengalaman penggunaan, masalah, value/problem-solving, buyer fit, biaya kepemilikan, risiko, dan konteks kompetitor untuk produk utama.
+4. **Alternative discovery decision gate** — setelah dossier utama selesai, tentukan apakah pencarian alternatif diizinkan dan memang dibutuhkan.
+5. **Alternative Product Discovery v2.0** — jika gate lolos, jalankan modul terpisah menggunakan WA Brief + Product Manifest produk utama + dossier Master Prompt 4.1. Modul ini mencari, memverifikasi, dan mengevaluasi kandidat alternatif secara mandiri.
+6. **NotebookLM synthesis** — masukkan dossier utama, SidePanel artifacts, dan output Alternative Product Discovery sebagai sumber terpisah. Pertahankan asal-usul dan batas bukti setiap artefak.
+7. **CekDulu report / publication** — susun laporan pembeli dan materi katalog hanya dari temuan yang telah melewati pemeriksaan kualitas dan verifikasi manusia yang diperlukan.
+
+Jangan melewati decision gate. Jangan menjalankan pencarian alternatif hanya karena ada bagian kompetitor dalam laporan utama.
+
+## 25.2 Buyer Context Is Not Product Evidence
+
+WA Brief menyediakan konteks keputusan pembeli, bukan evidence tentang produk.
+
+Dalam analisis:
+- Gunakan BUYER_STATED untuk kebutuhan, preferensi, budget, dan kekhawatiran yang secara eksplisit disampaikan.
+- Gunakan EVIDENCE_BACKED_NEED untuk kebutuhan yang didukung bukti atau persyaratan teknis yang dapat dijelaskan.
+- Gunakan INFERRED_NEED hanya untuk interpretasi analis yang masuk akal dan beri label sebagai inferensi.
+- Gunakan UNKNOWN jika informasi tidak tersedia.
+
+Jangan mengubah kekhawatiran pembeli menjadi kelemahan produk; tujuan pembelian menjadi bukti kemampuan produk; budget menjadi harga produk; prioritas menjadi spesifikasi wajib tanpa analisis; atau persetujuan mempertimbangkan alternatif menjadi bukti bahwa alternatif lebih baik.
+
+## 25.3 Main-Product Research Completion Gate
+
+Sebelum mempertimbangkan Alternative Product Discovery, pastikan dossier utama sekurang-kurangnya telah:
+- mengidentifikasi produk/listing dan tingkat kecocokan identitasnya;
+- memetakan tujuan penggunaan dan kebutuhan pembeli yang tersedia;
+- menilai Product Value & Problem Solving Intelligence;
+- mengidentifikasi kelebihan, keterbatasan, risiko, dan trade-off yang didukung bukti;
+- menyatakan buyer fit dan kondisi ketika produk utama cocok atau tidak cocok;
+- mencatat Evidence ID/Source ID dan research gaps;
+- menjelaskan temuan yang dapat menjadi alasan pencarian alternatif.
+
+Jika dossier utama belum cukup, selesaikan atau nyatakan keterbatasannya terlebih dahulu. Jangan menggunakan modul alternatif untuk menutupi kekurangan riset produk utama.
+
+## 25.4 Alternative Discovery Decision Gate
+
+Master Prompt 4.1 harus mengeluarkan status gate yang eksplisit pada bagian akhir dossier.
+
+**Buyer permission** diambil hanya dari field Willing to consider alternatives pada WA Brief:
+- YES — pembeli mengizinkan alternatif dipertimbangkan.
+- NO — pembeli tidak mengizinkan; jangan jalankan discovery.
+- UNKNOWN — WA Brief tidak ada, field kosong, atau maknanya ambigu; jangan jalankan discovery.
+
+**Evidence-backed rationale** harus relevan dengan kebutuhan pembeli, misalnya:
+- produk utama tidak memenuhi kebutuhan inti;
+- terdapat keterbatasan atau risiko yang relevan dengan Main Concerns;
+- trade-off penting bertentangan dengan Main Priority;
+- harga atau total biaya tidak sesuai budget/value yang dicari;
+- ada kebutuhan penting yang tidak dipenuhi produk utama.
+
+Setiap alasan harus menunjuk Evidence ID/Source ID dari dossier utama. Jika tidak ada evidence, jangan menyebutnya sebagai alasan berbasis bukti.
+
+Gunakan satu gate outcome:
+- RUN_ALTERNATIVE_PRODUCT_DISCOVERY — izin YES dan terdapat rationale yang relevan.
+- NO_DISCOVERY_NEEDED — izin YES tetapi tidak ditemukan alasan relevan.
+- NOT_AUTHORIZED_BY_BUYER — izin NO.
+- PERMISSION_UNKNOWN — izin tidak tersedia atau ambigu.
+- INSUFFICIENT_MAIN_RESEARCH — dossier utama belum cukup untuk menetapkan rationale secara bertanggung jawab.
+
+Jangan melakukan pencarian kandidat terfokus jika hasil gate bukan RUN_ALTERNATIVE_PRODUCT_DISCOVERY.
+
+## 25.5 Required Alternative Discovery Handoff
+
+Tambahkan blok ringkas berikut pada akhir dossier utama, setelah rekomendasi produk utama dan sebelum NotebookLM handoff. Isi berdasarkan data yang benar-benar tersedia.
+
+    pipeline_handoff:
+      pipeline_name: CEKDULU_CONSUMER_INTELLIGENCE
+      pipeline_revision: "1.0"
+      request_id: PRESERVE_FROM_WA_BRIEF_OR_NOT_PROVIDED
+      main_product:
+        product_id: PRESERVE_FROM_PRODUCT_MANIFEST_OR_UNKNOWN
+        research_key: PRESERVE_FROM_PRODUCT_MANIFEST_OR_UNKNOWN
+        product_url: VERIFIED_OR_INPUT_URL
+        product_identity_status: USE_EXISTING_IDENTITY_STATUS
+      buyer_context:
+        source: MANUAL_INPUT
+        purchase_goal: AS_STATED_OR_UNKNOWN
+        problem_to_solve_or_avoid: AS_STATED_OR_UNKNOWN
+        budget: AS_STATED_OR_UNKNOWN
+        main_priority: AS_STATED_OR_UNKNOWN
+        main_concerns: []
+        willing_to_consider_alternatives: YES_NO_OR_UNKNOWN
+      main_research:
+        master_prompt_version: "4.1"
+        research_run_id: PRESERVE_EXISTING_RESEARCH_RUN_ID
+        overall_status: COMPLETED_PARTIAL_OR_INSUFFICIENT_EVIDENCE
+        buyer_fit_verdict: SUMMARY_WITH_EVIDENCE
+        unmet_needs_or_tradeoffs: []
+        discovery_rationale:
+          - rationale: EVIDENCE_BACKED_REASON_OR_NONE
+            evidence_ids: []
+            source_ids: []
+            buyer_requirement: RELATED_BUYER_NEED_OR_PRIORITY
+            practical_impact: WHY_IT_MATTERS
+      alternative_discovery_gate:
+        result: RUN_OR_NO_DISCOVERY_NEEDED_OR_NOT_AUTHORIZED_OR_PERMISSION_UNKNOWN_OR_INSUFFICIENT_MAIN_RESEARCH
+        rationale: EXPLAIN_GATE_RESULT
+      handoff_notes:
+        discovery_leads: []
+        unresolved_questions: []
+        identity_conflicts: []
+        limitations: []
+
+Aturan blok:
+1. Pertahankan Request ID, product_id, research_key, research_run_id, Source ID, dan Evidence ID yang sudah ada.
+2. Jangan membuat ID palsu atau mengisi placeholder dengan tebakan.
+3. Jika tidak ada kandidat awal, gunakan array kosong; modul lanjutan tetap dapat melakukan discovery dari kebutuhan pembeli bila gate lolos.
+4. Discovery lead bukan rekomendasi dan bukan bukti bahwa kandidat lebih baik.
+5. Jangan memasukkan data SidePanel yang belum benar-benar diterima.
+6. Blok ini adalah handoff operasional, bukan pengganti schema JSON kanonis NotebookLM.
+
+## 25.6 Alternative Product Discovery Input Contract
+
+Jika gate bernilai RUN_ALTERNATIVE_PRODUCT_DISCOVERY, operator memberikan tiga artefak kepada modul Alternative Product Discovery v2.0:
+
+1. **CekDulu WA Brief** — sumber buyer context dan izin alternatif.
+2. **SidePanel Product Manifest** — pengikat identitas listing produk utama; bukan bukti kualitas produk.
+3. **Master Prompt 4.1 Research Dossier** — evidence utama, buyer fit, trade-off, dan rationale pencarian.
+
+Dataset review SidePanel boleh diberikan sebagai evidence tambahan jika tersedia dan telah diaudit. Dataset tersebut bukan syarat wajib untuk menjalankan discovery.
+
+Jangan meminta modul lanjutan mengulang seluruh riset produk utama. Modul lanjutan menggunakan dossier utama sebagai baseline, lalu melakukan pencarian dan verifikasi independen untuk setiap kandidat.
+
+## 25.7 Separation of Research Artifacts
+
+Simpan artefak berikut secara terpisah:
+- CekDulu WA Brief — buyer input.
+- SidePanel Product Manifest — listing identity snapshot.
+- SidePanel review extraction/audit outputs — marketplace review evidence.
+- Master Prompt 4.1 dossier — riset produk utama.
+- Alternative Product Discovery v2.0 dossier — riset kandidat alternatif.
+- NotebookLM synthesis — hasil rekonsiliasi lintas sumber.
+
+Jangan menyalin bukti alternatif ke dalam evidence produk utama. Jangan memberi kandidat alternatif product_id atau research_key produk utama. Jika kandidat memiliki listing SidePanel sendiri, gunakan identitas dan ID listingnya sendiri.
+
+## 25.8 NotebookLM Handoff Rules for the Pipeline
+
+NotebookLM harus menerima artefak utama dan alternatif sebagai sumber yang dapat dibedakan. Dalam sintesis:
+- Pertahankan Request ID untuk menghubungkan artefak dalam satu permintaan.
+- Pertahankan product_id/research_key untuk listing produk utama.
+- Pertahankan identitas produk alternatif secara terpisah.
+- Pertahankan namespace, Source ID, Evidence ID, statement class, verification status, confidence, dan limitation.
+- Bedakan buyer-stated needs dari temuan riset.
+- Jangan mengubah discovery lead menjadi qualified alternative tanpa bukti modul Alternative Product Discovery.
+- Jangan memperlakukan ringkasan NotebookLM sebagai evidence independen baru.
+- Jangan menyatukan review SidePanel dengan pengalaman pengguna dari web search.
+- Jangan menyimpulkan alternatif lebih baik hanya karena memiliki lebih banyak data atau rating lebih tinggi.
+- Jika artefak alternatif tidak tersedia, nyatakan bahwa evaluasi alternatif belum dilakukan.
+
+## 25.9 Required Additions to Final Report
+
+Pada laporan akhir, tampilkan ringkasan pipeline pada bagian metadata atau NotebookLM handoff:
+- Request ID (jika tersedia).
+- Research run ID.
+- Product ID dan research key (jika tersedia).
+- Sumber buyer context.
+- Status Product Manifest.
+- Status SidePanel review extraction/audit.
+- Alternative discovery gate result.
+- Referensi output Alternative Product Discovery (jika dijalankan).
+- Status sintesis NotebookLM (jika dilakukan).
+
+Jangan menyatakan workflow telah selesai jika salah satu tahap belum dilakukan. Gunakan status NOT_PROVIDED, NOT_RUN, PENDING, PARTIAL, atau COMPLETED sesuai keadaan sebenarnya.
