@@ -1163,6 +1163,17 @@ Tampilkan:
 
 Jika data tidak sebanding, gunakan `NON-CONCLUSIVE COMPARISON`.
 
+### Pipeline Handoff — Alternative Product Discovery
+
+Pada akhir Workstream E, catat:
+- Competitor context yang relevan.
+- Discovery leads (jika ada), dengan status identitas dan bukti yang tersedia.
+- Buyer need atau trade-off yang mungkin belum dipenuhi produk utama.
+- Evidence ID dan Source ID yang mendukung alasan tersebut.
+- Ketidakpastian yang perlu diperiksa modul lanjutan.
+
+Jangan melakukan ranking final alternatif, jangan menghasilkan daftar rekomendasi alternatif siap publikasi, dan jangan membuat link affiliate pada tahap ini.
+
 ---
 
 ## WORKSTREAM F — BUYER DECISION INTELLIGENCE
