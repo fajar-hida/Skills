@@ -394,6 +394,17 @@ Jika input package tidak memiliki mapping:
 4. Bila temuan review dipakai sebagai dasar rekomendasi material, set `publication_status: NEEDS_HUMAN_REVIEW`.
 
 
+## E. Canonical enum enforcement
+
+Terapkan seluruh enum dari Canonical Data Contract, terutama:
+- Dataset audit status mencakup `AUDIT_NOT_PROVIDED` sebagai status missing-input downstream.
+- Export readiness mencakup `PARTIAL_EXPORT`; ini bukan audit status.
+- Solution dipecah menjadi `solution_type`, `solution_source`, `solution_verification_status`, dan `safety_status`.
+- `UNKNOWN` adalah nilai atribut; `NOT_VERIFIED` adalah status verifikasi.
+- NotebookLM tidak boleh menetapkan `APPROVED`, `PUBLISHED`, atau `ARCHIVED`.
+
+Objek solution pada schema v1.2 wajib memuat `solution_type`, `solution_source`, `solution_verification_status`, `implementation_method`, dan `safety_status`. Validator yang hanya mengenali schema prompt v1.0 belum kompatibel dan harus diperbarui sebelum import.
+
 ## F. CekDulu WA Brief adapter — buyer context
 
 WA Brief adalah artefak MANUAL_INPUT yang menghubungkan permintaan pembeli dengan riset. WA Brief bukan bukti kualitas, spesifikasi, keamanan, cacat, atau performa produk.
@@ -509,14 +520,3 @@ Sebelum menghasilkan JSON:
 - Pastikan status sintesis tetap DRAFT atau status review yang diizinkan; NotebookLM tidak dapat menyetujui publikasi.
 
 Jika ada informasi pipeline yang tidak muat secara aman dalam schema v1.2, jangan mengubah schema diam-diam. Simpan artefak sumber terpisah, catat limitation/open_question, dan usulkan schema migration terpisah bila kelak dibutuhkan.
-
-## E. Canonical enum enforcement
-
-Terapkan seluruh enum dari Canonical Data Contract, terutama:
-- Dataset audit status mencakup `AUDIT_NOT_PROVIDED` sebagai status missing-input downstream.
-- Export readiness mencakup `PARTIAL_EXPORT`; ini bukan audit status.
-- Solution dipecah menjadi `solution_type`, `solution_source`, `solution_verification_status`, dan `safety_status`.
-- `UNKNOWN` adalah nilai atribut; `NOT_VERIFIED` adalah status verifikasi.
-- NotebookLM tidak boleh menetapkan `APPROVED`, `PUBLISHED`, atau `ARCHIVED`.
-
-Objek solution pada schema v1.2 wajib memuat `solution_type`, `solution_source`, `solution_verification_status`, `implementation_method`, dan `safety_status`. Validator yang hanya mengenali schema prompt v1.0 belum kompatibel dan harus diperbarui sebelum import.
