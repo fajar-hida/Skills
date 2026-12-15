@@ -1,7 +1,7 @@
 # ALTERNATIVE PRODUCT DISCOVERY PROMPT
 ## Independent Cross-Platform Consumer Intelligence Research
 
-**Version:** 2.0  
+**Version:** 2.1  
 **Research Engine:** Google Search AI Mode  
 **Primary Market:** Indonesia  
 **Language:** Bahasa Indonesia  
@@ -287,7 +287,17 @@ Jenis alternatif hanya boleh diberikan jika didukung bukti. Jangan menganggap pr
 
 ### Step 4 — Verify Candidate Identity
 
-Untuk setiap kandidat, verifikasi:
+Untuk setiap kandidat, verifikasi dan keluarkan enam field identitas/link yang wajib:
+
+- `product_name`: nama produk sebagaimana diidentifikasi dari sumber tepercaya; gunakan nama model yang spesifik, bukan nama kategori generik.
+- `brand`: nama merek/brand yang terkait dengan produk.
+- `model`: kode atau nama model spesifik. Jangan mengisi dengan nama brand atau nama kategori.
+- `variant`: varian, kapasitas, ukuran, generasi, warna, konfigurasi, atau edisi yang relevan. Jika produk tidak memiliki varian yang dapat dibedakan atau sumber tidak menyebutkannya, tulis `NOT_SPECIFIED` atau `UNKNOWN` sesuai konteks.
+- `official_product_url`: URL halaman produk resmi produsen/brand untuk model atau keluarga produk yang tepat. Jangan gunakan homepage generik, halaman marketplace, atau URL tebakan. Jika tidak ditemukan, tulis `NOT_FOUND`.
+- `shopee_product_url`: URL listing Shopee Indonesia yang benar-benar ditemukan dan diperiksa. Pastikan listing mengarah ke produk/model dan varian yang sesuai. Jika tidak ditemukan, tulis `NOT_FOUND`; jangan membentuk URL dari nama, ID, atau pola URL.
+- `listing_identity_status`: status kecocokan identitas listing Shopee dengan produk yang diteliti. Gunakan enum yang ditentukan di bawah.
+
+Selain itu, verifikasi:
 
 - Brand dan nama model yang tepat.
 - Varian atau generasi produk.
@@ -300,6 +310,17 @@ Untuk setiap kandidat, verifikasi:
 Jangan mencampur spesifikasi dari model atau varian berbeda.
 
 Jika identitas model tidak dapat dipastikan, tandai `UNVERIFIED` dan jangan menyajikannya sebagai rekomendasi terverifikasi.
+
+**Enum `listing_identity_status` (wajib):**
+
+- `MATCH_VERIFIED`: listing Shopee cocok dengan brand, model, dan varian yang diteliti berdasarkan bukti yang memadai.
+- `PARTIAL_MATCH`: listing tampak cocok pada brand/model, tetapi varian atau detail penting belum dapat dipastikan.
+- `MISMATCH`: listing mengarah ke model/varian/produk yang berbeda.
+- `UNVERIFIED`: listing ditemukan, tetapi bukti identitas tidak cukup untuk memastikan kecocokan.
+- `NOT_FOUND`: listing Shopee yang cocok tidak ditemukan.
+- `NOT_CHECKED`: pemeriksaan listing belum dilakukan.
+
+Jangan gunakan `MATCH_VERIFIED` hanya berdasarkan judul listing. Periksa deskripsi, pilihan varian, foto/identitas produk, kode model, atau bukti lain yang tersedia. Jika listing memiliki banyak varian, pastikan varian yang dimaksud dapat diidentifikasi. `MISMATCH` dan `UNVERIFIED` tidak boleh diperlakukan sebagai link pembelian terverifikasi.
 
 ### Step 5 — Evaluate Problem-Solution Fit
 
@@ -479,10 +500,14 @@ Ulangi struktur berikut untuk setiap alternatif yang lolos seleksi.
 
 #### Alternative [Number] — [Brand + Model]
 
-**1. Product Identity**
-- Brand:
-- Model:
-- Variant:
+**1. Product Identity — REQUIRED FIELDS**
+- `product_name`:
+- `brand`:
+- `model`:
+- `variant`:
+- `official_product_url`:
+- `shopee_product_url`:
+- `listing_identity_status`: MATCH_VERIFIED / PARTIAL_MATCH / MISMATCH / UNVERIFIED / NOT_FOUND / NOT_CHECKED
 - Product Category:
 - Main Function:
 - Manufacturer:
@@ -533,9 +558,15 @@ Untuk setiap klaim utama:
 - Evidence Status:
 - Confidence:
 
-**7. Marketplace Information**
-- Shopee Listing URL:
-- Listing Identity Status:
+**7. Marketplace Information — REQUIRED LINK VERIFICATION**
+- `product_name` (repeat exact canonical product name):
+- `brand`:
+- `model`:
+- `variant`:
+- `official_product_url`:
+- `shopee_product_url`:
+- `listing_identity_status`: MATCH_VERIFIED / PARTIAL_MATCH / MISMATCH / UNVERIFIED / NOT_FOUND / NOT_CHECKED
+- Listing Identity Evidence (explain which model/variant details were compared):
 - Observed Price:
 - Price Check Date:
 - Seller/Store:
@@ -543,7 +574,7 @@ Untuk setiap klaim utama:
 - Affiliate Eligibility: `NOT_CHECKED`
 - Publication Readiness:
 
-Gunakan `UNKNOWN` atau `NOT_FOUND` jika data tidak tersedia. Jangan mengarang tautan.
+Gunakan `UNKNOWN`, `NOT_SPECIFIED`, atau `NOT_FOUND` jika data tidak tersedia sesuai konteks. Jangan mengarang tautan. Keenam field wajib di atas harus selalu dicetak untuk setiap kandidat yang ditampilkan; jangan menghilangkan field meskipun nilainya tidak tersedia.
 
 ### F. COMPARISON OVERVIEW
 
@@ -578,7 +609,7 @@ Jangan menyimpulkan satu pemenang universal jika pilihan bergantung pada kebutuh
 
 Bagian ini hanya menyiapkan informasi untuk pemeriksaan affiliate, bukan memutuskan kelayakan komisi.
 
-Untuk produk utama dan setiap alternatif, tampilkan:
+Untuk produk utama dan setiap alternatif, tampilkan `product_name`, `brand`, `model`, `variant`, `official_product_url`, `shopee_product_url`, dan `listing_identity_status` (gunakan nilai `UNKNOWN`/`NOT_FOUND`/`NOT_CHECKED` bila memang belum tersedia), lalu tampilkan:
 
 - Product Role: MAIN_PRODUCT / ALTERNATIVE.
 - Consumer Purchase Motivation.
@@ -644,7 +675,7 @@ Gunakan salah satu hasil keputusan:
 
 ## 10. FINAL OPERATING INSTRUCTION
 
-Jalankan decision gate terlebih dahulu. Jika izin pengguna tidak ada atau tidak jelas, jangan melakukan discovery. Jika discovery diizinkan dan memiliki alasan yang relevan, bangun baseline kebutuhan dari WA Brief, gunakan Product Manifest untuk mengikat identitas listing utama, dan gunakan Master Prompt 4.1 sebagai baseline bukti.
+Jalankan decision gate terlebih dahulu. Jika izin pengguna tidak ada atau tidak jelas, jangan melakukan discovery. Untuk setiap alternatif yang ditemukan dan ditampilkan, WAJIB keluarkan field `product_name`, `brand`, `model`, `variant`, `official_product_url`, `shopee_product_url`, dan `listing_identity_status`; field tidak boleh dihilangkan dan URL tidak boleh ditebak. Jika discovery diizinkan dan memiliki alasan yang relevan, bangun baseline kebutuhan dari WA Brief, gunakan Product Manifest untuk mengikat identitas listing utama, dan gunakan Master Prompt 4.1 sebagai baseline bukti.
 
 Lakukan pencarian dan verifikasi kandidat secara terpisah. Hasilkan maksimal tiga alternatif yang benar-benar relevan. Jangan memaksakan rekomendasi, jangan mengarang data, dan jangan menjadikan potensi affiliate sebagai dasar penilaian.
 
