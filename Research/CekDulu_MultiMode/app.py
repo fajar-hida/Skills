@@ -29,7 +29,7 @@ def load_logo_html():
     b64 = base64.b64encode(data).decode("ascii")
     return (
         '<div class="prc-logo">'
-        f'<img src="data:image/svg+xml;base64,{b64}" alt="CekDulu">'
+        f'<img src="data:image/svg+xml;base64,{b64}" alt="Product Reality Check">'
         "</div>"
     )
 
@@ -381,7 +381,7 @@ THEME = gr.themes.Default()
 
 
 with gr.Blocks(
-    title="CekDulu | Product Discovery & Riset Produk",
+    title="Product Reality Check",
     analytics_enabled=False,
 ) as demo:
     logo_html = load_logo_html()
@@ -393,7 +393,7 @@ with gr.Blocks(
     gr.Markdown(
         "Ekspektasi melukaimu.. cekDulu, CO kemudian.! <br> <br> "
         "Bantu cek manfaat, risiko, dan kekurangan produk pilihan Anda — "
-        "hasil riset disiapkan melalui WhatsApp.",
+        "hasil riset dikirim lewat WhatsApp.",
         elem_classes="prc-tagline",
     )
 
