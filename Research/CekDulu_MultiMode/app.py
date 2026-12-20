@@ -8,9 +8,7 @@ from uuid import uuid4
 
 import gradio as gr
 
-# ZeroGPU startup detector: mengikuti pola pada Research/CekDulu/app.py.
-# Fungsi ini tidak menjalankan komputasi GPU; hanya memastikan Space
-# mendeteksi decorator @spaces.GPU saat startup.
+# ZeroGPU placeholder (Space ini berjalan di ZeroGPU, tetapi tidak memakai GPU).
 try:
     import spaces
 
@@ -19,7 +17,7 @@ try:
         return None
 
 except ImportError:
-    spaces = None
+    pass
 
 from affiliate_converter import buat_link_afiliasi
 
