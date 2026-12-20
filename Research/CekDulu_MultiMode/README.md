@@ -60,4 +60,4 @@ pip install -r requirements.txt
 python app.py
 ~~~
 
-Aplikasi tidak menggunakan GPU dan tidak memerlukan spaces.GPU.
+Aplikasi memakai ZeroGPU pada Hugging Face Free Tier. Fungsi `_gpu_placeholder()` dengan `@spaces.GPU` disediakan agar ZeroGPU mendeteksi decorator saat startup. Fungsi ini tidak menjalankan komputasi GPU; fitur aplikasi tetap berjalan sebagai proses Gradio biasa.
