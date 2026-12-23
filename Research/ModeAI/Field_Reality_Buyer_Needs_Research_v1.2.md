@@ -1587,7 +1587,7 @@ Paket ini harus dapat diunggah sebagai satu sumber teks/Markdown atau disalin ut
 
 Gunakan wrapper berikut dan isi seluruh bagian dengan output aktual:
 
-```markdown
+````markdown
 # FIELD REALITY & BUYER NEEDS — NOTEBOOKLM SOURCE PACKAGE
 
 ## 1. Artifact Manifest
@@ -1647,7 +1647,7 @@ notebooklm_schema_target: "1.2"
 - Persona sidecar complete: YES/NO/NOT_APPLICABLE
 - Market Demand sidecar complete: YES/NO
 - Missing components and reason:
-```
+````
 
 NotebookLM package tidak menggantikan file sumber atau JSON kanonis. Jika NotebookLM tidak dapat merepresentasikan seluruh detail Field Reality dalam schema v1.2, pertahankan detail pada sidecar dan daftarkan input artifact sesuai adapter; jangan memperluas JSON schema secara diam-diam.
 
