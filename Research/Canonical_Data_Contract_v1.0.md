@@ -1,10 +1,10 @@
-# CANONICAL DATA CONTRACT v1.1
+# CANONICAL DATA CONTRACT v1.2
 ## Shopee Consumer Intelligence Research Pipeline
 
 **Contract ID:** `CDC-SHOPEE-001`  
-**Contract Version:** `1.1`  
+**Contract Version:** `1.2`  
 **Status:** Normative — source of truth for cross-document data exchange  
-**Applies to:** SidePanel Skills 01–04, Google AI Mode Master Prompt 4.1, NotebookLM Synthesis, Web App backend and database.
+**Applies to:** CekDulu intake / WA Brief; Product Discovery and Product Research modes; SidePanel Skills 01–04; Buyer-Need-Based Product Discovery; Field Reality & Buyer Needs Research; Google AI Mode Master Prompt 4.1.x; Alternative Product Discovery v2.0; NotebookLM Synthesis Prompt v1.3 / JSON Schema v1.2; CekDulu Web App, WordPress reference hub, backend, and database.
 
 ---
 
@@ -26,6 +26,9 @@ Jika ditemukan konflik, jangan menebak atau melakukan normalisasi diam-diam. Per
 
 | Field | Makna | Aturan |
 |---|---|---|
+| `request_id` | ID satu permintaan/intake CekDulu | Scope permintaan; tidak mengidentifikasi produk atau research run |
+| `candidate_id` | ID kandidat dalam satu proses discovery | Stabil dalam satu discovery run; bukan Product ID atau canonical identity |
+| `alternative_product_id` | ID artefak/entitas alternatif pada output APD bila disediakan | Terpisah dari product_id produk utama; tidak boleh dipakai silang |
 | `product_id` | ID satu listing Shopee | Primary listing key; satu ID hanya untuk satu listing |
 | `research_key` | Penghubung proses riset | Bukan identitas produk |
 | `canonical_product_id` | ID produk kanonis lintas listing | Null sampai identitas produk/model benar-benar diverifikasi |
@@ -105,6 +108,8 @@ ID bukti juga mempertahankan namespace asal:
 - `EV-AI-###` — bukti spesifik dari sumber riset AI Mode.
 - `EV-MAN-###` — bukti spesifik dari dokumen produsen.
 - `EV-MI-###` — bukti dari input manual pengguna.
+
+**Local evidence identifiers are not canonical Evidence IDs:** Field Reality menggunakan `FR-EV-###` sebagai Local Evidence Register di dalam dossier. ID ini hanya stabil dalam dossier tersebut dan tidak boleh diubah menjadi `EV-AI-*`, `EV-SP-*`, atau `EV-MI-*`. Jika Field Reality mengutip sumber yang juga diregistrasikan dalam AI Mode dossier utama, kedua artefak boleh menunjuk URL/sumber yang sama, tetapi jangan menganggap ID lokal sebagai canonical evidence reference. NotebookLM wajib mempertahankan asal dan scope ID.
 
 Satu Source dapat memiliki banyak Evidence. Satu Evidence harus menunjuk tepat ke satu Source. Evidence bukan ringkasan bebas; ia harus memiliki locator yang dapat ditelusuri.
 
@@ -380,3 +385,440 @@ Rules:
 - [ ] Solution fields use the multidimensional taxonomy in §5.10.
 - [ ] Blueprint validator checks enum membership and referential integrity.
 - [ ] Existing raw data and previously allocated IDs remain unchanged.
+
+
+---
+
+# 10. CekDulu request and buyer brief contract
+
+## 10.1 Request-level identity
+
+A CekDulu intake is a request, not a product. Keep these entities separate:
+
+| Entity / field | Scope | Rule |
+|---|---|---|
+| `request_id` | One form/WA request | Preserve exactly across WhatsApp, manual research, NotebookLM, and buyer report |
+| `request_mode` | Intake intent | `PRODUCT_DISCOVERY` or `PRODUCT_RESEARCH`; do not infer from URL alone if explicit mode exists |
+| `buyer_brief` | User-stated context | Intent, budget, priority, concerns, permission and additional information |
+| `candidate_id` | One candidate in one discovery run | Unique within the run; candidate is not yet a verified listing/product |
+| `product_id` | One Shopee listing | Created/used only when a concrete listing is identified |
+| `canonical_product_id` | Verified product identity across listings | Null unless independently verified under §2.3 |
+| `research_run_id` | One research execution for a product target | Not a request ID and not a candidate ID |
+
+A single request may produce zero, one, or multiple candidates. A request may lead to one or more separate product research runs only after the operator selects and resolves a target. Never assign one product_id to an entire discovery request.
+
+## 10.2 Request mode enum and workflow boundary
+
+Canonical request modes:
+- `PRODUCT_DISCOVERY` — user describes a need/category/problem; a product URL is not required. The product/category text is a discovery brief, not product identity.
+- `PRODUCT_RESEARCH` — user supplies a product URL/listing to investigate. Preserve the URL exactly and reconcile it against the Product Manifest.
+
+The current CekDulu form may expose human-readable labels such as “Product Discovery” and “Product Research”. Normalize them to the canonical values above only in structured exchange; do not change the UI labels merely to satisfy this contract.
+
+## 10.3 Buyer brief field mapping
+
+| Intake field | Canonical meaning | Downstream handling |
+|---|---|---|
+| Request ID | `request_id` | Preserve exactly |
+| Mode | `request_mode` | Required when explicitly collected |
+| Product/category sought | Discovery query/category | Discovery context only; not product_url |
+| Product URL | Target listing URL | Product Research only; reconcile with Manifest |
+| Purchase Goal | Buyer-stated desired outcome | Buyer fit / recommendation context, not product evidence |
+| Problem to Solve / Avoid | Buyer-stated problem | Need context, not proof of product defect |
+| Budget | Buyer-stated budget | Do not infer from listing price |
+| Main Priority | Buyer-stated priority | Not automatically a technical specification |
+| Main Concerns | Questions / risk areas | Not established findings |
+| Willing to consider alternatives | Alternative permission | `YES`, `NO`, or `UNKNOWN`; permission unknown is not consent |
+| Additional Information | Buyer context | Preserve explicit statements separately from analyst interpretation |
+
+The WA Brief is a `MANUAL_INPUT` artifact. It is not evidence of product performance, reliability, safety, defect, specification, or market prevalence. If a source/evidence record is required for traceability, register the artifact without fabricating evidence IDs for buyer statements.
+
+## 10.4 Intake completeness states
+
+Use the existing general access/provenance values where appropriate and record missing intake fields explicitly:
+- `PROVIDED`
+- `NOT_PROVIDED`
+- `UNKNOWN`
+- `NOT_ASSESSABLE`
+- `CONFLICT`
+
+Do not create synthetic buyer preferences to fill missing form fields. A default UI value must be tagged as an application default, not as a buyer-stated preference.
+
+---
+
+# 11. Product Discovery Candidate Contract
+
+This section applies to Buyer-Need-Based Product Discovery and any other discovery stage that produces candidate products from a need before the buyer/operator selects a target.
+
+## 11.1 Candidate lifecycle
+
+`REQUEST_RECEIVED` → `DISCOVERY_IN_PROGRESS` → `CANDIDATES_RETURNED` → `CANDIDATE_SELECTED` or `NO_SUITABLE_CANDIDATE` → `LISTING_VERIFICATION` → `PRODUCT_RESEARCH_READY`.
+
+Not every request reaches every state. Use explicit stage status:
+- `NOT_RUN`
+- `PENDING`
+- `PARTIAL`
+- `COMPLETED`
+- `NOT_APPLICABLE`
+
+Candidate discovery output is not proof of listing availability, exact identity, local stock, suitability, or product quality.
+
+## 11.2 Candidate record minimum
+
+A discovery candidate should preserve, when available:
+
+```yaml
+request_id: "..."
+discovery_run_id: "..."
+candidate_id: "..."
+candidate_name: "..."
+brand: null
+model: null
+variant: null
+category_or_function: "..."
+candidate_rationale: "..."
+official_product_url: null
+shopee_product_url: null
+listing_identity_status: "NOT_VERIFIED"
+candidate_status: "DISCOVERY_LEAD"
+source_ids: []
+evidence_ids: []
+confidence: "UNVERIFIED"
+limitations: []
+selection_status: "NOT_SELECTED"
+```
+
+This is a logical exchange contract, not a mandate that every skill emit identical YAML. Map only fields actually present in a source artifact. Never invent URLs, brand/model/variant, source IDs, or evidence IDs.
+
+## 11.3 Candidate and listing identity
+
+- `candidate_id` identifies a discovery result, not a listing.
+- `product_id` may be assigned only after a concrete marketplace listing is identified under the Product Manifest / SidePanel identity rules.
+- `canonical_product_id` remains null until independently verified.
+- `official_product_url` and `shopee_product_url` are distinct URL roles; do not substitute one for the other.
+- Use the listing identity enum in §2.4 when comparing a candidate with a specific listing.
+- A discovery lead or candidate with `NOT_VERIFIED` is not a qualified product recommendation or a verified alternative.
+
+## 11.4 Discovery output and selection
+
+- Respect the candidate count and ranking actually produced by the discovery skill; do not force a fixed number.
+- Preserve evidence, confidence, limitations, and buyer-need fit for each candidate separately.
+- A selected candidate must pass listing/identity resolution before it enters the Product Research pipeline.
+- Record the operator/buyer selection as a selection event; do not rewrite the discovery ranking to make the selected candidate appear to have ranked first.
+- If no candidate is supported, return no candidate or an explicit insufficient-evidence result rather than fabricating options.
+
+---
+
+# 12. Field Reality & Buyer Needs Research Contract
+
+Applies to `Field_Reality_Buyer_Needs_Research_v1.2.md`.
+
+## 12.1 Role and scope
+
+Field Reality uses a Product Manifest as a research lens to investigate real-world problems, user needs, workarounds, unmet needs, segments, and criteria for subsequent product research. The Product Manifest is not evidence that the category is needed or that the target product is a solution.
+
+The dossier is a separate research artifact. It must not be merged into the SidePanel Product Manifest or raw review CSV.
+
+## 12.2 Dossier identity and linkage
+
+Preserve:
+- `product_id`, `research_key`, `product_url`, `manifest_version` and Manifest snapshot date exactly as supplied;
+- Field Reality skill version, research date, market/geographic scope, language, and research scope;
+- a reference to the Manifest artifact and the resulting dossier;
+- local Problem IDs, Need IDs, and `FR-EV-###` identifiers as dossier-local identifiers.
+
+Problem IDs, Need IDs, persona IDs, and Local Evidence IDs are not canonical Product IDs, Source IDs, or Evidence IDs. Do not reuse them in other namespaces.
+
+## 12.3 Local Evidence Register
+
+Field Reality's `FR-EV-###` is a dossier-local pointer. Each entry should retain source title/name, source type, URL, author/organization if known, publication/access dates, access status, geographic/population context, methodology, statement class, direction, evidence strength, source independence, and limitations as provided.
+
+If a Field Reality source is also used in the main AI Mode dossier:
+- register it independently in the main dossier's canonical `sources` and `evidence` only if that workflow actually performs the registration;
+- preserve both references and their relationship in notes;
+- do not silently equate `FR-EV-001` with `EV-AI-001`;
+- do not claim the same source was independently corroborated merely because it appears in two artifacts.
+
+## 12.4 Problem, need, unmet-need and prevalence semantics
+
+Keep distinct:
+- observed/reported real-life problem;
+- user-stated need;
+- analyst interpretation or hypothesis;
+- product limitation/defect;
+- unmet need;
+- problem-to-solution criteria.
+
+Field Reality evidence about a category-level problem is not evidence that the target product fails or succeeds. Prevalence statuses are:
+- `REPRESENTATIVE_EVIDENCE_AVAILABLE`
+- `QUANTITATIVE_BUT_NON_REPRESENTATIVE`
+- `REPEATED_COMMUNITY_REPORTS_ONLY`
+- `ISOLATED_REPORTS_ONLY`
+- `PREVALENCE_UNKNOWN`
+
+Do not convert source counts, search results, community posts, or anecdotal reports into population prevalence without a defensible sampling method.
+
+## 12.5 Synthetic persona and CekDulu MultiMode payload
+
+Personas generated by Field Reality are synthetic research scenarios, not real respondents, customers, interviews, or testimonials.
+
+Persona status:
+- `EVIDENCE_SUPPORTED_SYNTHETIC`
+- `HYPOTHETICAL_EXPLORATORY`
+
+Preserve persona-local ID, label, synthetic notice, evidence basis, context, trigger, problem, desired outcome, workaround, unmet need, solution criteria, concerns, unknowns, confidence, and limitations.
+
+Form payload mapping:
+- Product Discovery uses category/function in the product text field and no listing URL.
+- Product Research uses the exact Product Manifest URL.
+- Buyer budget, concerns, priority, and alternative permission must not be invented.
+- Application defaults must be marked `APP_DEFAULT_NOT_EVIDENCE` or the relevant fallback provenance.
+- Every simulated payload must carry a synthetic-scenario notice. It must never be represented or sent as a real customer request.
+
+The payload must use the existing CekDulu form fields and choices. This contract does not authorize adding new user-facing form inputs.
+
+## 12.6 Market Demand & Purchase Potential Meta Score
+
+The assessment scope is the category/function and segment/context researched, not the quality or likely sales of one SKU.
+
+Components:
+- `user_demand.score`: 1–10 or `INSUFFICIENT_EVIDENCE`.
+- `willingness_to_buy.score`: 1–10 or `INSUFFICIENT_EVIDENCE`.
+- `meta_score.value`: numeric only if both component scores are defensible.
+- `research_decision`: `LANJUT`, `TIDAK_LANJUT`, `PERLU_REVIEW`, or `BELUM_CUKUP_BUKTI`.
+- `publication_status`: separate from research decision.
+
+Required assessment context:
+- category/function, target segment/context, geography, assessment period;
+- supporting and counter-signals;
+- local evidence IDs, rationale, confidence and limitations for each component;
+- WTB purchase accessibility: `ACCESSIBLE`, `CONSTRAINED`, or `UNKNOWN`;
+- decision rationale and next action.
+
+Canonical scoring constraints:
+1. User Demand measures strength of need signals, not listing popularity.
+2. Willingness to Buy measures evidence of paid behavior, commercial action, or explicit purchase intent; need or interest alone is insufficient.
+3. Listing price, sold count, ratings, reviews, seller claims, search volume, views, likes, and engagement are not sufficient as standalone evidence for either score.
+4. A category-level purchase is not proof that the buyer will purchase the target SKU.
+5. Confidence is separate from score.
+6. Do not convert `INSUFFICIENT_EVIDENCE` into 0, 5, an average, or a default.
+7. Compute only when both numeric component scores exist:
+   `META_SCORE = (USER_DEMAND_SCORE * 0.55) + (WILLINGNESS_TO_BUY_SCORE * 0.45)`.
+8. Round the result to one decimal. The weights and thresholds are initial operational heuristics, not validated statistical models.
+
+Decision thresholds from Field Reality v1.2:
+- `LANJUT`: Meta Score ≥ 6.5, User Demand ≥ 6, WTB ≥ 5, both scores evidence-supported, and no unresolved material counter-evidence.
+- `TIDAK_LANJUT`: Meta Score < 4.5 and adequate research supports weak demand and WTB within the stated scope.
+- `PERLU_REVIEW`: middle-range scores, contradictory component signals, material counter-evidence, or a segment requiring human review.
+- `BELUM_CUKUP_BUKTI`: one or both components cannot responsibly be scored or research coverage is inadequate.
+
+A high Meta Score or `LANJUT` does not mean the target product is suitable, recommended to buy, or approved for publication. Product Reality Check and human editorial review remain mandatory.
+
+## 12.7 Field Reality dossier status
+
+Keep the dossier handoff status separate from Meta Score decision:
+- `READY_FOR_PRODUCT_RESEARCH`
+- `READY_WITH_EVIDENCE_LIMITATIONS`
+- `INSUFFICIENT_FIELD_EVIDENCE`
+- `INSUFFICIENT_PRODUCT_CONTEXT`
+- `CLARIFICATION_REQUIRED`
+
+These values describe readiness for downstream product research, not market demand, product recommendation, or publication approval.
+
+---
+
+# 13. Alternative Product Discovery v2.0 Contract
+
+## 13.1 Gate and authorization
+
+Alternative Product Discovery (APD) is a conditional stage after the main-product research decision gate. It is not the same as Buyer-Need-Based Product Discovery.
+
+Allowed gate outcomes:
+- `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`
+- `NO_DISCOVERY_NEEDED`
+- `NOT_AUTHORIZED_BY_BUYER`
+- `PERMISSION_UNKNOWN`
+- `INSUFFICIENT_MAIN_RESEARCH`
+
+Run APD only when the gate explicitly authorizes it. Buyer permission `UNKNOWN` is not permission. APD must not be used to conceal an incomplete or insufficient main-product dossier.
+
+## 13.2 Alternative identity separation
+
+- Keep each alternative candidate's `candidate_id`, `alternative_product_id` (if provided), product/listing URL, brand, model, variant, source IDs, evidence IDs, verification, confidence, buyer fit, and limitations separate from the main product.
+- Do not place an alternative's identifiers in `product_identity.product_id`, `research_key`, or `canonical_product_id` for the main product.
+- Do not merge evidence across candidates or with the main product merely because category, brand, or model names appear similar.
+- A discovery lead is not a qualified alternative. Only candidates actually verified/evaluated by APD may be called evaluated alternatives.
+- Do not infer superiority from price, rating, sold count, review count, or source count alone.
+- Preserve the output's actual candidate count; do not invent a best alternative where evidence is insufficient.
+
+## 13.3 Main and alternative buyer-fit comparison
+
+Alternatives may be evaluated against the same buyer brief, but product quality evidence must be candidate-specific. Clearly distinguish:
+- fit to the buyer's stated need;
+- verified product/listing facts;
+- manufacturer/seller claims;
+- user-reported experience;
+- independent test evidence;
+- unknown requirements and trade-offs.
+
+A comparative decision table is a presentation layer, not permission to collapse separate candidate identities or evidence records.
+
+---
+
+# 14. NotebookLM adapter and sidecar compatibility
+
+## 14.1 Existing schema v1.2 remains unchanged
+
+The current NotebookLM prompt declares `synthesis_prompt_version: 1.3` and `schema_version: 1.2`. Its existing required top-level keys remain:
+
+`schema_version`, `synthesis_prompt_version`, `research_metadata`, `product_identity`, `listing_snapshot`, `dataset_audit`, `sources`, `evidence`, `findings`, `product_value_problem_solving_intelligence`, `solutions`, `recommendation`, `conflicts`, `open_questions`, `affiliate`.
+
+Contract v1.2 does not authorize silently adding keys to this schema. A future addition of top-level keys, required fields, or changed enum semantics requires a separate NotebookLM schema version and corresponding prompt/validator update.
+
+## 14.2 Input inventory artifact types
+
+Use `research_metadata.input_inventory` to register the artifacts actually supplied. Extend the artifact_type vocabulary with the following values while preserving existing values:
+
+- `CEKDULU_WA_BRIEF`
+- `SIDEPANEL_PRODUCT_MANIFEST`
+- `SIDEPANEL_REVIEW_EXPORT`
+- `SIDEPANEL_AUDIT`
+- `MASTER_PROMPT_4_1_DOSSIER`
+- `BUYER_NEED_BASED_PRODUCT_DISCOVERY`
+- `FIELD_REALITY_BUYER_NEEDS_DOSSIER`
+- `FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS`
+- `FIELD_REALITY_MARKET_DEMAND_ASSESSMENT`
+- `ALTERNATIVE_PRODUCT_DISCOVERY_V2`
+- `OTHER`
+
+Recommended inventory fields:
+`artifact_type`, `artifact_status`, `stage_status`, `source_namespace`, `artifact_reference`, `request_id`, `product_scope`, `notes`.
+
+Use:
+- artifact status: `PROVIDED`, `NOT_PROVIDED`;
+- stage status: `NOT_RUN`, `PENDING`, `PARTIAL`, `COMPLETED`, `NOT_APPLICABLE`;
+- product scope: `MAIN_PRODUCT`, `ALTERNATIVE_PRODUCT`, `DISCOVERY_CANDIDATE`, `PIPELINE_LEVEL`, `UNKNOWN`.
+
+These are values in an existing array, not new top-level JSON keys. If the current schema's artifact_type vocabulary is narrower, the NotebookLM adapter must be updated before strict validation; do not silently discard these artifacts.
+
+## 14.3 Mapping to current JSON schema
+
+| Input artifact | Current schema v1.2 mapping |
+|---|---|
+| WA Brief | input_inventory; buyer context in buyer_fit/recommendation only |
+| Product Manifest | product_identity + listing_snapshot |
+| SidePanel review CSV / raw text | sources + evidence + findings, with dataset_audit metadata |
+| SidePanel audit/export metadata | dataset_audit + input_inventory |
+| Buyer-Need-Based Product Discovery | input_inventory; candidate-specific source/evidence and candidate detail retained in its source artifact; selected candidate becomes a new main-product target only after identity resolution |
+| Field Reality dossier | input_inventory; only traceable relevant findings may inform needs/context; retain the full dossier as a sidecar source artifact |
+| Synthetic persona / MultiMode payloads | input_inventory; never treat synthetic persona as buyer testimony or real WA Brief |
+| Market Demand assessment | input_inventory; do not place its scores into product recommendation or buyer-fit fields as if they were product-quality scores |
+| Master Prompt 4.1.x dossier | sources + evidence + findings + Product Value & Problem Solving Intelligence + recommendation |
+| APD v2.0 | input_inventory + candidate-scoped sources/evidence; keep candidate identities separate; retain complete APD result as sidecar artifact |
+| Manual / manufacturer / independent sources | sources + evidence according to actual provenance |
+
+If a current schema field cannot faithfully represent an artifact without losing scope or identity, keep the artifact separate and record its reference/limitation. Do not force-fit it into an unrelated field.
+
+## 14.4 Evidence and identity rules during synthesis
+
+- Preserve upstream Source IDs and Evidence IDs exactly.
+- Field Reality `FR-EV-###` remains local; it is not a canonical `EV-*` identifier.
+- Do not manufacture IDs to make references appear complete.
+- Keep main-product, discovery-candidate, and alternative-product scopes explicit.
+- A request ID may connect multiple artifacts but does not make their product identities identical.
+- WA Brief and synthetic personas are context artifacts, not product evidence.
+- Dataset audit PASS is a data-integrity result, not a product-quality conclusion.
+- Research decision, product recommendation, buyer fit, publication status, and affiliate status remain separate.
+
+---
+
+# 15. End-to-end workflow and stage boundaries
+
+## 15.1 Product Discovery path
+
+1. CekDulu intake with `PRODUCT_DISCOVERY` and buyer need/category brief.
+2. Buyer-Need-Based Product Discovery returns candidate leads with evidence/limitations.
+3. Buyer/operator selects a candidate.
+4. Resolve a concrete listing and create/use a Product Manifest via SidePanel Skill 01.
+5. Continue with SidePanel Skills 02–04 when review extraction is required.
+6. Run Master Prompt 4.1.x for the selected product.
+7. Run APD only if the main research decision gate and buyer permission allow it.
+8. NotebookLM synthesizes the supplied artifacts; human review precedes publication.
+
+## 15.2 Product Research path
+
+1. CekDulu intake with `PRODUCT_RESEARCH`, exact product URL, and buyer brief.
+2. SidePanel Skill 01 creates/validates the listing Manifest.
+3. Field Reality may run as an optional category/need context stage using the Manifest.
+4. SidePanel Skills 02–04 collect/audit/export marketplace review evidence when useful and accessible.
+5. Master Prompt 4.1.x conducts independent product research and reconciliation.
+6. APD runs only when explicitly authorized by the decision gate.
+7. NotebookLM synthesizes the actual input package; human review precedes publication.
+
+Field Reality is optional in Product Research and is not a prerequisite for all requests. Buyer-Need-Based Product Discovery is the no-URL discovery path and must not be conflated with APD.
+
+## 15.3 SidePanel 01–04 invariants
+
+- Skill 01 produces a listing-scoped Product Manifest; it does not establish universal canonical product identity.
+- Skill 02 extracts visible review records; preserve original text and record-level metadata.
+- Skill 03 audits dataset integrity/provenance/coverage; PASS is not a product-quality verdict.
+- Skill 04 exports only what can be reconciled, maintains provenance, and emits deterministic Evidence Mapping.
+- The canonical review CSV header in §4 must remain unchanged.
+- Field Reality, synthetic persona payloads, Meta Score, discovery candidates, and APD comparisons must not be inserted as new columns in the raw review CSV.
+
+---
+
+# 16. Migration, compatibility and versioning
+
+1. This document is Contract v1.2. The existing filename `Canonical_Data_Contract_v1.0.md` is retained to avoid breaking current skill links. The filename is a legacy path; the document's internal Contract Version is authoritative.
+2. NotebookLM Prompt v1.3 / Schema v1.2 remains the current output contract until a separately coordinated schema release is made.
+3. Existing Product Manifest snapshots, review CSV records, Source IDs, Evidence IDs, and prior export mappings must not be rewritten or renumbered.
+4. New request/candidate/Field Reality/APD artifacts are additive and sidecar-based; do not retrofit them into historic review records.
+5. Existing JSON Schema v1.2 validators must continue to validate the existing schema. New input_inventory values require adapter/validator support before strict ingestion.
+6. If an adapter rejects an unknown artifact_type, preserve the artifact outside the JSON, record the limitation, and update the adapter before importing; never silently omit it.
+7. A future NotebookLM schema change requires: schema version bump, prompt update, validator update, mapping table update, migration notes, and representative fixture tests.
+8. Prompt wording-only changes that do not change the JSON structure increment prompt version, not schema version.
+9. If a skill uses a versioned output contract that conflicts with this document, retain the source artifact unchanged, report the conflict, and update the skill adapter. Do not silently normalize conflicting fields or enum values.
+10. Human review is required before publishing research conclusions, buyer reports, or WordPress reference-hub content.
+
+---
+
+# 17. Release checklist v1.2
+
+## Cross-pipeline identity
+- [ ] Request ID, candidate ID, Product ID, canonical Product ID, and research run ID are kept distinct.
+- [ ] Product Discovery candidates are not treated as verified listings/products before identity resolution.
+- [ ] Main product and alternative product identities remain separate.
+- [ ] Product Manifest remains listing-scoped.
+
+## Buyer brief and intake
+- [ ] Product Discovery and Product Research modes map to distinct canonical request modes.
+- [ ] Buyer-stated goals, budget, priority, concerns, and permission are preserved as context, not product evidence.
+- [ ] Missing preferences and application defaults are not invented as buyer statements.
+
+## SidePanel
+- [ ] Skills 01–04 retain their listing identity and provenance boundaries.
+- [ ] Canonical review CSV header remains unchanged.
+- [ ] Evidence Mapping remains metadata, not a CSV column.
+- [ ] Audit status, handoff status, export readiness, coverage, and product quality remain separate.
+
+## Field Reality
+- [ ] Field Reality dossier is separate from Product Manifest and review CSV.
+- [ ] Local `FR-EV-###` IDs are not converted to canonical Evidence IDs.
+- [ ] Problems, needs, unmet needs, product defects, and hypotheses are distinguished.
+- [ ] Synthetic personas and form payloads are clearly labeled as synthetic.
+- [ ] Meta Score scope, evidence, confidence, counter-signals, formula, and heuristic thresholds are preserved.
+- [ ] Research decision is not treated as product recommendation or publication approval.
+
+## Discovery and APD
+- [ ] Buyer-Need-Based Product Discovery is distinct from Alternative Product Discovery.
+- [ ] APD permission and decision gate are enforced.
+- [ ] Candidate-specific evidence and identity remain separate.
+- [ ] Discovery leads are not mislabeled as evaluated alternatives.
+
+## NotebookLM and publication
+- [ ] NotebookLM Prompt v1.3 / Schema v1.2 top-level keys remain unchanged unless a schema migration is separately released.
+- [ ] Every actually supplied artifact is represented in input_inventory or explicitly documented as a sidecar/limitation.
+- [ ] No upstream Source ID/Evidence ID is invented or rewritten.
+- [ ] Schema validation, referential integrity, identity checks, and human review pass before publication.
+- [ ] Research decision, recommendation, buyer fit, publication status, and affiliate status remain distinct.
