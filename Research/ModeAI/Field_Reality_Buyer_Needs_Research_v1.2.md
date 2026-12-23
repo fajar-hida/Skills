@@ -1,7 +1,7 @@
 # FIELD REALITY & BUYER NEEDS RESEARCH
 ## Evidence-Based Research of Real-World Problems, User Experiences, and Unmet Needs
 
-**Version:** 1.2  
+**Version:** 1.3  
 **Status:** Updated operational release  
 **Primary Market:** Indonesia  
 **Research Languages:** Bahasa Indonesia and English; add local languages when relevant  
@@ -1330,7 +1330,7 @@ Jika quality gate material gagal, turunkan status akhir dan jelaskan alasannya.
 # 15. QUICK OPERATING COMMAND
 
 ```text
-Jalankan FIELD REALITY & BUYER NEEDS RESEARCH v1.2 berdasarkan Product Manifest yang saya berikan.
+Jalankan FIELD REALITY & BUYER NEEDS RESEARCH v1.3 berdasarkan Product Manifest yang saya berikan.
 
 Gunakan produk yang dipilih sebagai research lens, bukan sebagai asumsi bahwa produk tersebut dibutuhkan atau merupakan solusi yang tepat.
 
@@ -1351,9 +1351,349 @@ Jika bukti tidak cukup, nyatakan keterbatasannya. Jangan memaksakan kesimpulan b
 
 ---
 
-# 16. VERSIONING & CHANGE CONTROL
 
-Versi 1.0 memperkenalkan tahap riset kebutuhan masyarakat yang dimulai dari Product Manifest produk pilihan operator. Versi 1.1 menambahkan Synthetic Persona & CekDulu MultiMode Form Input, termasuk pemetaan ke opsi form aktual, aturan provenance field, dan perlindungan agar skenario sintetis tidak disalahartikan sebagai permintaan pelanggan nyata. Versi 1.2 menambahkan Market Demand & Purchase Potential Meta Score, rubric User Demand dan Willingness to Buy, pembobotan awal 55%/45%, confidence terpisah dari skor, evidence gates, research decision rules, serta pemisahan keputusan riset dari publication status.
+---
+
+# 16. COPY-READY HANDOFF OUTPUT CONTRACT (v1.3)
+
+Bagian ini mewajibkan skill menghasilkan paket yang dapat langsung disalin ke tahap berikutnya tanpa operator harus merangkai ulang beberapa bagian dossier. Paket harus diisi dengan hasil riset aktual, bukan dibiarkan sebagai template kosong. Jika suatu nilai tidak diketahui, tulis status eksplisit seperti `UNKNOWN`, `NOT_VERIFIED`, `NOT_ACCESSIBLE`, atau `INSUFFICIENT_EVIDENCE`; jangan mengarang nilai untuk membuat paket tampak lengkap.
+
+## 16.1 Required handoff packages
+
+Setiap dossier final wajib memiliki tiga blok terpisah dan berurutan:
+
+1. **PACKAGE A — MASTER PROMPT 4.1 INPUT PACKAGE**  
+   Paket mandiri untuk ditempel sebagai konteks/input bersama Product Manifest ke ModeAI Master Prompt 4.1.x. Paket harus memuat konteks masalah dan kebutuhan, kriteria solusi, bukti pendukung dan pembantah, research gaps, serta instruksi verifikasi produk. Jangan memasukkan kesimpulan kualitas atau rekomendasi pembelian produk target.
+
+2. **PACKAGE B — CEKDULU MULTIMODE INPUT PACKAGE**  
+   Paket skenario sintetis yang dapat dipindahkan ke form CekDulu. Buat satu paket per persona dan hanya mode yang relevan. Bila kedua mode memang berguna, sediakan dua payload terpisah: Product Discovery (kategori/fungsi, tanpa URL listing) dan Product Research (URL persis dari Manifest). Jangan mengirim payload sintetis sebagai permintaan pelanggan sungguhan.
+
+3. **PACKAGE C — NOTEBOOKLM SOURCE PACKAGE**  
+   Paket lengkap untuk diunggah/ditempel ke NotebookLM sebagai artefak Field Reality yang berdiri sendiri. Sertakan dossier lengkap dan sidecar terstruktur untuk persona serta Market Demand Assessment. Paket ini merupakan sumber riset tambahan, bukan JSON output final NotebookLM. NotebookLM tetap bertanggung jawab menormalisasi input ke schema kanonis v1.2.
+
+Ketiga paket harus ditampilkan dalam blok kode terpisah yang masing-masing dapat disalin secara utuh. Jangan hanya menampilkan instruksi "gabungkan bagian A, B, C" atau referensi ke heading yang berada di luar blok. Paket boleh merujuk pada artefak sumber lain hanya jika artefak tersebut benar-benar dilampirkan bersama paket dan disebutkan dengan nama file/label yang jelas.
+
+## 16.2 Shared identity and provenance header
+
+Awali setiap paket dengan metadata yang tersedia berikut. Pertahankan nilai sumber persis; jangan membuat ID baru untuk mengisi nilai yang kosong.
+
+```yaml
+handoff_metadata:
+  artifact_type: "FIELD_REALITY_HANDOFF_PACKAGE"
+  field_reality_skill_version: "1.3"
+  request_id: "PRESERVE_IF_PROVIDED_OR_UNKNOWN"
+  product_identity:
+    product_id: "PRESERVE_FROM_PRODUCT_MANIFEST_OR_UNKNOWN"
+    research_key: "PRESERVE_FROM_PRODUCT_MANIFEST_OR_UNKNOWN"
+    product_name: "PRESERVE_FROM_PRODUCT_MANIFEST_OR_UNKNOWN"
+    brand: "PRESERVE_FROM_PRODUCT_MANIFEST_OR_UNKNOWN"
+    product_url: "PRESERVE_EXACT_MANIFEST_URL_OR_UNKNOWN"
+    manifest_version: "PRESERVE_OR_UNKNOWN"
+    manifest_snapshot_date: "PRESERVE_OR_UNKNOWN"
+  research:
+    research_date: "YYYY-MM-DD_OR_UNKNOWN"
+    geographic_scope: "Indonesia_OR_ACTUAL_SCOPE"
+    language: ["Indonesian", "English"]
+    category_or_function: "ACTUAL_RESEARCH_SCOPE"
+  upstream_artifacts:
+    - artifact_type: "PRODUCT_MANIFEST"
+      artifact_reference: "ACTUAL_FILENAME_OR_REFERENCE"
+      status: "PROVIDED_OR_NOT_PROVIDED"
+  identity_rule: "Product Manifest identity is listing-scoped; do not infer canonical product identity."
+```
+
+Jika `request_id` tidak tersedia, gunakan `UNKNOWN` dan jangan menciptakan request. Jika Product Manifest tidak benar-benar disertakan, jangan mengklaim paket memiliki snapshot Manifest lengkap; nyatakan bahwa identitas hanya berasal dari metadata yang tersedia.
+
+## 16.3 PACKAGE A — MASTER PROMPT 4.1 INPUT PACKAGE
+
+Hasilkan satu blok Markdown mandiri dengan struktur berikut. Isi setiap bagian menggunakan temuan yang benar-benar ada di dossier. Jangan menghapus bagian yang kosong; isi dengan status dan alasan.
+
+```markdown
+# FIELD REALITY INPUT — FOR MODEAI MASTER PROMPT 4.1.x
+
+## 1. Identity & Scope
+- Request ID:
+- Product ID:
+- Research Key:
+- Product Name / Brand:
+- Product URL:
+- Product Manifest reference and snapshot date:
+- Field Reality research date / skill version:
+- Category or function researched:
+- Geographic scope / target context:
+- Scope limitations:
+
+## 2. Research Boundary
+This package describes category-level user problems, needs, experiences, workarounds, and solution criteria. It does not validate the target product's quality, performance, safety, durability, compatibility, or purchase suitability. Master Prompt 4.1.x must verify all product-specific claims independently.
+
+## 3. Executive Need & Problem Findings
+[Prioritaskan temuan yang paling relevan terhadap fungsi/kategori dan konteks target. Untuk setiap temuan, tulis status: evidence-backed, limited, hypothesis, atau unknown.]
+
+## 4. User Problems
+| Local Problem ID | Problem / Trigger / Context | Consequence | Frequency or Prevalence Status | Evidence IDs | Confidence / Limitations |
+|---|---|---|---|---|---|
+
+## 5. User Needs & Desired Outcomes
+| Local Need ID | Need / Desired Outcome | User Context | Success Criteria | Evidence IDs | Confidence / Limitations |
+|---|---|---|---|---|---|
+
+## 6. Workarounds & Existing Solutions
+[Solusi produk/non-produk, perilaku, biaya/kompromi, hasil, dan bukti. Tandai UNKNOWN bila belum diketahui.]
+
+## 7. Unmet Needs & Problem-to-Solution Criteria
+| Need / Problem ID | Unmet Need | Required Solution Criteria | Nice-to-have Criteria | Evidence IDs | Status |
+|---|---|---|---|---|---|
+
+## 8. Relevant User Context / Segments
+[Hanya konteks/segmen yang didukung bukti. Jangan menambahkan demografi atau atribut sensitif yang tidak relevan.]
+
+## 9. Supporting Evidence & Source References
+[Cantumkan setiap FR-EV ID, source title, source type, URL/locator, publication/access date, access status, geographic scope, statement class, direction, evidence strength, independence, dan limitations. Pertahankan ID lokal persis.]
+
+## 10. Counter-Evidence, Contradictions & Negative Findings
+[Temuan yang melemahkan/menyangkal pola, kondisi ketika masalah tidak muncul, solusi yang sudah memadai, dan konflik antar sumber.]
+
+## 11. Prevalence & Evidence Strength
+- Prevalence status:
+- What can be stated:
+- What cannot be generalized:
+- Sampling / representativeness limitations:
+
+## 12. Product Manifest Claims Requiring Independent Verification
+[Daftar klaim seller, spesifikasi listing, fungsi, varian, kompatibilitas, dan asumsi yang harus diperiksa Master Prompt. Jangan mengubah klaim listing menjadi fakta.]
+
+## 13. Product Research Questions & Verification Instructions
+[Susun pertanyaan konkret untuk memverifikasi apakah produk target memenuhi solution criteria, termasuk performa, ketahanan, keamanan, kompatibilitas, usability, ownership cost, warranty/service, dan trade-offs jika relevan.]
+
+## 14. Research Gaps & Unknowns
+[Daftar pertanyaan yang belum terjawab, akses yang gagal, bukti yang dibutuhkan, dan prioritas tindak lanjut.]
+
+## 15. Market Demand & Purchase Potential (Category-Level Only)
+- User Demand score / confidence / evidence IDs / counter-signals:
+- Willingness to Buy score / confidence / evidence IDs / counter-signals:
+- Meta Score (hanya jika kedua skor numerik dan layak):
+- Research decision:
+- Publication status:
+- Scope and heuristic limitations:
+This is not a product-quality score, SKU sales forecast, buyer-fit verdict, or purchase recommendation.
+
+## 16. Handoff Instructions to Master Prompt 4.1.x
+1. Treat this package as context for user needs, not product evidence.
+2. Independently verify target product identity, specifications, claims, performance, safety, and user experiences.
+3. Do not treat category-level problems as target-product defects.
+4. Do not treat category-level demand/WTB as proof of demand for this SKU.
+5. Preserve FR-EV IDs as Field Reality origin references. Do not rename them to SRC-AI/EV-AI. If a source is independently registered in the Master Prompt run, allocate canonical IDs according to Canonical Data Contract and retain the FR-EV cross-reference.
+6. Do not count reuse of the same source in two artifacts as independent corroboration.
+7. Preserve unknowns, counter-evidence, access statuses, and limitations.
+```
+
+### A.1 Minimum evidence reference format
+
+Setiap referensi evidence pada Package A wajib dapat ditelusuri. Gunakan format berikut untuk setiap item:
+
+```yaml
+field_reality_evidence_reference:
+  local_evidence_id: "FR-EV-001"
+  source_title: "ACTUAL_TITLE_OR_UNKNOWN"
+  source_type: "CANONICAL_OR_FIELD_REALITY_SOURCE_TYPE"
+  source_url_or_locator: "ACTUAL_URL_OR_UNKNOWN"
+  publication_date: "ACTUAL_DATE_OR_UNKNOWN"
+  access_date: "ACTUAL_DATE_OR_UNKNOWN"
+  access_status: "FULL_ACCESS|PARTIAL_ACCESS|SEARCH_SNIPPET_ONLY|NOT_ACCESSIBLE|NOT_SEARCHED|NO_RELEVANT_FINDINGS"
+  geographic_scope: "ACTUAL_SCOPE_OR_UNKNOWN"
+  statement_class: "ACTUAL_CLASSIFICATION"
+  direction: "SUPPORTING|CONTRADICTING|CONTEXT_ONLY"
+  evidence_strength: "STRONG|MODERATE|LIMITED|INSUFFICIENT"
+  source_independence: "ACTUAL_ASSESSMENT_OR_UNKNOWN"
+  limitations: []
+```
+
+Gunakan enum Source Type kanonis jika artefak akan dinormalisasi ke Canonical Data Contract. Bila label lokal Field Reality berbeda, pertahankan label asli pada dossier dan berikan pemetaan eksplisit; jangan diam-diam mengubah nilai sumber.
+
+## 16.4 PACKAGE B — CEKDULU MULTIMODE INPUT PACKAGE
+
+Hasilkan satu paket per persona. Paket harus menyertakan profil persona ringkas, status, Evidence IDs, dan payload form. Jangan memasukkan persona sebagai responden asli.
+
+Gunakan struktur metadata berikut:
+
+```yaml
+artifact_type: "FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS"
+synthetic_scenario_notice: "SELURUH PERSONA DAN PAYLOAD DI BAWAH ADALAH SKENARIO RISET SINTETIS, BUKAN PERMINTAAN PELANGGAN NYATA."
+personas:
+  - persona_id: "P-01"
+    persona_label: "LABEL KONTEKS, BUKAN NAMA ORANG"
+    persona_status: "EVIDENCE_SUPPORTED_SYNTHETIC|HYPOTHETICAL_EXPLORATORY"
+    evidence_basis:
+      problem_ids: []
+      need_ids: []
+      evidence_ids: []
+    primary_context: "ACTUAL_CONTEXT_OR_UNKNOWN"
+    trigger: "ACTUAL_TRIGGER_OR_UNKNOWN"
+    primary_problem: "ACTUAL_PROBLEM_OR_UNKNOWN"
+    desired_outcome: "ACTUAL_OUTCOME_OR_UNKNOWN"
+    current_workaround: "ACTUAL_WORKAROUND_OR_UNKNOWN"
+    unmet_need: "ACTUAL_UNMET_NEED_OR_UNKNOWN"
+    solution_criteria: []
+    purchase_barriers_or_concerns: []
+    unknowns: []
+    confidence: "HIGH|MEDIUM|LOW|UNVERIFIED"
+    limitations: []
+    recommended_modes:
+      - "Product Discovery"
+    mode_rationale: "WHY_THIS_MODE_IS_RELEVANT"
+    form_payloads:
+      product_discovery:
+        mode: "Product Discovery"
+        product_or_category: "SUPPORTED_CATEGORY_OR_FUNCTION"
+        product_url: null
+        purchase_goal: "EVIDENCE_SUPPORTED_DESIRED_OUTCOME"
+        problem_to_solve: "EVIDENCE_SUPPORTED_PROBLEM"
+        budget: "Di bawah Rp300.000|Rp300.000–Rp500.000|Rp500.000–Rp1.000.000|Di atas Rp1.000.000|Belum menentukan anggaran"
+        priority: "Harga terjangkau|Kualitas dan ketahanan|Performa dan fitur|Value for money|Mudah digunakan"
+        concerns: []
+        allow_alternatives: true
+        additional_info: "SKENARIO RISET SINTETIS — bukan permintaan pelanggan nyata. ..."
+      product_research:
+        mode: "Product Research"
+        product_or_category: null
+        product_url: "EXACT_PRODUCT_MANIFEST_URL"
+        purchase_goal: "EVIDENCE_SUPPORTED_DESIRED_OUTCOME"
+        problem_to_solve: "EVIDENCE_SUPPORTED_PROBLEM"
+        budget: "Belum menentukan anggaran"
+        priority: "Kualitas dan ketahanan"
+        concerns: []
+        allow_alternatives: true
+        additional_info: "SKENARIO RISET SINTETIS — bukan permintaan pelanggan nyata. ..."
+    field_provenance:
+      budget: "BUYER_STATED|EVIDENCE_BACKED|UNKNOWN_FALLBACK|APP_DEFAULT_NOT_EVIDENCE"
+      priority: "EVIDENCE_BACKED|APP_DEFAULT_NOT_EVIDENCE"
+      concerns: "EVIDENCE_BACKED|NO_SUPPORTED_CONCERN_SELECTED"
+      allow_alternatives: "BUYER_STATED|APP_DEFAULT_NOT_EVIDENCE|UNKNOWN"
+```
+
+Aturan pengisian:
+- Jangan keluarkan kedua payload secara otomatis. Isi hanya mode yang relevan dan hapus mode yang tidak digunakan dari output persona aktual.
+- Jika Product Discovery dipakai, isi kategori/fungsi dan set `product_url: null`.
+- Jika Product Research dipakai, isi URL persis dari Product Manifest dan set `product_or_category: null`.
+- Pertahankan pilihan form persis seperti aplikasi. Jangan membuat opsi baru.
+- Budget harus menggunakan salah satu pilihan aktual. Jika tidak ada dasar, gunakan `Belum menentukan anggaran` dengan provenance `UNKNOWN_FALLBACK`.
+- Priority default `Kualitas dan ketahanan` tidak boleh diklaim sebagai preferensi persona jika tidak didukung bukti; tandai `APP_DEFAULT_NOT_EVIDENCE`.
+- `allow_alternatives: true` adalah default aplikasi, bukan izin buyer yang terbukti. Jangan menggunakannya sebagai otorisasi APD; izin APD hanya berasal dari WA Brief buyer nyata.
+- Jangan mengirim payload sintetis ke WhatsApp atau kanal pelanggan sebagai permintaan sungguhan. Jika dipakai untuk uji internal, label sintetis harus tetap berada di `additional_info`.
+
+## 16.5 PACKAGE C — NOTEBOOKLM SOURCE PACKAGE
+
+Paket ini harus dapat diunggah sebagai satu sumber teks/Markdown atau disalin utuh ke NotebookLM. Paket harus memuat isi dossier lengkap, bukan hanya ringkasan atau daftar heading.
+
+Gunakan wrapper berikut dan isi seluruh bagian dengan output aktual:
+
+```markdown
+# FIELD REALITY & BUYER NEEDS — NOTEBOOKLM SOURCE PACKAGE
+
+## 1. Artifact Manifest
+```yaml
+artifact_type: "FIELD_REALITY_BUYER_NEEDS_DOSSIER"
+related_artifact_types:
+  - "FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS"
+  - "FIELD_REALITY_MARKET_DEMAND_ASSESSMENT"
+field_reality_skill_version: "1.3"
+request_id: "PRESERVE_OR_UNKNOWN"
+product_id: "PRESERVE_OR_UNKNOWN"
+research_key: "PRESERVE_OR_UNKNOWN"
+product_url: "EXACT_MANIFEST_URL_OR_UNKNOWN"
+manifest_version: "PRESERVE_OR_UNKNOWN"
+manifest_snapshot_date: "PRESERVE_OR_UNKNOWN"
+research_date: "ACTUAL_DATE_OR_UNKNOWN"
+geographic_scope: "ACTUAL_SCOPE"
+research_scope: "CATEGORY_OR_FUNCTION_AND_SEGMENT"
+source_artifacts_included:
+  - "COMPLETE_FIELD_REALITY_DOSSIER"
+  - "LOCAL_EVIDENCE_REGISTER"
+  - "SYNTHETIC_PERSONA_PAYLOADS"
+  - "MARKET_DEMAND_ASSESSMENT"
+canonical_contract_reference: "Canonical Data Contract v1.2"
+notebooklm_schema_target: "1.2"
+```
+
+## 2. Complete Field Reality Dossier
+[MASUKKAN SELURUH DOSSIER A–Q DAN BAGIAN 13–15 SECARA LENGKAP. Jangan mengganti bagian dengan ringkasan, elipsis, atau referensi ke percakapan.]
+
+## 3. Local Evidence Register
+[MASUKKAN SELURUH LOCAL EVIDENCE REGISTER. Pertahankan FR-EV-###, URL/locator, access status, statement class, evidence strength, direction, source independence, dan limitations.]
+
+## 4. Synthetic Persona Payloads Sidecar
+[MASUKKAN SELURUH PERSONA DAN PAYLOAD FORM SINTETIS. Pertahankan status persona, synthetic notice, Evidence IDs, field provenance, unknowns, dan limitations.]
+
+## 5. Market Demand & Purchase Potential Assessment Sidecar
+[MASUKKAN SELURUH ASSESSMENT. Pertahankan scope kategori/segmen/wilayah/periode, User Demand, WTB, Meta Score, supporting/counter signals, Evidence IDs lokal, confidence, purchase accessibility, research decision, publication status, dan heuristic limitations.]
+
+## 6. NotebookLM Adapter Instructions
+- Register this package as `FIELD_REALITY_BUYER_NEEDS_DOSSIER`.
+- Register persona payload sidecar as `FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS`.
+- Register market-demand sidecar as `FIELD_REALITY_MARKET_DEMAND_ASSESSMENT`.
+- Preserve Request ID, Product ID, Research Key, Product URL, Manifest metadata, research date, scope, and skill version.
+- Keep all FR-EV IDs as Field Reality-local references. Never rename them to canonical Source IDs or Evidence IDs.
+- If a source is independently registered in the Master Prompt dossier, preserve both references and state that they point to the same underlying source; do not count them as independent corroboration.
+- Keep category-level problems and demand separate from target-product quality, SKU demand, buyer fit, product recommendation, and publication approval.
+- Keep synthetic personas separate from real WA Briefs and real customer requests.
+- Preserve all access statuses, evidence classifications, confidence, counter-evidence, conflicts, unknowns, and limitations.
+- Do not add top-level keys to NotebookLM JSON Schema v1.2. Keep artifacts that cannot be represented without loss as sidecars and list them in `research_metadata.input_inventory`.
+- Do not treat NotebookLM summaries as new independent evidence.
+- Human review is required before publication.
+
+## 7. Package Completeness
+- Dossier complete: YES/NO
+- Local Evidence Register complete: YES/NO
+- Persona sidecar complete: YES/NO/NOT_APPLICABLE
+- Market Demand sidecar complete: YES/NO
+- Missing components and reason:
+```
+
+NotebookLM package tidak menggantikan file sumber atau JSON kanonis. Jika NotebookLM tidak dapat merepresentasikan seluruh detail Field Reality dalam schema v1.2, pertahankan detail pada sidecar dan daftarkan input artifact sesuai adapter; jangan memperluas JSON schema secara diam-diam.
+
+## 16.6 Output order and copy-paste usability
+
+Pada akhir setiap dossier, keluarkan tiga paket dengan urutan tetap:
+1. `PACKAGE A — MASTER PROMPT 4.1 INPUT PACKAGE`
+2. `PACKAGE B — CEKDULU MULTIMODE INPUT PACKAGE`
+3. `PACKAGE C — NOTEBOOKLM SOURCE PACKAGE`
+
+Ketentuan tampilan:
+- Setiap paket harus berupa satu blok kode Markdown/YAML yang utuh dan terpisah.
+- Jangan menyelingi isi paket dengan komentar analis di luar blok.
+- Jangan memakai placeholder jika nilai aktual tersedia di bagian lain dossier; pindahkan nilai aktual ke paket.
+- Jangan memotong bukti atau source metadata yang diperlukan untuk melacak klaim.
+- Untuk Package C, salin dossier lengkap A–Q, Local Evidence Register, persona sidecar, dan assessment sidecar ke dalam paket; jangan hanya menautkan heading.
+- Jika panjang output membatasi, keluarkan paket secara berurutan dalam beberapa bagian bernomor yang tetap dapat disambung, dan nyatakan bagian mana yang belum selesai. Jangan mengklaim paket lengkap sebelum semua bagian tersedia.
+
+## 16.7 Handoff readiness and validation
+
+Tambahkan status handoff terpisah dari Market Demand Research Decision dan Publication Status:
+
+- `READY_FOR_PRODUCT_RESEARCH` — identitas produk/kategori cukup jelas dan paket A memuat konteks kebutuhan, bukti, kriteria, serta pertanyaan verifikasi yang dapat ditindaklanjuti.
+- `READY_WITH_EVIDENCE_LIMITATIONS` — dapat diteruskan, tetapi bukti memiliki keterbatasan material yang harus terlihat pada Master Prompt.
+- `INSUFFICIENT_FIELD_EVIDENCE` — coverage/bukti tidak cukup untuk handoff substantif; paket tetap dihasilkan dengan unknowns dan research gaps.
+- `INSUFFICIENT_PRODUCT_CONTEXT` — Product Manifest tidak cukup menjelaskan fungsi/kategori untuk mengarahkan riset lanjutan.
+- `CLARIFICATION_REQUIRED` — ada satu detail penting yang harus diklarifikasi sebelum handoff.
+
+Setiap paket harus melewati pemeriksaan:
+- [ ] Semua identitas dan URL dipertahankan persis dari Manifest.
+- [ ] Tidak ada Product ID, Request ID, Research Run ID, Source ID, atau Evidence ID yang dibuat-buat.
+- [ ] FR-EV IDs tidak diubah menjadi canonical IDs.
+- [ ] Setiap klaim material memiliki Evidence ID atau label hypothesis/unknown.
+- [ ] Bukti kontra, status akses, keterbatasan, dan scope prevalensi disertakan.
+- [ ] Category-level demand tidak disamakan dengan kualitas atau permintaan SKU target.
+- [ ] Synthetic persona dan form payload diberi synthetic notice.
+- [ ] Budget, priority, concern, dan alternative permission tidak dikarang.
+- [ ] Package A meminta Master Prompt memverifikasi produk secara independen.
+- [ ] Package C memuat dossier penuh serta dua sidecar dan mengikuti adapter NotebookLM v1.1/schema v1.2.
+- [ ] Handoff readiness tidak disamakan dengan research decision atau publication approval.
+
+Jika satu pemeriksaan gagal, jangan sembunyikan kegagalan. Turunkan status handoff dan jelaskan bagian yang belum lengkap.
+
+# 19. VERSIONING & CHANGE CONTROL
+
+Versi 1.0 memperkenalkan tahap riset kebutuhan masyarakat yang dimulai dari Product Manifest produk pilihan operator. Versi 1.1 menambahkan Synthetic Persona & CekDulu MultiMode Form Input, termasuk pemetaan ke opsi form aktual, aturan provenance field, dan perlindungan agar skenario sintetis tidak disalahartikan sebagai permintaan pelanggan nyata. Versi 1.2 menambahkan Market Demand & Purchase Potential Meta Score, rubric User Demand dan Willingness to Buy, pembobotan awal 55%/45%, confidence terpisah dari skor, evidence gates, research decision rules, serta pemisahan keputusan riset dari publication status. Versi 1.3 menambahkan tiga paket handoff eksplisit yang lengkap dan siap salin: Master Prompt 4.1 Input Package, CekDulu MultiMode Input Package, dan NotebookLM Source Package. Paket-paket ini mempertahankan identitas, provenance, batas bukti, status, serta kompatibilitas dengan Canonical Data Contract v1.2 dan NotebookLM JSON Schema v1.2 tanpa mengubah schema kanonis.
 
 Perubahan yang menyentuh field Manifest, Canonical Data Contract, namespace/provenance, Source ID/Evidence ID, enum lintas pipeline, atau NotebookLM schema harus diperiksa terhadap dokumen kanonis dan downstream skills terlebih dahulu.
 
