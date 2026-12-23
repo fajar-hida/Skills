@@ -356,16 +356,17 @@ Mapping status: `DIRECTLY_SUPPORTED`, `PARTIALLY_SUPPORTED`, `CLAIM_ONLY`, `INFE
 
 ## 7. NotebookLM canonical JSON contract
 
-NotebookLM Synthesis Prompt v1.2 defines the JSON object shape. Its top-level required keys are:
+NotebookLM Synthesis Prompt v1.3 currently defines JSON Schema v1.2. Its top-level required keys are:
 `schema_version`, `synthesis_prompt_version`, `research_metadata`, `product_identity`, `listing_snapshot`, `dataset_audit`, `sources`, `evidence`, `findings`, `product_value_problem_solving_intelligence`, `solutions`, `recommendation`, `conflicts`, `open_questions`, `affiliate`.
 
 Rules:
-- `schema_version` is `1.2` for NotebookLM Prompt v1.2. Canonical Data Contract document version is `1.1`.
-- Source and evidence references must resolve.
+- `schema_version` remains `1.2`; `synthesis_prompt_version` is `1.3`. Canonical Data Contract version is `1.2`. Contract versioning and NotebookLM JSON schema versioning are independent.
+- Contract v1.2 does not silently add new top-level JSON keys to the existing NotebookLM schema v1.2. New discovery and Field Reality data must be carried as typed sidecar artifacts and registered in `research_metadata.input_inventory` until a separately versioned NotebookLM schema migration is implemented.
+- Source and evidence references must resolve, preserve upstream identifiers, and retain product scope.
 - Every finding and solution must cite at least one valid evidence item unless explicitly marked as an unresolved question or insufficient evidence.
 - Synthesis-generated IDs follow §3.5.
 - Null is used for unknown scalar values; empty arrays for known-empty collections; do not use empty string as a substitute for null.
-- Preserve original records separately; synthesis never overwrites raw input.
+- Preserve original records and sidecar artifacts separately; synthesis never overwrites raw input.
 
 ## 8. Migration and compatibility
 
