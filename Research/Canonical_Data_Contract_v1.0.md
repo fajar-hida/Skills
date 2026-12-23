@@ -27,6 +27,7 @@ Jika ditemukan konflik, jangan menebak atau melakukan normalisasi diam-diam. Per
 | Field | Makna | Aturan |
 |---|---|---|
 | `request_id` | ID satu permintaan/intake CekDulu | Scope permintaan; tidak mengidentifikasi produk atau research run |
+| `discovery_run_id` | Satu eksekusi Product Discovery | Scope untuk satu set kandidat; bukan research_run_id produk |
 | `candidate_id` | ID kandidat dalam satu proses discovery | Stabil dalam satu discovery run; bukan Product ID atau canonical identity |
 | `alternative_product_id` | ID artefak/entitas alternatif pada output APD bila disediakan | Terpisah dari product_id produk utama; tidak boleh dipakai silang |
 | `product_id` | ID satu listing Shopee | Primary listing key; satu ID hanya untuk satu listing |
@@ -350,7 +351,7 @@ If the AI Mode dossier contains no explicit source/evidence IDs, NotebookLM must
 
 ### 6.1 Product Value & Problem Solving Intelligence — canonical mapping
 
-Workstream G Master Prompt 4.1 adalah output riset AI Mode, bukan tanggung jawab SidePanel. NotebookLM v1.2 wajib mempertahankan record typed dalam object khusus. ID `CAP-AI` (capability), `NEED-AI` (user need), `UP-AI` (user problem), `PRB-AI` (product limitation/defect), `MAP-AI` (mapping), dan `VAL-AI` (value/outcome) harus dipertahankan bersama Source/Evidence ID, statement class, verification status, confidence, scope, dan limitations.
+Workstream G Master Prompt 4.1 adalah output riset AI Mode, bukan tanggung jawab SidePanel. NotebookLM JSON Schema v1.2 wajib mempertahankan record typed dalam object khusus. ID `CAP-AI` (capability), `NEED-AI` (user need), `UP-AI` (user problem), `PRB-AI` (product limitation/defect), `MAP-AI` (mapping), dan `VAL-AI` (value/outcome) harus dipertahankan bersama Source/Evidence ID, statement class, verification status, confidence, scope, dan limitations.
 
 Mapping status: `DIRECTLY_SUPPORTED`, `PARTIALLY_SUPPORTED`, `CLAIM_ONLY`, `INFERRED`, `CONTRADICTED`, `UNKNOWN`. Statement class: `VERIFIED_FACT`, `MANUFACTURER_CLAIM`, `SELLER_CLAIM`, `USER_REPORTED_EXPERIENCE`, `INDEPENDENT_TEST_RESULT`, `TECHNICAL_INTERPRETATION`, `HYPOTHESIS`, `UNKNOWN`. Tanpa bukti/locator yang dapat ditelusuri, jangan menyajikan record sebagai fakta; tambahkan open question.
 
