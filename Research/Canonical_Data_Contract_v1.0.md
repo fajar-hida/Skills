@@ -186,6 +186,9 @@ Evidence mapping disimpan sebagai metadata terpisah. `original_text` harus diper
 - `COMMUNITY_REPORT`
 - `REGULATORY_SOURCE`
 - `MANUAL_INPUT`
+- `FIELD_REALITY_RESEARCH`
+- `BUYER_NEED_DISCOVERY`
+- `ALTERNATIVE_PRODUCT_DISCOVERY`
 - `OTHER`
 
 ### 5.3 Verification status
