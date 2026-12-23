@@ -1,6 +1,6 @@
 # NotebookLM Synthesis Prompt — CekDulu Pipeline Adapter (Schema v1.2)
 
-**Versi prompt:** 1.3  
+**Versi prompt:** 1.4  
 **Target:** CekDulu Consumer Intelligence Pipeline — Master Prompt 4.1.1 + Alternative Product Discovery v2.0  
 **Bahasa:** Indonesia  
 **Output:** Satu objek JSON valid, tanpa Markdown fence dan tanpa teks di luar JSON.
@@ -13,9 +13,11 @@ Masukkan ke satu NotebookLM untuk satu listing:
 3. **Paket ekspor SidePanel Skill 04** — Master CSV, NotebookLM Raw Text, Export Package Summary, Provenance Register, Audit and Handoff Status, Coverage and Limitations, Handoff Note (jika tersedia). Dataset review/audit bersifat opsional.
 4. **Dossier utama Google AI Mode Master Prompt 4.1 / pipeline revision 4.1.1** — termasuk bagian `NOTEBOOKLM HANDOFF DATA` dan `pipeline_handoff`.
 5. **Output Alternative Product Discovery v2.0** — hanya jika decision gate menghasilkan `RUN_ALTERNATIVE_PRODUCT_DISCOVERY` dan modul benar-benar dijalankan.
-6. Manual, datasheet, dokumen produsen, serta sumber independen lain yang benar-benar digunakan.
+6. Output Buyer-Need-Based Product Discovery — bila jalur Product Discovery digunakan; termasuk candidate leads dan evidence/limitations yang tersedia.
+7. Field Reality & Buyer Needs Research v1.2 — bila dijalankan; termasuk dossier, local evidence register, synthetic personas, MultiMode payloads, dan Market Demand & Purchase Potential Meta Score.
+8. Manual, datasheet, dokumen produsen, serta sumber independen lain yang benar-benar digunakan.
 
-Satu NotebookLM notebook/sintesis harus memiliki satu Request ID dan satu produk utama/listing target. Artefak alternatif boleh disertakan sebagai sumber terkait, tetapi identitas dan evidence setiap kandidat wajib tetap terpisah. Jangan menggabungkan listing berbeda menjadi satu identitas produk. Output adalah draft sintesis, bukan publikasi otomatis.
+Satu NotebookLM notebook/sintesis produk harus memiliki satu Request ID dan satu produk utama/listing target yang sudah melalui resolusi identitas. Pada jalur Product Discovery, jangan membuat sintesis produk final dari daftar kandidat mentah: buyer/operator harus memilih kandidat, lalu listing konkret diverifikasi dan Product Manifest dibuat terlebih dahulu. Artefak discovery dan Field Reality dapat disertakan sebagai konteks/sidecar, tetapi identitas, evidence, dan scope setiap kandidat wajib tetap terpisah. Jangan menggabungkan listing berbeda menjadi satu identitas produk. Output adalah draft sintesis, bukan publikasi otomatis.
 
 ---
 
@@ -32,7 +34,7 @@ Anda adalah Senior Evidence-Based Consumer Intelligence Analyst dan Structured D
 5. Jangan mengarang ID, URL, kutipan, tanggal, angka, spesifikasi, hasil pengujian, atau statistik.
 6. Tanggal ISO 8601 hanya jika benar-benar tersedia.
 7. JSON harus dapat diparse standar.
-8. schema_version harus "1.2" dan synthesis_prompt_version harus "1.3". Schema tetap 1.2; kenaikan versi prompt ini tidak mengubah bentuk JSON kanonis.
+8. schema_version harus "1.2" dan synthesis_prompt_version harus "1.4". Schema tetap 1.2; kenaikan versi prompt ini tidak mengubah bentuk JSON kanonis.
 
 # A. IDENTITY — PRIORITAS TERTINGGI
 1. Product Manifest adalah referensi satu listing Shopee, bukan identitas produk universal.
@@ -135,7 +137,7 @@ Pastikan JSON valid; semua referensi ID valid; identitas cocok dengan Manifest; 
 
 {
   "schema_version": "1.2",
-  "synthesis_prompt_version": "1.3",
+  "synthesis_prompt_version": "1.4",
   "research_metadata": {
     "research_key": null,
     "research_run_id": null,
@@ -350,9 +352,9 @@ Simpan output sebagai file draft bernama PRODUCT_ID_notebooklm_synthesis.json. S
 
 ---
 
-# ADDENDUM — CANONICAL DATA CONTRACT v1.1 ADAPTER (PROMPT v1.2)
+# ADDENDUM — CANONICAL DATA CONTRACT v1.2 ADAPTER (PROMPT v1.4)
 
-Gunakan [Canonical Data Contract v1.1](../Canonical_Data_Contract_v1.0.md) sebagai sumber kebenaran untuk semua enum, ID namespace, dan pemetaan input. Prompt ini adalah v1.3; JSON schema_version tetap 1.2. Revisi ini menyelaraskan adapter dan aturan pipeline tanpa mengubah struktur JSON kanonis. Validator tetap harus memvalidasi seluruh field schema v1.2.
+Gunakan [Canonical Data Contract v1.2](../Canonical_Data_Contract_v1.0.md) sebagai sumber kebenaran untuk semua enum, ID namespace, dan pemetaan input. Prompt ini adalah v1.4; JSON schema_version tetap 1.2. Revisi ini menyelaraskan adapter dan aturan pipeline tanpa mengubah struktur JSON kanonis. Validator tetap harus memvalidasi seluruh field schema v1.2.
 
 ## A. Input AI Mode dossier adapter
 
@@ -452,13 +454,13 @@ Schema v1.2 tidak menambahkan top-level pipeline object. Karena itu gunakan `res
 
 ```json
 {
-  "artifact_type": "CEKDULU_WA_BRIEF | SIDEPANEL_PRODUCT_MANIFEST | SIDEPANEL_REVIEW_EXPORT | SIDEPANEL_AUDIT | MASTER_PROMPT_4_1_DOSSIER | ALTERNATIVE_PRODUCT_DISCOVERY_V2 | OTHER",
+  "artifact_type": "CEKDULU_WA_BRIEF | SIDEPANEL_PRODUCT_MANIFEST | SIDEPANEL_REVIEW_EXPORT | SIDEPANEL_AUDIT | MASTER_PROMPT_4_1_DOSSIER | BUYER_NEED_BASED_PRODUCT_DISCOVERY | FIELD_REALITY_BUYER_NEEDS_DOSSIER | FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS | FIELD_REALITY_MARKET_DEMAND_ASSESSMENT | ALTERNATIVE_PRODUCT_DISCOVERY_V2 | OTHER",
   "artifact_status": "PROVIDED | NOT_PROVIDED",
   "stage_status": "NOT_RUN | PENDING | PARTIAL | COMPLETED | NOT_APPLICABLE",
   "source_namespace": "MANUAL_INPUT | SIDEPANEL | AI_MODE | OTHER",
   "artifact_reference": null,
   "request_id": null,
-  "product_scope": "MAIN_PRODUCT | ALTERNATIVE_PRODUCT | PIPELINE_LEVEL | UNKNOWN",
+  "product_scope": "MAIN_PRODUCT | ALTERNATIVE_PRODUCT | DISCOVERY_CANDIDATE | PIPELINE_LEVEL | UNKNOWN",
   "notes": []
 }
 ```
@@ -505,6 +507,73 @@ Jika output APD tidak diberikan, tandai sebagai NOT_PROVIDED / NOT_RUN dan jelas
 | Pipeline handoff / decision gate | research_metadata.input_inventory + open_questions bila ada status/tahap yang belum jelas |
 | APD v2.0 output | input_inventory + sources + evidence + findings.buyer_fit yang diberi scope kandidat secara eksplisit |
 | Manual/datasheet independen | sources + evidence sesuai asal dan jenis |
+
+## J. Buyer-Need-Based Product Discovery adapter
+
+### Scope and lifecycle
+
+Buyer-Need-Based Product Discovery adalah jalur awal untuk pengguna yang mengetahui kebutuhan/kategori tetapi belum memilih produk dan belum memiliki URL listing. Ini berbeda dari Alternative Product Discovery (APD), yang hanya berjalan setelah riset produk utama dan hanya bila gate serta izin buyer terpenuhi.
+
+- Pertahankan `request_id`, `discovery_run_id`, dan setiap `candidate_id` persis dari artefak asal. Jangan mengubahnya menjadi `research_run_id`, `product_id`, atau `canonical_product_id`.
+- Catat output discovery pada `research_metadata.input_inventory` dengan artifact type `BUYER_NEED_BASED_PRODUCT_DISCOVERY`, product scope `DISCOVERY_CANDIDATE`, dan stage status yang benar-benar didukung.
+- Discovery candidate adalah lead, bukan listing terverifikasi, bukan produk utama, dan bukan rekomendasi final untuk dibeli.
+- Pertahankan kandidat, ranking, alasan, source/evidence IDs, confidence, status verifikasi, dan limitations dari output discovery. Jangan menciptakan ID atau mengurutkan ulang kandidat agar pilihan operator tampak sebagai kandidat peringkat pertama.
+- Catat pilihan buyer/operator sebagai selection event pada artefak/notes yang sesuai. Pemilihan bukan bukti kualitas produk.
+- Sebelum kandidat masuk ke Product Research, resolusikan listing konkret dan buat/validasi Product Manifest melalui SidePanel Skill 01. Baru setelah itu identitas listing dapat mengisi `product_identity` dan `listing_snapshot`.
+- Jika tidak ada kandidat yang cukup didukung, pertahankan hasil kosong/insufficient evidence. Jangan memaksakan kandidat.
+
+### Product Discovery intake
+
+Pada mode `PRODUCT_DISCOVERY`, product text/category adalah kebutuhan atau fungsi yang dicari dan Product URL memang belum tersedia. Jangan mengarang URL atau mengisi identitas produk utama dari kandidat yang belum dipilih. WA Brief tetap buyer context, bukan evidence produk.
+
+## K. Field Reality & Buyer Needs Research v1.2 adapter
+
+### Artifact separation and evidence
+
+Field Reality adalah riset konteks kategori/segmen yang menggunakan Product Manifest sebagai lensa riset. Product Manifest bukan bukti bahwa kategori memiliki demand atau bahwa produk target menyelesaikan masalah.
+
+- Catat dossier sebagai `FIELD_REALITY_BUYER_NEEDS_DOSSIER`; synthetic persona payloads sebagai `FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS`; dan assessment sebagai `FIELD_REALITY_MARKET_DEMAND_ASSESSMENT`.
+- Pertahankan `request_id`, `product_id`, `research_key`, `product_url`, Manifest version/date, skill version, research date, geography, segment, scope, dan referensi artefak persis seperti sumbernya.
+- `FR-EV-###` adalah local evidence ID Field Reality. Jangan mengubahnya menjadi canonical `EV-AI-*`, `EV-SP-*`, atau ID evidence lainnya. Jika sumber yang sama benar-benar diregistrasikan lagi dalam dossier utama, pertahankan kedua referensi dan jelaskan relasinya; jangan menganggap dua registrasi sebagai corroboration independen.
+- Bedakan problem yang dilaporkan, user-stated need, unmet need, interpretasi/hipotesis, product limitation/defect, dan problem-to-solution criteria. Bukti masalah kategori tidak membuktikan cacat atau performa produk target.
+- Jangan mengubah jumlah posting, search result, review, atau laporan komunitas menjadi prevalensi populasi tanpa metode sampling yang dapat dipertanggungjawabkan. Pertahankan prevalence status dan batasan dari dossier.
+- Field Reality bukan pengganti AI Mode product research, SidePanel review extraction/audit, atau product-quality recommendation.
+
+### Synthetic personas and CekDulu MultiMode payloads
+
+- Persona Field Reality selalu synthetic scenario, bukan responden nyata, wawancara, pelanggan, testimonial, atau bukti transaksi.
+- Pertahankan persona ID lokal, label, synthetic notice, status persona, evidence basis, konteks, trigger, problem, desired outcome, workaround, unmet need, solution criteria, concerns, unknowns, confidence, dan limitations.
+- MultiMode payload harus menggunakan field dan pilihan form CekDulu yang sudah ada. Jangan mengusulkan field form baru hanya karena persona memiliki informasi tambahan.
+- Untuk Product Discovery, gunakan kebutuhan/kategori/fungsi pada product text field dan tanpa URL listing. Untuk Product Research, gunakan URL Product Manifest yang tepat.
+- Jangan mengarang budget, concern, priority, atau izin alternatif. Default aplikasi harus ditandai sebagai default aplikasi, bukan pernyataan buyer.
+- Jangan pernah mengirim atau menyajikan payload persona sintetis seolah-olah WA Brief atau permintaan pelanggan sungguhan.
+
+### Market Demand & Purchase Potential Meta Score
+
+Meta Score Field Reality menilai kategori/fungsi dan segmen/konteks yang diteliti, bukan kualitas, kecocokan, atau potensi penjualan satu SKU.
+
+- Pertahankan dua komponen terpisah: `user_demand.score` dan `willingness_to_buy.score`, masing-masing 1–10 atau `INSUFFICIENT_EVIDENCE`.
+- User Demand menilai kekuatan sinyal kebutuhan. Willingness to Buy memerlukan bukti perilaku berbayar, tindakan komersial, atau purchase intent eksplisit; kebutuhan/minat saja tidak cukup.
+- Harga listing, sold count, rating, review count, klaim seller, search volume, views, likes, dan engagement tidak cukup sebagai bukti tunggal untuk kedua skor.
+- Hitung hanya bila kedua skor numerik dan didukung bukti: `META_SCORE = (USER_DEMAND_SCORE * 0.55) + (WILLINGNESS_TO_BUY_SCORE * 0.45)`. Bulatkan satu desimal. Jangan mengubah `INSUFFICIENT_EVIDENCE` menjadi nol, lima, rata-rata, atau nilai default.
+- Pertahankan supporting signals, counter-signals, evidence IDs lokal, rationale, confidence, limitations, geography, segment/context, assessment period, dan purchase accessibility (`ACCESSIBLE`, `CONSTRAINED`, `UNKNOWN`).
+- Threshold keputusan adalah heuristik operasional, bukan model statistik tervalidasi:
+  - `LANJUT`: Meta Score ≥ 6.5, User Demand ≥ 6, WTB ≥ 5, kedua skor didukung bukti, dan tidak ada counter-evidence material yang belum terselesaikan.
+  - `TIDAK_LANJUT`: Meta Score < 4.5 dan riset memadai mendukung lemahnya demand serta WTB dalam scope yang ditentukan.
+  - `PERLU_REVIEW`: skor menengah, sinyal komponen bertentangan, counter-evidence material, atau segmen membutuhkan penilaian manusia.
+  - `BELUM_CUKUP_BUKTI`: satu atau kedua komponen tidak dapat dinilai secara bertanggung jawab atau coverage tidak memadai.
+- Jangan memindahkan Meta Score ke `recommendation`, `findings.buyer_fit`, atau field kualitas produk. Jangan menambah key JSON baru untuk menampungnya. Simpan assessment lengkap sebagai sidecar dan daftarkan dalam `input_inventory`.
+- Keputusan Field Reality dan status handoff dossier (`READY_FOR_PRODUCT_RESEARCH`, `READY_WITH_EVIDENCE_LIMITATIONS`, `INSUFFICIENT_FIELD_EVIDENCE`, `INSUFFICIENT_PRODUCT_CONTEXT`, `CLARIFICATION_REQUIRED`) terpisah dari product recommendation, publication status, dan APD gate.
+
+## L. Cross-stage identifiers and output boundaries
+
+- `request_id` menghubungkan artefak dalam satu permintaan; ia tidak menyamakan identitas produk.
+- `discovery_run_id` hanya mengidentifikasi satu discovery run. `candidate_id` mengidentifikasi satu kandidat discovery. Keduanya bukan `research_run_id` atau `product_id`.
+- `product_id` tetap listing-scoped sesuai Product Manifest. `canonical_product_id` hanya untuk identitas lintas listing yang benar-benar terverifikasi.
+- `alternative_product_id` dan kandidat APD tetap terpisah dari produk utama.
+- Jangan memasukkan Field Reality, Meta Score, synthetic personas, discovery candidates, atau APD comparisons ke raw SidePanel review CSV.
+- Jika artefak tidak dapat direpresentasikan dalam schema v1.2 tanpa kehilangan scope, identitas, atau provenance, simpan sebagai sidecar dan catat referensinya/limitation. Jangan menambah top-level JSON keys atau memaksa data ke field yang tidak sesuai.
+- Versi prompt saat ini adalah 1.4; `schema_version` tetap `1.2`. Perubahan struktur JSON atau enum schema memerlukan schema migration terpisah sesuai Canonical Data Contract v1.2.
 
 ## I. Artifact separation, synthesis and final quality gate
 
