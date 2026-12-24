@@ -1,11 +1,13 @@
 # FIELD REALITY & BUYER NEEDS RESEARCH
 ## Evidence-Based Research of Real-World Problems, User Experiences, and Unmet Needs
 
-**Version:** 1.3  
+**Version:** 1.4  
 **Status:** Updated operational release  
 **Primary Market:** Indonesia  
 **Research Languages:** Bahasa Indonesia and English; add local languages when relevant  
-**Primary Research Engine:** Google Search AI Mode  
+**Primary Execution Environment:** Google AI Studio (Gemini) for analysis and dossier generation  
+**Source Discovery:** Native public-platform search and standard Google Search conducted separately from Google Search grounding  
+**Optional URL Inspection:** URL Context in Google AI Studio, only when enabled and the selected public page is accessible  
 **Input:** Product Manifest produced by `Research/SidePanel/01-shopee-product-profiler.md`  
 **Output:** Field Reality & Buyer Needs Research Dossier, including evidence-based synthetic personas, CekDulu MultiMode form payloads, and Market Demand & Purchase Potential Meta Score  
 **Downstream:** CekDulu Product Reality Check / ModeAI Master Prompt 4.1.x  
@@ -97,6 +99,31 @@ Skill ini **bukan**:
 - Alat untuk membenarkan keputusan membeli produk yang sudah dipilih operator.
 
 Jangan menjalankan evaluasi produk secara mendalam pada tahap ini. Catat pertanyaan produk sebagai research questions untuk Master Prompt 4.1.x.
+
+## 2.2 Google AI Studio execution model and source-access constraints
+
+Skill ini dirancang untuk dijalankan di Google AI Studio. Gunakan Gemini untuk mengklasifikasikan, membandingkan, menganalisis, dan menyintesis materi sumber yang benar-benar tersedia; jangan menganggap Google AI Studio otomatis memiliki akses penuh ke seluruh web atau seluruh konten media sosial.
+
+**Pemisahan penting: Google Search biasa berbeda dari Grounding with Google Search di AI Studio.**
+
+Untuk workflow CekDulu yang menyusun Evidence Register dan paket sumber NotebookLM:
+
+1. Temukan sumber melalui pencarian web biasa di browser (Google Search) dan pencarian native pada platform publik, bukan dengan meminta AI Studio mengumpulkan tautan dari hasil Grounding with Google Search.
+2. Pilih dan periksa sumber publik yang relevan. Berikan URL sumber atau materi yang memang dapat diakses kepada Gemini di AI Studio.
+3. Jika fitur URL Context tersedia, gunakan hanya untuk memeriksa URL spesifik yang telah dipilih operator. Jika tidak tersedia atau gagal mengakses halaman, berikan materi publik yang relevan secara manual atau tandai status aksesnya.
+4. Jangan meminta Gemini membuat daftar URL dari hasil Grounding with Google Search, mengekstrak/menyimpan tautan hasil grounding, atau menggunakan Grounded Results/Search Suggestions sebagai bahan untuk membuat indeks, arsip, Evidence Register, atau analisis lanjutan.
+5. Jangan menganggap sitasi/tautan yang muncul pada jawaban AI Studio sebagai bukti bahwa halaman atau komentar di dalamnya telah diperiksa.
+6. Jika hanya Grounding with Google Search yang tersedia dan tidak ada sumber yang dapat diberikan/diperiksa dengan cara lain, jelaskan keterbatasan tersebut. Tandai platform terkait NOT_SEARCHED, SEARCH_SNIPPET_ONLY, atau NOT_ACCESSIBLE sesuai kondisi; jangan mengarang coverage.
+
+Ketentuan penggunaan Google AI Studio dan Grounding with Google Search dapat berubah. Operator wajib memeriksa ketentuan terkini sebelum menjalankan workflow. Referensi ketentuan Google: https://aistudio.google.com/docs/terms#grounding-with-google-search. Ketentuan yang dipublikasikan efektif 23 Maret 2026 membatasi penggunaan Grounded Results/Search Suggestions, termasuk analisis atau pengumpulan tautannya untuk tujuan lain. Karena itu, skill ini tidak menjadikan Grounding with Google Search sebagai mesin pengumpulan evidence.
+
+**Privasi dan akses:**
+- Hanya gunakan konten yang dapat diakses secara publik atau materi yang diberikan secara sah oleh operator.
+- Jangan masuk ke akun, grup privat, kanal tertutup, atau melewati login, paywall, pembatasan teknis, maupun kontrol akses.
+- Jangan meminta atau mengumpulkan data pribadi komentator. Anonimkan pengguna biasa dalam sintesis; identitas akun publik hanya dicatat jika relevan sebagai penerbit/brand/organisasi.
+- Jika Google AI Studio digunakan sebagai Unpaid Service, jangan unggah informasi sensitif, rahasia, atau data pribadi. Minimalkan materi yang ditempel dan hapus identitas yang tidak diperlukan.
+
+Google AI Studio adalah lingkungan analisis, bukan bukti bahwa seluruh pencarian atau akses platform telah dilakukan. Status akses harus ditentukan berdasarkan halaman/konten yang benar-benar diperiksa.
 
 ---
 
@@ -264,7 +291,8 @@ Cari sumber dari kategori berikut sesuai relevansi:
 4. **Independent research:** survei, studi akademis, laporan lembaga, penelitian ergonomi/perilaku, dan pengujian independen.
 5. **Official statistics:** BPS, kementerian, regulator, lembaga pemerintah, atau institusi resmi yang relevan.
 6. **Specialist communities:** komunitas profesi, teknisi, praktisi, pengrajin, petani, pengemudi, atau kelompok pengguna khusus sesuai kategori.
-7. **Public social discussions:** komentar atau diskusi publik di platform sosial/video yang dapat diakses dan memiliki konteks memadai.
+7. **Public social and video platforms:** YouTube, TikTok, Facebook, Instagram, X, Threads, serta platform publik lain yang relevan dengan kategori dan target pengguna Indonesia.
+8. **Public discussion platforms and communities:** Reddit, Kaskus, forum lokal, Q&A, komunitas profesi, serta grup/kanal Telegram, WhatsApp, atau Discord hanya jika benar-benar publik atau materi diberikan secara sah oleh operator.
 
 Sumber harus dipilih berdasarkan relevansi, akses, metodologi, dan kedekatan dengan pengalaman yang diteliti; bukan karena jumlah hasil pencarian.
 
@@ -329,7 +357,113 @@ Terjemahkan dan variasikan kueri sesuai istilah yang benar-benar digunakan komun
 - Cari statistik resmi atau studi kuantitatif yang relevan.
 - Jika tidak tersedia, nyatakan bahwa skala populasi belum dapat diestimasi.
 
-## 5.5 Indonesia-first and language strategy
+## 5.5 INDONESIAN SOCIAL MEDIA & COMMUNITY RESEARCH PROTOCOL
+
+Riset media sosial dan komunitas publik adalah bagian wajib dari upaya pencarian, bukan sekadar sumber tambahan bila kebetulan ditemukan. Tujuannya adalah menangkap konteks penggunaan, bahasa konsumen, masalah sehari-hari, workaround, pertanyaan, keluhan, dan indikasi perilaku pembelian.
+
+### 5.5.1 Core platform coverage checklist
+
+Untuk setiap riset kategori/fungsi yang relevan dengan konsumen umum Indonesia, lakukan upaya pencarian terarah pada platform inti berikut:
+
+| Platform | Fokus utama |
+|---|---|
+| YouTube | Review, pengalaman pemakaian, komentar, pembaruan setelah penggunaan, tutorial, dan keluhan |
+| TikTok | Demonstrasi penggunaan, masalah sehari-hari, komentar, pertanyaan, pengalaman singkat, dan tren kebutuhan |
+| Facebook | Postingan publik, grup publik yang dapat dibuka, komentar, komunitas lokal, dan diskusi konsumen |
+| Instagram | Caption, carousel/reel publik, komentar, pertanyaan, pengalaman, dan konten review |
+| X | Keluhan, pertanyaan, diskusi spontan, pengalaman, rekomendasi, dan percakapan aktual |
+| Threads | Diskusi pengalaman, pertanyaan, rekomendasi, dan percakapan konsumen |
+| Reddit | Diskusi panjang, pengalaman rinci, perbandingan, dan workaround |
+| Kaskus | Diskusi konsumen Indonesia, pengalaman, dan rekomendasi komunitas |
+
+Daftar ini adalah checklist cakupan, bukan peringkat popularitas atau klaim bahwa semua platform sama penting untuk setiap kategori.
+
+Tambahkan platform lain bila relevan dan ditemukan dalam pencarian, misalnya SnackVideo, Pinterest, LinkedIn, Discord, Telegram, kanal WhatsApp publik, atau forum vertikal. Untuk LinkedIn, prioritaskan kategori B2B/profesional. Untuk Pinterest, prioritaskan kategori yang memang menggunakan discovery visual. Jangan memaksakan platform yang tidak relevan.
+
+WhatsApp, Telegram, Discord, dan Facebook Groups tidak boleh dianggap sudah diperiksa hanya karena platformnya disebut. Hanya konten/channel/group yang terbuka untuk publik atau materi yang diberikan secara sah yang boleh dipakai. Grup privat dan percakapan pribadi tetap di luar cakupan.
+
+### 5.5.2 Minimum search attempt
+
+- Usahakan sekurang-kurangnya satu pencarian spesifik per platform inti, menggunakan kata kunci kategori/fungsi dan masalah yang diteliti.
+- Pada platform yang menghasilkan temuan relevan, lakukan pencarian lanjutan untuk konteks, workaround, pengalaman jangka panjang, kontra-bukti, atau niat pembelian.
+- Gunakan pencarian native platform bila tersedia dan aksesnya sah. Pencarian Google biasa dengan operator site: boleh dipakai untuk menemukan halaman publik yang terindeks, tetapi hasilnya bukan bukti bahwa seluruh platform atau komentar telah ditelusuri.
+- Jika platform tidak dapat dicari, tidak terindeks, tidak relevan, atau tidak dapat diakses, catat alasannya. Jangan mengganti status NOT_SEARCHED menjadi NO_RELEVANT_FINDINGS.
+- Tidak ada kuota jumlah posting atau komentar yang harus ditemukan. Jangan mengorbankan mutu, independensi, dan konteks hanya untuk memenuhi jumlah sumber.
+
+### 5.5.3 Platform-specific discovery query patterns
+
+Sesuaikan istilah dengan kategori, fungsi, masalah, sinonim, bahasa sehari-hari, singkatan, dan slang Indonesia. Contoh pola:
+
+| Platform | Pola pencarian eksternal (contoh) |
+|---|---|
+| YouTube | site:youtube.com/watch [kategori/fungsi] pengalaman review keluhan Indonesia |
+| TikTok | site:tiktok.com [masalah/kategori] pengalaman review Indonesia |
+| Facebook | site:facebook.com/groups [masalah/kategori] pengalaman; site:facebook.com [kategori] keluhan |
+| Instagram | site:instagram.com/p OR site:instagram.com/reel [kategori/masalah] pengalaman |
+| X | site:x.com [masalah/kategori]; variasikan dengan site:twitter.com bila relevan |
+| Threads | site:threads.net [masalah/kategori] pengalaman |
+| Reddit | site:reddit.com [kategori/masalah] Indonesia pengalaman |
+| Kaskus | site:kaskus.co.id [kategori/masalah] pengalaman |
+
+Pola tersebut adalah strategi menemukan sumber, bukan sumber evidence itu sendiri. Buka dan periksa halaman asal bila memungkinkan. Jangan mengutip snippet sebagai pengalaman yang telah diverifikasi.
+
+### 5.5.4 What to inspect on each platform
+
+Bedakan jenis konten yang diperiksa:
+
+- Postingan/caption/deskripsi asli.
+- Isi video yang benar-benar ditonton, bukan hanya judul atau thumbnail.
+- Komentar dan balasan yang benar-benar terlihat.
+- Konteks thread atau percakapan induk.
+- Profil/channel hanya sejauh diperlukan untuk memahami apakah sumber merupakan pengguna, kreator, brand, penjual, atau penerbit.
+- Disclosure sponsor, affiliate, hadiah, hubungan brand, atau kepentingan komersial bila terlihat.
+
+Untuk video, jangan menyatakan bahwa isi video telah diverifikasi jika hanya judul, thumbnail, transkrip otomatis parsial, atau deskripsi yang tersedia. Untuk komentar, catat apakah seluruh thread, sebagian komentar, atau hanya cuplikan yang diperiksa.
+
+### 5.5.5 Evidence capture and provenance
+
+Untuk setiap temuan sosial yang digunakan sebagai evidence, simpan dalam Local Evidence Register:
+- Platform.
+- URL permalink ke posting/video/thread/komentar jika tersedia.
+- Format konten: video, post, caption, komentar, thread, atau kanal/grup publik.
+- Bagian yang benar-benar diperiksa: isi video, teks post, caption, komentar tertentu, atau metadata publik.
+- Tanggal publikasi/konten dan tanggal akses jika tersedia.
+- Bahasa dan dasar relevansi Indonesia (misalnya konteks Indonesia eksplisit; jangan menyimpulkan lokasi hanya dari bahasa).
+- Jenis pernyataan: pengalaman langsung, hearsay, pertanyaan, keluhan, promosi, atau interpretasi kreator.
+- Disclosure komersial: sponsored, affiliate, brand-owned, none visible, atau unknown.
+- Status duplikasi/repost dan hubungan sumber dengan konten lain.
+- Keterbatasan, konteks yang hilang, serta apakah bukti mendukung atau membantah temuan.
+
+Jangan menulis username pribadi, nama lengkap, foto profil, atau detail identitas komentator biasa ke dossier kecuali benar-benar diperlukan dan sah. Gunakan parafrasa; kutipan langsung dibuat singkat dan tetap mempertahankan konteks.
+
+### 5.5.6 Social evidence is not automatically market demand
+
+- Views, likes, shares, saves, jumlah komentar, dan viralitas bukan ukuran prevalensi atau User Demand.
+- Komentar positif, emoji, pertanyaan umum, atau engagement tidak otomatis menjadi Willingness to Buy.
+- Indikasi WTB dari media sosial harus eksplisit dan kontekstual, misalnya pernyataan ingin membeli, sudah membeli, mencari tempat/harga pembelian, atau pertanyaan transaksi yang jelas. Tetap klasifikasikan kekuatan sinyalnya; satu komentar bukan bukti WTB populasi.
+- Bukti paid behavior, transaksi, atau commercial action yang dapat diverifikasi lebih kuat daripada engagement atau ketertarikan umum.
+- Konten kreator/brand/penjual, affiliate, dan sponsor harus dipisahkan dari pengalaman organik pengguna.
+- Jangan menghitung banyak komentar pada satu konten sebagai banyak kasus independen.
+- Repost, stitch, duet, salinan caption, dan pembahasan yang merujuk pada satu cerita asal bukan otomatis corroboration independen.
+- Jangan membuat prevalensi nasional dari satu platform, satu komunitas, atau kumpulan konten yang dipilih oleh algoritma.
+
+### 5.5.7 Mandatory platform coverage matrix
+
+Bagian D — Research Methodology & Coverage wajib memuat matriks:
+
+| Platform | Search attempted | Query/theme | Content actually inspected | Access/search status | FR-EV IDs | Coverage limitations |
+|---|---|---|---|---|---|---|
+
+Cantumkan semua platform inti. Gunakan status akses pada §6.2 dan jelaskan alasan untuk NOT_SEARCHED. Pisahkan:
+- Platform telah dicari tetapi tidak ada temuan relevan.
+- Sumber ditemukan tetapi halaman/konten tidak dapat diakses.
+- Hanya snippet/metadata yang tersedia.
+- Konten dibuka sebagian.
+- Konten relevan benar-benar diperiksa.
+
+Coverage matrix mencatat proses pencarian, bukan skor kualitas riset. Banyaknya platform yang dicari tidak otomatis membuat bukti kuat. Bila platform inti belum dicoba, nyatakan coverage belum lengkap dan turunkan confidence/kesiapan handoff bila kekurangan itu material.
+
+## 5.6 Indonesia-first and language strategy
 
 Default:
 - Pasar utama: Indonesia.
@@ -694,6 +828,8 @@ Gunakan bahasa yang proporsional terhadap bukti.
 
 - Search themes/query groups yang benar-benar digunakan.
 - Platform dan jenis sumber yang benar-benar diperiksa.
+- Matriks coverage platform inti (YouTube, TikTok, Facebook, Instagram, X, Threads, Reddit, Kaskus) dengan query/theme, konten yang benar-benar diperiksa, status pencarian/akses, FR-EV IDs, dan keterbatasan.
+- Platform tambahan yang relevan serta alasan platform lain tidak dicari.
 - Rentang tanggal publikasi bila diketahui.
 - Geografi dan bahasa.
 - Akses penuh/parsial/snippet.
@@ -1262,9 +1398,19 @@ evidence_strength: "LIMITED"
 source_independence: "UNKNOWN"
 limitations: []
 notes: "UNKNOWN"
+# Field Reality local-only optional metadata; not a Canonical Data Contract field.
+social_source_context:
+  platform: "YOUTUBE|TIKTOK|FACEBOOK|INSTAGRAM|X|THREADS|REDDIT|KASKUS|OTHER|NOT_APPLICABLE"
+  content_format: "VIDEO|POST|CAPTION|COMMENT|THREAD|PUBLIC_GROUP_OR_CHANNEL|OTHER|NOT_APPLICABLE"
+  inspected_component: "ACTUAL_PART_OF_SOURCE_INSPECTED_OR_UNKNOWN"
+  experience_type: "FIRST_HAND|SECOND_HAND|QUESTION|PROMOTIONAL|UNCLEAR|NOT_APPLICABLE"
+  commercial_context: "SPONSORED|AFFILIATE|BRAND_OWNED|NONE_VISIBLE|UNKNOWN|NOT_APPLICABLE"
+  indonesia_relevance_basis: "INDONESIA_EXPLICIT|INDONESIAN_LANGUAGE_ONLY|LOCATION_UNCLEAR|INTERNATIONAL|NOT_APPLICABLE"
+  duplicate_or_repost_status: "ORIGINAL|DUPLICATE_OR_REPOST|UNCLEAR|NOT_APPLICABLE"
 ```
 
 Aturan:
+- social_source_context adalah metadata lokal Field Reality untuk menjaga provenance media sosial. Jangan menambahkannya sebagai top-level field pada Canonical Data Contract atau NotebookLM JSON Schema. Pertahankan pada dossier/sidecar dan jelaskan pemetaannya hanya bila downstream membutuhkannya.
 - Ganti contoh dengan data yang benar-benar diperiksa.
 - Jangan menggunakan tanggal contoh jika tidak diketahui.
 - Jangan mengarang URL, kutipan, penulis, atau metode.
@@ -1291,6 +1437,10 @@ Sebelum menyerahkan dossier, periksa:
 - [ ] Statistik/survei diperiksa metodologi, populasi, sampel, dan tanggalnya.
 - [ ] Bukti Indonesia dipisahkan dari bukti internasional.
 - [ ] Search coverage dan access status dicatat.
+- [ ] Platform coverage matrix mencakup upaya pencarian pada YouTube, TikTok, Facebook, Instagram, X, Threads, Reddit, dan Kaskus; status NOT_SEARCHED disertai alasan.
+- [ ] Konten post/video/komentar yang diklaim telah diperiksa benar-benar dibuka/dilihat; snippet tidak diperlakukan sebagai inspeksi konten.
+- [ ] Disclosure sponsor/affiliate/brand dan status repost/duplikasi diperiksa bila terlihat.
+- [ ] Views, likes, shares, saves, dan volume komentar tidak dipakai sebagai bukti langsung User Demand, WTB, atau prevalensi.
 - [ ] Sumber independen tidak dihitung ganda.
 - [ ] Counter-evidence dicari.
 - [ ] Tidak ada klaim prevalensi yang tidak didukung.
@@ -1329,30 +1479,29 @@ Jika quality gate material gagal, turunkan status akhir dan jelaskan alasannya.
 
 # 15. QUICK OPERATING COMMAND
 
-```text
-Jalankan FIELD REALITY & BUYER NEEDS RESEARCH v1.3 berdasarkan Product Manifest yang saya berikan.
+Salin perintah berikut saat menjalankan skill di Google AI Studio:
 
-Gunakan produk yang dipilih sebagai research lens, bukan sebagai asumsi bahwa produk tersebut dibutuhkan atau merupakan solusi yang tepat.
+~~~text
+Jalankan FIELD REALITY & BUYER NEEDS RESEARCH v1.4 berdasarkan Product Manifest dan materi sumber publik yang saya berikan.
 
-Teliti masalah nyata, konteks penggunaan, kebutuhan, hasil yang diinginkan, pengalaman masyarakat, workaround, solusi yang telah dicoba, dan unmet needs yang berkaitan dengan fungsi/kategori produk tersebut.
+Gunakan Google AI Studio untuk analisis, klasifikasi, verifikasi silang, dan penyusunan dossier. Jangan mengasumsikan Gemini memiliki akses otomatis ke semua media sosial. Untuk workflow ini, jangan gunakan Grounding with Google Search untuk mengumpulkan/mengekstrak tautan, membuat arsip sumber, atau menganalisis Grounded Results. Temukan sumber melalui Google Search biasa dan pencarian native platform secara terpisah; berikan URL publik atau konten yang dapat diakses kepada Gemini. Gunakan URL Context hanya jika tersedia dan hanya untuk URL spesifik yang telah dipilih. Patuhi ketentuan Google yang berlaku.
 
-Prioritaskan bukti pengalaman pengguna dan komunitas publik, keluhan konsumen, pengujian/penelitian independen, survei bermetodologi jelas, serta statistik resmi yang relevan. Gunakan Indonesia sebagai pasar utama dan bahasa Indonesia serta Inggris sebagai bahasa pencarian.
+Lakukan upaya pencarian terarah pada YouTube, TikTok, Facebook, Instagram, X, Threads, Reddit, Kaskus, serta platform/forum publik tambahan yang relevan dengan kategori. Gunakan kata kunci Indonesia sehari-hari, variasi istilah, slang yang relevan, dan bahasa Inggris bila berguna. Per platform, catat query/theme, jenis konten yang benar-benar diperiksa, URL, access status, FR-EV IDs, dan keterbatasan. Jangan mengklaim telah memeriksa konten video atau komentar bila hanya melihat snippet, judul, thumbnail, atau metadata.
 
-Cari bukti pendukung dan kontra-bukti. Bedakan pengalaman anekdotal, pola lintas sumber, dan data kuantitatif representatif. Jangan menyimpulkan prevalensi masyarakat luas dari jumlah posting, komentar, rating, jumlah terjual, atau keluhan pada satu platform.
+Teliti masalah nyata, konteks penggunaan, kebutuhan, hasil yang diinginkan, pengalaman masyarakat, workaround, solusi yang telah dicoba, dan unmet needs yang berkaitan dengan fungsi/kategori produk. Prioritaskan pengalaman langsung, komunitas publik, keluhan konsumen, studi independen, survei dengan metodologi jelas, dan statistik resmi yang relevan.
 
-Jangan mengarang sumber, kutipan, URL, angka, tanggal, sampel, pengalaman, atau root cause. Catat access status, source limitations, source independence, dan search coverage.
+Cari bukti pendukung dan kontra-bukti. Bedakan pengalaman anekdotal, pola lintas sumber independen, dan data kuantitatif representatif. Jangan menyimpulkan prevalensi masyarakat luas dari jumlah posting, views, likes, shares, saves, komentar, rating, jumlah terjual, atau keluhan pada satu platform. Jangan menghitung repost atau komentar dalam satu thread sebagai kasus independen.
 
-Pisahkan user needs, user problems, concerns, preferences, workarounds, unmet needs, serta hipotesis analis. Jangan menilai kualitas, performa, keamanan, atau buyer fit produk target pada tahap ini.
+Pisahkan pengalaman langsung, hearsay, pertanyaan, promosi, sponsor, affiliate, dan konten brand. Untuk Willingness to Buy, jangan gunakan engagement atau ketertarikan umum sebagai pengganti niat transaksi yang eksplisit atau perilaku pembelian. Jangan mengarang sumber, kutipan, URL, angka, tanggal, sampel, pengalaman, disclosure, atau root cause.
 
-Hasilkan FIELD REALITY & BUYER NEEDS DOSSIER lengkap sesuai seluruh bagian output skill, termasuk Evidence Register, Prevalence Assessment, Counter-Evidence, Problem-to-Solution Criteria Map, Handoff to Master Prompt 4.1.x, bagian P: Synthetic Persona & CekDulu MultiMode Form Input, serta bagian Q: Market Demand & Purchase Potential Meta Score. Nilai User Demand dan Willingness to Buy secara terpisah dengan Evidence IDs, confidence, kontra-bukti, dan keterbatasan. Hitung Meta Score dengan bobot 55%/45% hanya jika kedua skor didukung bukti. Tetapkan Research Decision terpisah dari Publication Status; Meta Score tidak boleh otomatis menyetujui publikasi. Buat persona sintetis hanya berdasarkan bukti atau tandai secara eksplisit sebagai hipotetis. Hasilkan payload Product Discovery dan/atau Product Research yang mengikuti field dan pilihan form aktual. Tandai setiap payload sebagai skenario sintetis, bukan permintaan pelanggan nyata.
+Catat access status, source limitations, source independence, geographic relevance, publication/access date, dan search coverage. Jika platform tidak dapat diakses atau belum dicari, tandai status secara benar; jangan mengubah NOT_SEARCHED menjadi NO_RELEVANT_FINDINGS.
 
-Jika bukti tidak cukup, nyatakan keterbatasannya. Jangan memaksakan kesimpulan bahwa masalah dialami masyarakat luas atau bahwa produk target merupakan solusinya.
-```
+Hasilkan FIELD REALITY & BUYER NEEDS DOSSIER lengkap sesuai seluruh bagian output skill, termasuk platform coverage matrix, Evidence Register, Prevalence Assessment, Counter-Evidence, Problem-to-Solution Criteria Map, Handoff to Master Prompt 4.1.x, bagian P: Synthetic Persona & CekDulu MultiMode Form Input, serta bagian Q: Market Demand & Purchase Potential Meta Score. Nilai User Demand dan Willingness to Buy secara terpisah dengan Evidence IDs, confidence, kontra-bukti, dan keterbatasan. Hitung Meta Score dengan bobot 55%/45% hanya jika kedua skor didukung bukti. Tetapkan Research Decision terpisah dari Publication Status; Meta Score tidak boleh otomatis menyetujui publikasi.
 
----
+Buat persona sintetis hanya berdasarkan bukti atau tandai secara eksplisit sebagai hipotetis. Hasilkan payload Product Discovery dan/atau Product Research yang mengikuti field dan pilihan form aktual. Tandai setiap payload sebagai skenario sintetis, bukan permintaan pelanggan nyata.
 
-
----
+Jika akses sosial media tidak lengkap, jelaskan dampaknya pada temuan dan handoff readiness. Jika bukti tidak cukup, nyatakan keterbatasannya; jangan memaksakan kesimpulan bahwa masalah dialami masyarakat luas atau bahwa produk target merupakan solusinya.
+~~~
 
 # 16. COPY-READY HANDOFF OUTPUT CONTRACT (v1.3)
 
@@ -1380,7 +1529,7 @@ Awali setiap paket dengan metadata yang tersedia berikut. Pertahankan nilai sumb
 ```yaml
 handoff_metadata:
   artifact_type: "FIELD_REALITY_HANDOFF_PACKAGE"
-  field_reality_skill_version: "1.3"
+  field_reality_skill_version: "1.4"
   request_id: "PRESERVE_IF_PROVIDED_OR_UNKNOWN"
   product_identity:
     product_id: "PRESERVE_FROM_PRODUCT_MANIFEST_OR_UNKNOWN"
@@ -1596,7 +1745,7 @@ artifact_type: "FIELD_REALITY_BUYER_NEEDS_DOSSIER"
 related_artifact_types:
   - "FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS"
   - "FIELD_REALITY_MARKET_DEMAND_ASSESSMENT"
-field_reality_skill_version: "1.3"
+field_reality_skill_version: "1.4"
 request_id: "PRESERVE_OR_UNKNOWN"
 product_id: "PRESERVE_OR_UNKNOWN"
 research_key: "PRESERVE_OR_UNKNOWN"
@@ -1693,7 +1842,7 @@ Jika satu pemeriksaan gagal, jangan sembunyikan kegagalan. Turunkan status hando
 
 # 19. VERSIONING & CHANGE CONTROL
 
-Versi 1.0 memperkenalkan tahap riset kebutuhan masyarakat yang dimulai dari Product Manifest produk pilihan operator. Versi 1.1 menambahkan Synthetic Persona & CekDulu MultiMode Form Input, termasuk pemetaan ke opsi form aktual, aturan provenance field, dan perlindungan agar skenario sintetis tidak disalahartikan sebagai permintaan pelanggan nyata. Versi 1.2 menambahkan Market Demand & Purchase Potential Meta Score, rubric User Demand dan Willingness to Buy, pembobotan awal 55%/45%, confidence terpisah dari skor, evidence gates, research decision rules, serta pemisahan keputusan riset dari publication status. Versi 1.3 menambahkan tiga paket handoff eksplisit yang lengkap dan siap salin: Master Prompt 4.1 Input Package, CekDulu MultiMode Input Package, dan NotebookLM Source Package. Paket-paket ini mempertahankan identitas, provenance, batas bukti, status, serta kompatibilitas dengan Canonical Data Contract v1.2 dan NotebookLM JSON Schema v1.2 tanpa mengubah schema kanonis.
+Versi 1.0 memperkenalkan tahap riset kebutuhan masyarakat yang dimulai dari Product Manifest produk pilihan operator. Versi 1.1 menambahkan Synthetic Persona & CekDulu MultiMode Form Input, termasuk pemetaan ke opsi form aktual, aturan provenance field, dan perlindungan agar skenario sintetis tidak disalahartikan sebagai permintaan pelanggan nyata. Versi 1.2 menambahkan Market Demand & Purchase Potential Meta Score, rubric User Demand dan Willingness to Buy, pembobotan awal 55%/45%, confidence terpisah dari skor, evidence gates, research decision rules, serta pemisahan keputusan riset dari publication status. Versi 1.3 menambahkan tiga paket handoff eksplisit yang lengkap dan siap salin: Master Prompt 4.1 Input Package, CekDulu MultiMode Input Package, dan NotebookLM Source Package. Paket-paket ini mempertahankan identitas, provenance, batas bukti, status, serta kompatibilitas dengan Canonical Data Contract v1.2 dan NotebookLM JSON Schema v1.2 tanpa mengubah schema kanonis. Versi 1.4 menambahkan protokol riset media sosial dan komunitas publik Indonesia yang sistematis, platform coverage matrix wajib, pola pencarian per platform, aturan pemeriksaan post/video/komentar, provenance sosial lokal, serta pagar anti-duplikasi, anti-bias, dan anti-inflasi demand/WTB. Versi ini juga menetapkan Google AI Studio sebagai lingkungan analisis dengan batas akses yang eksplisit, termasuk pemisahan dari Grounding with Google Search. Struktur output A–Q, tiga paket handoff, Canonical Data Contract v1.2, dan NotebookLM JSON Schema v1.2 tidak diubah.
 
 Perubahan yang menyentuh field Manifest, Canonical Data Contract, namespace/provenance, Source ID/Evidence ID, enum lintas pipeline, atau NotebookLM schema harus diperiksa terhadap dokumen kanonis dan downstream skills terlebih dahulu.
 
