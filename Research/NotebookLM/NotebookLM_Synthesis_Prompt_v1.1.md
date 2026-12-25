@@ -438,7 +438,7 @@ Ikuti urutan pipeline yang ditetapkan Master Prompt 4.1 / Pipeline Alignment Rev
 1. CekDulu intake / WA Brief.
 2. SidePanel Product Manifest dan review extraction/audit bila tersedia.
 3. Field Reality & Buyer Needs Research (opsional); gunakan Package A sebagai konteks kategori dan kebutuhan, bukan bukti kualitas produk target.
-4. Master Prompt 4.1 main-product research / Pipeline Alignment Revision 4.1.2.
+4. Master Prompt 4.1 main-product research / Pipeline Alignment Revision 4.1.3.
 5. Alternative discovery decision gate.
 6. Alternative Product Discovery v2.0 hanya jika gate mengizinkan.
 7. NotebookLM synthesis.
