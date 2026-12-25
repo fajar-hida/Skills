@@ -1791,7 +1791,7 @@ FIND-AI adalah referensi internal dossier AI Mode. Jangan menggunakan FND-<resea
 
 Gunakan ID:
 
-`CLM-001`, `CLM-002`, dan seterusnya.
+`CLM-AI-001`, `CLM-AI-002`, dan seterusnya.
 
 Setiap klaim utama produsen atau penjual harus memiliki:
 
