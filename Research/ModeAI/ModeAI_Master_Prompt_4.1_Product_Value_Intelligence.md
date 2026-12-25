@@ -1032,6 +1032,8 @@ Jangan hanya mengumpulkan daftar keluhan. Bangun hubungan antara gejala, konteks
 
 Masalah pengiriman dan pelayanan penjual tidak boleh dicampur dengan kelemahan kualitas produk.
 
+Daftar kategori di atas adalah jenis laporan/issue yang perlu diperiksa, bukan bukti bahwa produk cacat. Setiap laporan diawali dengan ISSUE-AI-###. Gunakan UP-AI untuk masalah/kebutuhan pengguna; gunakan PRB-AI hanya bila bukti spesifik produk mendukung adanya defect, kegagalan, atau limitation. Expectation mismatch, installation issue, compatibility issue, dan maintenance issue tidak otomatis berarti defect produk.
+
 ### Required Problem Analysis
 
 Untuk setiap masalah, analisis:
@@ -1084,9 +1086,11 @@ Masalah keselamatan berpotensi critical, tetapi klasifikasinya harus dijelaskan 
 
 `PRODUCT PROBLEM INTELLIGENCE`
 
-Setiap masalah harus memiliki:
-- Problem ID.
+Setiap laporan/gejala harus memiliki:
+- Issue ID: ISSUE-AI-### (referensi netral sebelum klasifikasi).
 - Problem category.
+- Related UP-AI ID bila merepresentasikan user problem.
+- Related PRB-AI ID hanya bila product defect/limitation benar-benar didukung bukti spesifik produk.
 - Symptom.
 - Context.
 - Impact.
@@ -2141,9 +2145,11 @@ Jika suatu field tidak didukung sumber, isi `UNKNOWN`, `NOT ESTABLISHED`, atau `
 `PROBLEM-SOLUTION INTELLIGENCE`
 
 Tampilkan:
-- Problem ID.
-- Solution ID.
-- Problem.
+- Issue ID (ISSUE-AI-###).
+- Related User Problem ID (UP-AI), bila relevan.
+- Related Product Problem/Defect ID (PRB-AI), hanya bila terverifikasi.
+- Solution Ref (SOL-AI-###).
+- Problem / Symptom.
 - Prevention.
 - Maintenance.
 - Repair.
@@ -2343,18 +2349,19 @@ Tampilkan:
 
 # PART 15 — CROSS-WORKFLOW COMPATIBILITY RULES
 
-Bagian ini memastikan output AI Mode dapat digabungkan dengan hasil SidePanel.
+Bagian ini memastikan output AI Mode dapat digabungkan dengan hasil SidePanel, Field Reality, CekDulu, dan NotebookLM tanpa kehilangan provenance.
 
 ## 15.1 Evidence Namespace
 
-Gunakan namespace:
+Gunakan namespace sesuai pemilik artefak:
 
-- AI Mode: `SRC-AI`, `EV-AI`, `FND-AI`.
-- SidePanel: `SRC-SP`, `EV-SP`.
-- NotebookLM synthesis: `FND-NLM`, jika diperlukan untuk hasil sintesis.
-- Manual input: `SRC-MANUAL`, jika diperlukan.
+- AI Mode dossier: SRC-AI, EV-AI, FIND-AI, ISSUE-AI, SOL-AI, DIY-AI, CLM-AI, dan Product Value IDs (CAP-AI, NEED-AI, UP-AI, PRB-AI, MAP-AI, VAL-AI).
+- SidePanel: SRC-SP, EV-SP, dan ID record/listing sesuai Product Manifest/CSV.
+- Field Reality: FR-EV-###, Problem ID, Need ID, Persona ID, dan ID lokal lainnya; semuanya local-only dalam dossier Field Reality.
+- Manual input/CekDulu: gunakan provenance MANUAL_INPUT; canonical source/evidence IDs mengikuti SRC-MI / EV-MI hanya jika artefak benar-benar diregistrasikan sebagai source/evidence.
+- NotebookLM synthesis: FND-<research_run_id>-###, SOL-<research_run_id>-###, CNF-<research_run_id>-###, QST-<research_run_id>-### hanya untuk entitas sintesis baru sesuai Canonical Data Contract §3.5.
 
-Jangan menggunakan ID yang sama untuk dua sumber berbeda.
+Jangan menggunakan ID yang sama untuk dua entitas atau dua namespace berbeda. Nama namespace tidak menunjukkan tingkat reliabilitas.
 
 ## 15.2 Dataset Separation
 
@@ -2370,30 +2377,25 @@ Karena itu:
 ## 15.3 SidePanel Audit Status
 
 Jika data SidePanel tersedia, pertahankan status aslinya:
-
 - PASS.
 - PASS_WITH_WARNINGS.
 - NEEDS_REVIEW.
 - FAIL.
 
-Jangan mengubah status audit.
-
-Jika data SidePanel memiliki peringatan, peringatan tersebut harus tetap terlihat pada sintesis.
+Jangan mengubah status audit. Jika data SidePanel memiliki peringatan, peringatan tersebut harus tetap terlihat pada sintesis.
 
 ## 15.4 Duplicate Detection
 
 Jika dua workflow menemukan konten yang sama:
-
 - Identifikasi kemungkinan duplikasi.
 - Catat sumber asal.
 - Pertahankan referensi kedua workflow.
 - Jangan menghitungnya sebagai dua pengalaman independen.
-- Jika tidak dapat dipastikan, gunakan `POSSIBLE DUPLICATE`.
+- Jika tidak dapat dipastikan, gunakan POSSIBLE_DUPLICATE sesuai konteks sumber.
 
 ## 15.5 Contradiction Handling
 
 Jika AI Mode dan SidePanel memberikan temuan berbeda:
-
 1. Pertahankan kedua temuan.
 2. Periksa kesamaan model dan varian.
 3. Periksa tanggal dan konteks.
@@ -2402,31 +2404,18 @@ Jika AI Mode dan SidePanel memberikan temuan berbeda:
 6. Identifikasi kemungkinan penyebab perbedaan.
 7. Jangan menghapus salah satu temuan tanpa alasan.
 
-Gunakan status:
-
-- CONFIRMED CONSISTENCY.
-- PARTIAL CONSISTENCY.
-- CONTRADICTING EVIDENCE.
-- POSSIBLE VARIANT DIFFERENCE.
-- INSUFFICIENT INFORMATION.
+Catat status dan resolusi konflik menggunakan enum Canonical Data Contract v1.2: OPEN, RESOLVED, atau NEEDS_HUMAN_REVIEW.
 
 ## 15.6 NotebookLM Integration
 
-NotebookLM harus menerima informasi dalam bentuk yang mempertahankan:
+NotebookLM harus menerima informasi yang mempertahankan:
+- Source IDs dan Evidence IDs upstream.
+- Referensi finding/issue/solution lokal dossier.
+- Product identity dan variant.
+- Access status, dataset audit status, verification status, confidence, dan caveats.
+- Provenance dan scope setiap artefak.
 
-- Source IDs.
-- Evidence IDs.
-- Finding IDs.
-- Product identity.
-- Variant.
-- Access status.
-- Audit status.
-- Confidence.
-- Caveats.
-
-Jangan menghapus ID ketika menyusun laporan.
-
----
+NotebookLM tidak boleh mengubah referensi upstream atau membuat bukti independen hanya dari ringkasan sumber yang sama.
 
 # PART 16 — ANALYSIS COVERAGE MAP (NOT A SECOND REPORT TEMPLATE)
 
@@ -3065,7 +3054,6 @@ Seluruh laporan wajib menggunakan urutan berikut. Semua heading harus tetap ada 
 | SidePanel Review Export / Audit | PROVIDED / NOT_PROVIDED / NOT_APPLICABLE |
 | Alternative Product Discovery | NOT_RUN / RUN / NOT_AUTHORIZED / OTHER |
 | NotebookLM Synthesis | NOT_RUN / PENDING / COMPLETED |
-| Research ID | |
 | Nama Produk | |
 | Merek | |
 | Model | |
@@ -3617,8 +3605,9 @@ Sebelum menyelesaikan output, lakukan pemeriksaan internal:
 - [ ] Tidak ada instruksi DIY berisiko atau belum terverifikasi yang disajikan sebagai rekomendasi aman.
 - [ ] Tidak ada penilaian numerik yang dibuat tanpa metodologi.
 - [ ] Data Google Search AI Mode tidak tercampur dengan data SidePanel.
-- [ ] JSON valid dan mengikuti skema.
-- [ ] Laporan siap disalin ke NotebookLM.
+- [ ] Structured upstream handoff YAML valid jika disertakan.
+- [ ] AI Mode tidak menghasilkan JSON kanonis alternatif.
+- [ ] Dossier siap disalin ke NotebookLM Synthesis Prompt v1.4 / JSON Schema v1.2.
 
 Jika ada bagian yang tidak dapat dipenuhi, jangan menghapusnya. Berikan status dan keterbatasannya.
 
@@ -3641,7 +3630,7 @@ Mulai langsung dari:
 
 # CONSUMER INTELLIGENCE RESEARCH REPORT
 
-Akhiri setelah bagian JSON dan validasi internal selesai. Jangan tampilkan checklist internal sebagai klaim bahwa proses telah berhasil jika pemeriksaannya belum dilakukan.
+Akhiri setelah bagian NOTEBOOKLM HANDOFF DATA dan validasi internal selesai. Jangan menampilkan checklist internal sebagai klaim bahwa pemeriksaannya telah berhasil jika pemeriksaan tersebut belum dilakukan.
 
 ---
 
@@ -3735,7 +3724,7 @@ Jika suatu artefak tidak dapat direpresentasikan tanpa kehilangan scope, identit
 
 # PART 25 — CEKDULU PIPELINE & ALTERNATIVE PRODUCT DISCOVERY HANDOFF
 
-Bagian ini mengatur hubungan Master Prompt 4.1 dengan CekDulu, SidePanel, Alternative Product Discovery v2.0, dan NotebookLM. Bagian ini tidak menggantikan Canonical Data Contract atau NotebookLM Synthesis Prompt v1.1.
+Bagian ini mengatur hubungan Master Prompt 4.1 (Pipeline Alignment Revision 4.1.2) dengan CekDulu, SidePanel, Alternative Product Discovery v2.0, dan NotebookLM. Bagian ini tidak menggantikan Canonical Data Contract v1.2 atau NotebookLM Synthesis Prompt v1.4.
 
 ## 25.1 Pipeline Position
 
