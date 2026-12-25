@@ -3855,6 +3855,7 @@ Tambahkan blok ringkas berikut pada akhir dossier utama, setelah rekomendasi pro
         willing_to_consider_alternatives: YES_NO_OR_UNKNOWN
       main_research:
         master_prompt_version: "4.1"
+        pipeline_alignment_revision: "4.1.3"
         research_run_id: PRESERVE_EXISTING_RESEARCH_RUN_ID
         overall_status: COMPLETED_PARTIAL_OR_INSUFFICIENT_EVIDENCE
         buyer_fit_verdict: SUMMARY_WITH_EVIDENCE
