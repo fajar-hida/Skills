@@ -3,7 +3,7 @@
 ## INDEPENDENT CROSS-PLATFORM CONSUMER INTELLIGENCE RESEARCH
 
 **Version:** 4.1  
-**Pipeline Alignment Revision:** 4.1.2  
+**Pipeline Alignment Revision:** 4.1.3  
 **Research Orientation:** Indonesia First  
 **Primary Research Engine:** Google Search AI Mode  
 **Synthesis Destination:** Google NotebookLM (NotebookLM Synthesis Prompt v1.4 / JSON Schema v1.2)  
@@ -122,10 +122,27 @@ Gunakan informasi berikut sebagai titik awal.
 
 Informasi yang tidak tersedia harus diisi dengan `UNKNOWN`, bukan diasumsikan.
 
+### STANDARD CEKDULU INPUT CONTRACT — TWO CORE INPUTS
 
-## 2.1 SIDEPANEL PRODUCT MANIFEST INPUT
+Untuk jalur standar riset CekDulu yang berorientasi pada keputusan pembeli, Master Prompt menerima **dua input inti saja**:
 
-Gunakan Product Manifest dari Gemini Chrome SidePanel sebagai referensi awal identitas listing produk apabila tersedia.
+1. **CekDulu WA Brief** — konteks pembeli: tujuan pembelian, masalah yang ingin diselesaikan/dihindari, budget, prioritas, kekhawatiran, dan izin mempertimbangkan alternatif.
+2. **SidePanel Product Manifest** — identitas listing produk yang sedang dipertimbangkan, termasuk product_id, research_key, product_url, varian, snapshot listing, serta klaim/spesifikasi yang dicantumkan penjual.
+
+Kedua artefak tersebut cukup untuk memulai workflow standar. **Field Reality Package A, SidePanel Review Export, Review Audit, Master CSV, NotebookLM Raw Text, dan dossier riset lain bukan persyaratan untuk memulai Master Prompt.** Google Search AI Mode bertugas menemukan dan memverifikasi bukti eksternal secara independen.
+
+Batas dan fallback:
+- Jika kedua input tersedia, jalankan **STANDARD CEKDULU MODE** dan gunakan keduanya sebagai konteks utama.
+- Jika Product Manifest tidak tersedia, gunakan fallback Product Identity manual pada Bagian 2.2 hanya bila informasi yang diberikan cukup untuk mengidentifikasi produk. Tandai manifest sebagai NOT_PROVIDED dan turunkan tingkat kepastian identitas sesuai bukti. Jangan membuat product_id atau research_key.
+- Jika WA Brief tidak tersedia, riset produk umum masih dapat dilakukan, tetapi bukan penilaian yang dipersonalisasi untuk pembeli tertentu. Buyer fit harus bersyarat dan izin pencarian alternatif wajib dianggap UNKNOWN.
+- Jika salah satu input inti tidak tersedia, jangan menyatakan bahwa jalur standar CekDulu dengan dua input telah terpenuhi.
+- Jangan meminta pengguna mengirim ulang informasi yang sudah tercantum dalam kedua artefak. Jangan meminta lampiran tambahan hanya untuk memulai riset.
+
+WA Brief dan Product Manifest adalah **input konteks**, bukan pengganti bukti independen. Master Prompt tetap wajib melakukan source discovery, verification, evidence collection, dan contradiction search melalui Google Search AI Mode.
+
+## 2.1 CORE PRODUCT IDENTITY INPUT — SIDEPANEL PRODUCT MANIFEST
+
+Dalam STANDARD CEKDULU MODE, Product Manifest dari Gemini Chrome SidePanel adalah input inti dan referensi awal identitas listing produk yang sedang diteliti. Jangan menganggap Manifest sebagai bukti independen kualitas atau performa produk.
 
 ### Input Product Manifest
 
@@ -167,14 +184,16 @@ Gunakan urutan prioritas berikut:
 | Model/SKU resmi | Riset independen | Cari dan verifikasi |
 | Technical specifications | Riset independen | Verifikasi melalui sumber relevan |
 
-### Kondisi Jika Product Manifest Tidak Diberikan
+### Fallback Jika Product Manifest Tidak Diberikan
 
-Jika Product Manifest tidak tersedia, gunakan metode input manual yang telah ditentukan pada bagian berikutnya.
+Jalur standar CekDulu mengharapkan Product Manifest. Jika artefak ini tidak tersedia, riset hanya boleh dilanjutkan melalui fallback identitas manual pada Bagian 2.2 apabila nama produk dan informasi pembeda cukup untuk membatasi target penelitian.
 
-Jangan mengarang Product ID, Research Key, URL, atau informasi listing untuk menggantikan Manifest yang tidak tersedia.
+Catat `SIDEPANEL_PRODUCT_MANIFEST = NOT_PROVIDED`, jangan membuat Product ID atau Research Key, dan jangan menyamakan nama produk generik dengan identitas listing yang telah terverifikasi. Jika identitas tidak cukup jelas, hentikan atribusi bukti spesifik produk dan nyatakan `INSUFFICIENT_PRODUCT_IDENTITY` sampai identitas dapat dipastikan.
 
 
-## 2.2 Product Identity
+## 2.2 Product Identity — Manual Fallback / Normalized Identity
+
+Bagian ini **bukan input ketiga yang wajib ditempel terpisah**. Dalam jalur standar, isi dan normalisasikan field berikut dari Product Manifest, lalu verifikasi secara independen. Gunakan input manual hanya sebagai fallback jika Product Manifest tidak tersedia.
 
 - Product Name: [ISI]
 - Main Product URL: [ISI]
@@ -192,9 +211,11 @@ Jangan mengarang Product ID, Research Key, URL, atau informasi listing untuk men
 - Country of Origin: [ISI / UNKNOWN]
 - Product Age / Release Year: [ISI / UNKNOWN]
 
-## 2.3 Seller and Manufacturer Claims
+## 2.3 Seller and Manufacturer Claims — Extract from Manifest, Then Verify
 
-- Seller Description: [TEMPEL DESKRIPSI]
+Bagian ini bukan lampiran wajib tambahan. Ekstrak deskripsi, klaim, manfaat, spesifikasi listing, garansi, dan sertifikasi dari Product Manifest bila tersedia. Cari dokumentasi produsen dan bukti independen secara terpisah.
+
+- Seller Description: [EKSTRAK DARI MANIFEST / UNKNOWN]
 - Main Product Claims: [TEMPEL 2–5 KLAIM]
 - Advertised Benefits: [ISI]
 - Promised Performance: [ISI / UNKNOWN]
@@ -206,7 +227,9 @@ Jangan menganggap informasi dari listing sebagai fakta independen.
 
 Klasifikasikan sebagai `SELLER CLAIM`, `MANUFACTURER CLAIM`, atau `INDEPENDENTLY VERIFIED FACT`.
 
-## 2.4 Buyer and Usage Context
+## 2.4 Buyer and Usage Context — Normalize from WA Brief
+
+Bagian ini bukan input ketiga. Isi terutama dari WA Brief. Informasi yang tidak disebutkan pembeli tidak boleh diasumsikan; kebutuhan tambahan boleh dirumuskan sebagai inferensi analis dan harus diberi label yang jelas.
 
 - Target Buyer: [ISI / UNKNOWN]
 - Primary Use Case: [ISI / UNKNOWN]
@@ -218,9 +241,9 @@ Klasifikasikan sebagai `SELLER CLAIM`, `MANUFACTURER CLAIM`, atau `INDEPENDENTLY
 - Important Requirements: [ISI]
 - Known Concerns: [ISI / NONE]
 
-## 2.5 CEKDULU WA BRIEF — BUYER CONTEXT INPUT (OPTIONAL)
+## 2.5 CORE BUYER CONTEXT INPUT — CEKDULU WA BRIEF
 
-Gunakan bagian ini apabila penelitian dimulai dari permintaan CekDulu. WA Brief adalah pernyataan kebutuhan dan preferensi pembeli, bukan bukti tentang kualitas, kerusakan, atau kinerja produk.
+Dalam STANDARD CEKDULU MODE, WA Brief adalah input inti. WA Brief menyatakan kebutuhan dan preferensi pembeli, bukan bukti tentang kualitas, kerusakan, atau kinerja produk.
 
 ### Input WA Brief
 
@@ -249,7 +272,7 @@ Gunakan bagian ini apabila penelitian dimulai dari permintaan CekDulu. WA Brief 
 5. Main Concerns hanya menentukan area pemeriksaan. Jangan menulisnya sebagai kelemahan, keluhan terkonfirmasi, atau failure mode produk sebelum ada evidence.
 6. Jika field kosong, gunakan UNKNOWN atau NOT_PROVIDED sesuai konteks; jangan mengisi dengan dugaan.
 7. Jangan meminta pembeli mengulangi informasi yang sudah tersedia dalam WA Brief.
-8. Bila WA Brief tidak tersedia, penelitian produk tetap dapat dilakukan menggunakan input lain. Namun, buyer fit harus dinyatakan bersyarat dan izin pencarian alternatif dianggap UNKNOWN.
+8. Bila WA Brief tidak tersedia, penelitian produk umum tetap dapat dilakukan, tetapi jalur tersebut bukan STANDARD CEKDULU MODE dan bukan penilaian yang dipersonalisasi. Buyer fit harus dinyatakan bersyarat dan izin pencarian alternatif dianggap UNKNOWN.
 
 ## 2.6 FIELD REALITY PACKAGE A — CATEGORY & BUYER-NEED CONTEXT (OPTIONAL)
 
@@ -366,7 +389,7 @@ Aturan:
 
 ## 3.4 PRODUCT MANIFEST USAGE RULES
 
-Product Manifest merupakan input kontekstual dari workflow SidePanel.
+Product Manifest merupakan salah satu dari dua input inti STANDARD CEKDULU MODE. Manifest mengikat identitas listing yang diteliti; dataset review dan audit SidePanel tetap merupakan lampiran opsional.
 
 AI Mode diperbolehkan menggunakan Manifest untuk:
 
@@ -587,7 +610,7 @@ Cari dan verifikasi:
 
 ## 5.2 SIDEPANEL LISTING IDENTITY RECONCILIATION
 
-Jika Product Manifest tersedia, gunakan informasi tersebut sebagai referensi identitas listing yang sedang diteliti.
+Dalam STANDARD CEKDULU MODE, gunakan Product Manifest sebagai referensi identitas listing yang sedang diteliti. Jika tidak tersedia, ikuti fallback identitas manual di Bagian 2.1–2.2 dan jangan menganggap listing telah terverifikasi.
 
 ### A. Listing Identity
 
@@ -730,7 +753,7 @@ Memahami identitas produk dan posisi produk di pasar.
 
 ### Product Manifest as Initial Research Reference
 
-Jika Product Manifest tersedia, gunakan informasi di dalamnya sebagai baseline untuk penelitian identitas dan konteks pasar.
+Dalam STANDARD CEKDULU MODE, gunakan informasi Product Manifest sebagai baseline untuk penelitian identitas dan konteks pasar. Jika Manifest tidak tersedia, gunakan fallback manual yang dibatasi dan catat keterbatasannya.
 
 Jangan mengulang profiling listing yang sudah tercatat kecuali diperlukan untuk memeriksa perubahan atau inkonsistensi.
 
@@ -2736,7 +2759,8 @@ Sebelum mengeluarkan laporan, lakukan audit berikut.
 - Apakah namespace FND/SOL/CNF/QST NotebookLM tetap dikhususkan untuk ID sintesis?
 - Apakah source_type, access status, verification status, solution dimensions, dan recommendation mengikuti Canonical Data Contract v1.2?
 - Apakah dossier tetap Markdown plus upstream handoff, tanpa membuat JSON kanonis alternatif?
-- Apakah input inventory membedakan artefak PROVIDED/NOT_PROVIDED dan stage status?
+- Apakah input inventory membedakan dua input inti (WA Brief dan Product Manifest) dari artefak opsional, serta mencatat PROVIDED/NOT_PROVIDED dan stage status?
+- Apakah jalur fallback saat salah satu input inti tidak tersedia ditandai secara eksplisit dan tidak disebut STANDARD CEKDULU MODE?
 - Apakah Field Reality Package A tetap category-level context dan FR-EV tetap local-only?
 - Apakah buyer context, Product Manifest, SidePanel, Field Reality, AI Mode, dan APD tetap terpisah?
 - Apakah struktur Markdown dan YAML valid bila digunakan?
@@ -2749,7 +2773,7 @@ Lakukan penelitian secara bertahap. Jangan langsung membuat laporan final sebelu
 
 **STAGE 1 — INPUT VALIDATION**
 
-Periksa identitas produk, Product Manifest, buyer context, dan Field Reality Package A bila diberikan. Catat artefak yang tidak tersedia tanpa menganggapnya telah diproses.
+Validasi dua input inti STANDARD CEKDULU MODE: (1) WA Brief dan (2) Product Manifest. Cocokkan Product URL pada WA Brief dengan product_url pada Manifest. Jika identitas/listing tidak cocok, catat `INPUT_IDENTITY_CONFLICT`, jangan gabungkan bukti dari dua listing, dan selesaikan konflik sebelum membuat kesimpulan spesifik produk. Catat Field Reality Package A, SidePanel Review Export, dan Review Audit sebagai artefak opsional bila diberikan; ketidakhadirannya tidak menghalangi dimulainya riset.
 
 **STAGE 2 — PRODUCT IDENTITY**
 
@@ -2835,9 +2859,9 @@ Optimize it to help consumers understand the product, its real-world limitations
 
 # START RESEARCH
 
-Gunakan seluruh informasi produk dan konteks pada PART 02, termasuk Product Manifest, WA Brief, dan Field Reality Package A bila tersedia.
+Untuk STANDARD CEKDULU MODE, gunakan dua input inti pada PART 02: CekDulu WA Brief dan SidePanel Product Manifest. Keduanya cukup untuk memulai penelitian; Field Reality Package A, SidePanel Review Export, dan Review Audit bersifat opsional dan tidak boleh dijadikan prasyarat.
 
-Mulai dengan memverifikasi identitas produk.
+Mulai dengan memvalidasi WA Brief terhadap Product Manifest, lalu verifikasi identitas produk secara independen. Jika salah satu input inti tidak tersedia, ikuti fallback dan batasan yang dijelaskan pada PART 02; jangan menyatakan bahwa standard mode telah terpenuhi.
 
 Setelah identitas cukup jelas, gunakan Field Reality Package A sebagai konteks bila tersedia, kemudian jalankan seluruh research workstream yang relevan.
 
@@ -3051,11 +3075,12 @@ Seluruh laporan wajib menggunakan urutan berikut. Semua heading harus tetap ada 
 | Request ID | |
 | Research Run ID | |
 | Master Prompt Version | 4.1 |
-| Pipeline Alignment Revision | 4.1.2 |
+| Pipeline Alignment Revision | 4.1.3 |
 | Canonical Data Contract | v1.2 |
 | NotebookLM Synthesis Prompt | v1.4 / JSON Schema v1.2 |
-| Field Reality Package A | PROVIDED / NOT_PROVIDED / PARTIAL |
-| Product Manifest | PROVIDED / NOT_PROVIDED / PARTIAL |
+| CekDulu WA Brief (Core Input) | PROVIDED / NOT_PROVIDED / PARTIAL |
+| Product Manifest (Core Input) | PROVIDED / NOT_PROVIDED / PARTIAL |
+| Field Reality Package A (Optional) | PROVIDED / NOT_PROVIDED / PARTIAL |
 | SidePanel Review Export / Audit | PROVIDED / NOT_PROVIDED / NOT_APPLICABLE |
 | Alternative Product Discovery | NOT_RUN / RUN / NOT_AUTHORIZED / OTHER |
 | NotebookLM Synthesis | NOT_RUN / PENDING / COMPLETED |
@@ -3477,7 +3502,7 @@ research_metadata:
   research_method: GOOGLE_SEARCH_AI_MODE
   research_date: null
   master_prompt_version: "4.1"
-  pipeline_alignment_revision: "4.1.2"
+  pipeline_alignment_revision: "4.1.3"
   canonical_data_contract_version: "1.2"
   notebooklm_synthesis_prompt_version: "1.4"
   notebooklm_schema_version: "1.2"
@@ -3488,35 +3513,42 @@ research_metadata:
       source_namespace: SIDEPANEL
       product_scope: MAIN_PRODUCT
       artifact_reference: null
-      notes: []
+      notes:
+        - CORE_INPUT_FOR_STANDARD_CEKDULU_MODE
+        - LISTING_IDENTITY_ANCHOR_NOT_INDEPENDENT_PRODUCT_EVIDENCE
     - artifact_type: FIELD_REALITY_BUYER_NEEDS_DOSSIER
       artifact_status: NOT_PROVIDED
       stage_status: NOT_RUN
       source_namespace: FIELD_REALITY
       product_scope: PIPELINE_LEVEL
       artifact_reference: null
-      notes: []
+      notes:
+        - OPTIONAL_CONTEXT_NOT_REQUIRED_TO_START_MASTER_PROMPT
     - artifact_type: CEKDULU_WA_BRIEF
       artifact_status: NOT_PROVIDED
       stage_status: NOT_RUN
       source_namespace: MANUAL_INPUT
       product_scope: MAIN_PRODUCT
       artifact_reference: null
-      notes: []
+      notes:
+        - CORE_INPUT_FOR_STANDARD_CEKDULU_MODE
+        - BUYER_CONTEXT_NOT_PRODUCT_EVIDENCE
     - artifact_type: SIDEPANEL_REVIEW_EXPORT
       artifact_status: NOT_PROVIDED
       stage_status: NOT_RUN
       source_namespace: SIDEPANEL
       product_scope: MAIN_PRODUCT
       artifact_reference: null
-      notes: []
+      notes:
+        - OPTIONAL_EVIDENCE_NOT_REQUIRED_TO_START_MASTER_PROMPT
     - artifact_type: SIDEPANEL_AUDIT
       artifact_status: NOT_PROVIDED
       stage_status: NOT_RUN
       source_namespace: SIDEPANEL
       product_scope: MAIN_PRODUCT
       artifact_reference: null
-      notes: []
+      notes:
+        - OPTIONAL_QUALITY_METADATA_FOR_REVIEW_EXPORT
     - artifact_type: ALTERNATIVE_PRODUCT_DISCOVERY_V2
       artifact_status: NOT_PROVIDED
       stage_status: NOT_RUN
@@ -3563,7 +3595,7 @@ pipeline_handoff:
     willing_to_consider_alternatives: UNKNOWN
   main_research:
     master_prompt_version: "4.1"
-    pipeline_alignment_revision: "4.1.2"
+    pipeline_alignment_revision: "4.1.3"
     research_run_id: null
     overall_status: INSUFFICIENT_EVIDENCE
     buyer_fit_verdict: null
@@ -3642,7 +3674,7 @@ Akhiri setelah bagian NOTEBOOKLM HANDOFF DATA dan validasi internal selesai. Jan
 # PART 24 — CANONICAL DATA CONTRACT & NOTEBOOKLM HANDOFF
 
 **Master Prompt:** 4.1  
-**Pipeline Alignment Revision:** 4.1.2  
+**Pipeline Alignment Revision:** 4.1.3  
 **Canonical Data Contract:** v1.2  
 **NotebookLM Synthesis Prompt:** v1.4  
 **NotebookLM JSON Schema:** v1.2
@@ -3729,18 +3761,18 @@ Jika suatu artefak tidak dapat direpresentasikan tanpa kehilangan scope, identit
 
 # PART 25 — CEKDULU PIPELINE & ALTERNATIVE PRODUCT DISCOVERY HANDOFF
 
-Bagian ini mengatur hubungan Master Prompt 4.1 (Pipeline Alignment Revision 4.1.2) dengan CekDulu, SidePanel, Alternative Product Discovery v2.0, dan NotebookLM. Bagian ini tidak menggantikan Canonical Data Contract v1.2 atau NotebookLM Synthesis Prompt v1.4.
+Bagian ini mengatur hubungan Master Prompt 4.1 (Pipeline Alignment Revision 4.1.3) dengan CekDulu, SidePanel, Alternative Product Discovery v2.0, dan NotebookLM. Bagian ini tidak menggantikan Canonical Data Contract v1.2 atau NotebookLM Synthesis Prompt v1.4.
 
 ## 25.1 Pipeline Position
 
 Ikuti urutan operasional berikut. Field Reality merupakan tahap opsional dan tidak menggantikan riset produk utama:
 
 1. **CekDulu intake** — pembeli mengirim WA Brief berisi produk yang sedang dipertimbangkan, tujuan penggunaan, masalah yang ingin diselesaikan/dihindari, budget, prioritas, kekhawatiran, dan izin mempertimbangkan alternatif.
-2. **SidePanel extraction** — operator mengambil Product Manifest dan, bila tersedia, dataset review Shopee beserta hasil auditnya. SidePanel bukan prasyarat untuk semua riset, tetapi Product Manifest menjadi referensi listing utama bila tersedia.
+2. **SidePanel extraction** — untuk STANDARD CEKDULU MODE, operator mengambil Product Manifest sebagai input inti identitas listing. Dataset review Shopee dan hasil auditnya bersifat opsional; keduanya bukan syarat untuk memulai Master Prompt.
 3. **Field Reality & Buyer Needs Research (opsional)** — gunakan Product Manifest dan riset kebutuhan/konteks kategori untuk menghasilkan Package A. Package A masuk ke Master Prompt sebagai konteks buyer-needs dan research questions, bukan bukti kualitas produk target. Jika tidak dijalankan, tandai NOT_PROVIDED/NOT_RUN.
-4. **Master Prompt 4.1 main-product research (Pipeline Alignment Revision 4.1.2)** — lakukan verifikasi identitas, riset teknis, pengalaman penggunaan, masalah, value/problem-solving, buyer fit, biaya kepemilikan, risiko, dan konteks kompetitor untuk produk utama.
+4. **Master Prompt 4.1 main-product research (Pipeline Alignment Revision 4.1.3)** — berikan dua input inti (WA Brief + Product Manifest) untuk jalur standar. Master Prompt melakukan penemuan bukti eksternal secara independen. Field Reality Package A, SidePanel Review Export, dan Review Audit dapat ditambahkan sebagai konteks/evidence opsional, tetapi tidak wajib.
 5. **Alternative discovery decision gate** — setelah dossier utama selesai, tentukan apakah pencarian alternatif diizinkan dan memang dibutuhkan.
-6. **Alternative Product Discovery v2.0** — jika gate lolos, jalankan modul terpisah menggunakan WA Brief + Product Manifest produk utama + dossier Master Prompt 4.1.2. Modul ini mencari, memverifikasi, dan mengevaluasi kandidat alternatif secara mandiri.
+6. **Alternative Product Discovery v2.0** — jika gate lolos, jalankan modul terpisah menggunakan WA Brief + Product Manifest produk utama + dossier Master Prompt 4.1.3. Modul ini mencari, memverifikasi, dan mengevaluasi kandidat alternatif secara mandiri.
 7. **NotebookLM synthesis** — masukkan dossier utama, SidePanel artifacts, Field Reality Package A (jika ada), dan output Alternative Product Discovery sebagai sumber terpisah. Gunakan NotebookLM Synthesis Prompt v1.4 / JSON Schema v1.2. Pertahankan asal-usul dan batas bukti setiap artefak.
 8. **CekDulu report / publication** — susun laporan pembeli dan materi katalog hanya dari temuan yang telah melewati pemeriksaan kualitas dan verifikasi manusia yang diperlukan.
 
