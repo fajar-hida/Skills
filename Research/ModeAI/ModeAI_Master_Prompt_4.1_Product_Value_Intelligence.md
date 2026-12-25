@@ -1009,9 +1009,9 @@ Contoh: material stainless steel tidak berarti produk kebal terhadap korosi pada
 
 ### Objective
 
-Mengidentifikasi masalah produk dan memahami kondisi yang berkaitan dengan masalah tersebut.
+Mengidentifikasi laporan masalah produk dan memahami konteks, dampak, penyebab, pencegahan, serta solusi yang didukung bukti.
 
-Jangan hanya mengumpulkan daftar keluhan. Bangun hubungan antara gejala, konteks, dampak, penyebab, pencegahan, dan solusi.
+Jangan hanya mengumpulkan daftar keluhan. Bangun hubungan antara gejala, konteks, dampak, penyebab, pencegahan, dan solusi. Jangan menganggap setiap keluhan atau mismatch sebagai defect produk.
 
 ### Problem Classification
 
@@ -1030,14 +1030,11 @@ Jangan hanya mengumpulkan daftar keluhan. Bangun hubungan antara gejala, konteks
 - DELIVERY ISSUE.
 - SELLER SERVICE ISSUE.
 
-Masalah pengiriman dan pelayanan penjual tidak boleh dicampur dengan kelemahan kualitas produk.
-
-Daftar kategori di atas adalah jenis laporan/issue yang perlu diperiksa, bukan bukti bahwa produk cacat. Setiap laporan diawali dengan ISSUE-AI-###. Gunakan UP-AI untuk masalah/kebutuhan pengguna; gunakan PRB-AI hanya bila bukti spesifik produk mendukung adanya defect, kegagalan, atau limitation. Expectation mismatch, installation issue, compatibility issue, dan maintenance issue tidak otomatis berarti defect produk.
+Masalah pengiriman dan pelayanan penjual tidak boleh dicampur dengan kelemahan kualitas produk. Kategori di atas adalah tipe laporan/issue untuk dianalisis, bukan bukti defect.
 
 ### Required Problem Analysis
 
-Untuk setiap masalah, analisis:
-
+Untuk setiap laporan, analisis:
 1. Symptom: apa yang dilaporkan?
 2. Context: dalam kondisi apa masalah muncul?
 3. Usage Duration: kapan masalah dilaporkan?
@@ -1076,34 +1073,36 @@ Jangan menyebut penyebab sebagai fakta jika hanya berdasarkan dugaan.
 - CRITICAL.
 - UNKNOWN.
 
-Severity harus mempertimbangkan dampak nyata, bukan sekadar nada keluhan.
+Severity harus mempertimbangkan dampak nyata, bukan sekadar nada keluhan. Masalah kosmetik tidak otomatis critical. Masalah keselamatan berpotensi critical, tetapi klasifikasinya harus dijelaskan berdasarkan bukti.
 
-Masalah kosmetik tidak otomatis critical.
+### ID and Classification Rules
 
-Masalah keselamatan berpotensi critical, tetapi klasifikasinya harus dijelaskan berdasarkan bukti.
+Setiap laporan/gejala diawali dengan `ISSUE-AI-###` sebagai referensi netral. Setelah klasifikasi:
+- Gunakan `UP-AI-###` bila record merepresentasikan masalah/kebutuhan pengguna, bukan kerusakan produk.
+- Gunakan `PRB-AI-###` hanya bila bukti spesifik produk mendukung defect, kegagalan, atau limitation.
+- Satu ISSUE-AI dapat berkaitan dengan UP-AI dan/atau PRB-AI, tetapi relasi harus dijelaskan dan dibuktikan.
+- Delivery issue dan seller-service issue tidak boleh menjadi PRB-AI untuk produk.
 
 ### Expected Output
 
 `PRODUCT PROBLEM INTELLIGENCE`
 
-Setiap laporan/gejala harus memiliki:
-- Issue ID: ISSUE-AI-### (referensi netral sebelum klasifikasi).
+Setiap record harus memiliki:
+- Issue ID (ISSUE-AI-###).
 - Problem category.
-- Related UP-AI ID bila merepresentasikan user problem.
-- Related PRB-AI ID hanya bila product defect/limitation benar-benar didukung bukti spesifik produk.
 - Symptom.
 - Context.
 - Impact.
 - Cause classification.
 - Scope.
 - Severity.
+- Related UP-AI ID bila relevan.
+- Related PRB-AI ID hanya jika terbukti.
 - Prevention.
 - Solution status.
 - Evidence IDs.
 - Counter evidence.
 - Confidence.
-
----
 
 ## WORKSTREAM E — COMPETITOR & ALTERNATIVE INTELLIGENCE
 
@@ -3728,15 +3727,16 @@ Bagian ini mengatur hubungan Master Prompt 4.1 (Pipeline Alignment Revision 4.1.
 
 ## 25.1 Pipeline Position
 
-Ikuti urutan operasional berikut. Jalur Field Reality bersifat opsional dan masuk sebagai konteks melalui Package A bila tersedia:
+Ikuti urutan operasional berikut. Field Reality merupakan tahap opsional dan tidak menggantikan riset produk utama:
 
 1. **CekDulu intake** — pembeli mengirim WA Brief berisi produk yang sedang dipertimbangkan, tujuan penggunaan, masalah yang ingin diselesaikan/dihindari, budget, prioritas, kekhawatiran, dan izin mempertimbangkan alternatif.
 2. **SidePanel extraction** — operator mengambil Product Manifest dan, bila tersedia, dataset review Shopee beserta hasil auditnya. SidePanel bukan prasyarat untuk semua riset, tetapi Product Manifest menjadi referensi listing utama bila tersedia.
-3. **Master Prompt 4.1 main-product research** — lakukan verifikasi identitas, riset teknis, pengalaman penggunaan, masalah, value/problem-solving, buyer fit, biaya kepemilikan, risiko, dan konteks kompetitor untuk produk utama.
-4. **Alternative discovery decision gate** — setelah dossier utama selesai, tentukan apakah pencarian alternatif diizinkan dan memang dibutuhkan.
-5. **Alternative Product Discovery v2.0** — jika gate lolos, jalankan modul terpisah menggunakan WA Brief + Product Manifest produk utama + dossier Master Prompt 4.1 dengan Pipeline Alignment Revision 4.1.2. Modul ini mencari, memverifikasi, dan mengevaluasi kandidat alternatif secara mandiri.
-6. **NotebookLM synthesis** — masukkan dossier utama, SidePanel artifacts, dan output Alternative Product Discovery sebagai sumber terpisah. Gunakan NotebookLM Synthesis Prompt v1.4 / JSON Schema v1.2. Pertahankan asal-usul dan batas bukti setiap artefak.
-7. **CekDulu report / publication** — susun laporan pembeli dan materi katalog hanya dari temuan yang telah melewati pemeriksaan kualitas dan verifikasi manusia yang diperlukan.
+3. **Field Reality & Buyer Needs Research (opsional)** — gunakan Product Manifest dan riset kebutuhan/konteks kategori untuk menghasilkan Package A. Package A masuk ke Master Prompt sebagai konteks buyer-needs dan research questions, bukan bukti kualitas produk target. Jika tidak dijalankan, tandai NOT_PROVIDED/NOT_RUN.
+4. **Master Prompt 4.1 main-product research (Pipeline Alignment Revision 4.1.2)** — lakukan verifikasi identitas, riset teknis, pengalaman penggunaan, masalah, value/problem-solving, buyer fit, biaya kepemilikan, risiko, dan konteks kompetitor untuk produk utama.
+5. **Alternative discovery decision gate** — setelah dossier utama selesai, tentukan apakah pencarian alternatif diizinkan dan memang dibutuhkan.
+6. **Alternative Product Discovery v2.0** — jika gate lolos, jalankan modul terpisah menggunakan WA Brief + Product Manifest produk utama + dossier Master Prompt 4.1.2. Modul ini mencari, memverifikasi, dan mengevaluasi kandidat alternatif secara mandiri.
+7. **NotebookLM synthesis** — masukkan dossier utama, SidePanel artifacts, Field Reality Package A (jika ada), dan output Alternative Product Discovery sebagai sumber terpisah. Gunakan NotebookLM Synthesis Prompt v1.4 / JSON Schema v1.2. Pertahankan asal-usul dan batas bukti setiap artefak.
+8. **CekDulu report / publication** — susun laporan pembeli dan materi katalog hanya dari temuan yang telah melewati pemeriksaan kualitas dan verifikasi manusia yang diperlukan.
 
 Jangan melewati decision gate. Jangan menjalankan pencarian alternatif hanya karena ada bagian kompetitor dalam laporan utama.
 
