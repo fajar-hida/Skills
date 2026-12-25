@@ -195,33 +195,33 @@ Catat `SIDEPANEL_PRODUCT_MANIFEST = NOT_PROVIDED`, jangan membuat Product ID ata
 
 Bagian ini **bukan input ketiga yang wajib ditempel terpisah**. Dalam jalur standar, isi dan normalisasikan field berikut dari Product Manifest, lalu verifikasi secara independen. Gunakan input manual hanya sebagai fallback jika Product Manifest tidak tersedia.
 
-- Product Name: [ISI]
-- Main Product URL: [ISI]
-- Brand: [ISI / UNKNOWN]
-- Manufacturer: [ISI / UNKNOWN]
-- Model / SKU: [ISI / UNKNOWN]
-- Product Category: [ISI]
-- Product Subcategory: [ISI / UNKNOWN]
-- Material: [ISI / UNKNOWN]
-- Variant: [ISI / UNKNOWN]
-- Product Dimensions: [ISI / UNKNOWN]
-- Technical Specifications: [ISI / UNKNOWN]
-- Current Price: [ISI / UNKNOWN]
-- Seller Name: [ISI / UNKNOWN]
-- Country of Origin: [ISI / UNKNOWN]
-- Product Age / Release Year: [ISI / UNKNOWN]
+- Product Name: [EKSTRAK DARI MANIFEST / MANUAL FALLBACK / UNKNOWN]
+- Main Product URL: [COCOKKAN WA BRIEF DENGAN MANIFEST / UNKNOWN]
+- Brand: [EKSTRAK DARI MANIFEST / UNKNOWN]
+- Manufacturer: [HASIL VERIFIKASI / UNKNOWN]
+- Model / SKU: [MANIFEST + HASIL VERIFIKASI / UNKNOWN]
+- Product Category: [MANIFEST / HASIL VERIFIKASI / UNKNOWN]
+- Product Subcategory: [HASIL KLASIFIKASI / UNKNOWN]
+- Material: [MANIFEST / HASIL VERIFIKASI / UNKNOWN]
+- Variant: [MANIFEST / HASIL VERIFIKASI / UNKNOWN]
+- Product Dimensions: [MANIFEST / HASIL VERIFIKASI / UNKNOWN]
+- Technical Specifications: [MANIFEST / HASIL VERIFIKASI / UNKNOWN]
+- Current Price: [SNAPSHOT MANIFEST; VERIFIKASI HARGA TERKINI / UNKNOWN]
+- Seller Name: [EKSTRAK DARI MANIFEST / UNKNOWN]
+- Country of Origin: [HASIL VERIFIKASI / UNKNOWN]
+- Product Age / Release Year: [HASIL VERIFIKASI / UNKNOWN]
 
 ## 2.3 Seller and Manufacturer Claims — Extract from Manifest, Then Verify
 
 Bagian ini bukan lampiran wajib tambahan. Ekstrak deskripsi, klaim, manfaat, spesifikasi listing, garansi, dan sertifikasi dari Product Manifest bila tersedia. Cari dokumentasi produsen dan bukti independen secara terpisah.
 
 - Seller Description: [EKSTRAK DARI MANIFEST / UNKNOWN]
-- Main Product Claims: [TEMPEL 2–5 KLAIM]
-- Advertised Benefits: [ISI]
-- Promised Performance: [ISI / UNKNOWN]
-- Advertised Durability: [ISI / UNKNOWN]
-- Warranty: [ISI / UNKNOWN]
-- Certifications: [ISI / UNKNOWN]
+- Main Product Claims: [EKSTRAK DARI MANIFEST / UNKNOWN]
+- Advertised Benefits: [EKSTRAK DARI MANIFEST / UNKNOWN]
+- Promised Performance: [EKSTRAK DARI MANIFEST / UNKNOWN]
+- Advertised Durability: [EKSTRAK DARI MANIFEST / UNKNOWN]
+- Warranty: [EKSTRAK DARI MANIFEST / UNKNOWN]
+- Certifications: [EKSTRAK DARI MANIFEST / UNKNOWN]
 
 Jangan menganggap informasi dari listing sebagai fakta independen.
 
@@ -229,7 +229,7 @@ Klasifikasikan sebagai `SELLER CLAIM`, `MANUFACTURER CLAIM`, atau `INDEPENDENTLY
 
 ## 2.4 Buyer and Usage Context — Normalize from WA Brief
 
-Bagian ini bukan input ketiga. Isi terutama dari WA Brief. Informasi yang tidak disebutkan pembeli tidak boleh diasumsikan; kebutuhan tambahan boleh dirumuskan sebagai inferensi analis dan harus diberi label yang jelas.
+Bagian ini bukan input ketiga. Isi terutama dari WA Brief. Informasi yang tidak disebutkan pembeli tidak boleh diasumsikan; kebutuhan tambahan boleh dirumuskan sebagai inferensi analis dan harus diberi label yang jelas. Field yang tidak tersedia di WA Brief harus tetap UNKNOWN, bukan menjadi pertanyaan atau lampiran tambahan yang wajib diminta kepada pembeli.
 
 - Target Buyer: [ISI / UNKNOWN]
 - Primary Use Case: [ISI / UNKNOWN]
@@ -293,7 +293,9 @@ Gunakan bagian ini jika Field Reality & Buyer Needs Research telah dijalankan. T
 7. Synthetic Persona dan simulasi payload CekDulu adalah skenario sintetis. Jangan menganggapnya sebagai wawancara, testimoni, WA Brief, responden, atau buyer-stated preference.
 8. Jika Package A tidak diberikan, catat NOT_PROVIDED. Jangan mengarang kebutuhan, masalah, prevalensi, Meta Score, atau bukti sosial untuk mengisi kekosongan.
 
-## 2.7 Research Objectives
+## 2.7 Optional Research Objectives — Not a Required Input
+
+Bagian ini hanya arahan riset tambahan bila operator memang memiliki fokus khusus. Jika tidak diisi, gunakan Research Defaults dan cakupan komprehensif. Bagian ini bukan input inti ketiga dan tidak perlu diminta kepada pembeli.
 
 - Primary Research Focus: [ALL / DURABILITY / QUALITY / FUNCTION / SAFETY / VALUE / OTHER]
 - Secondary Research Focus: [ISI / NONE]
@@ -3772,7 +3774,7 @@ Ikuti urutan operasional berikut. Field Reality merupakan tahap opsional dan tid
 3. **Field Reality & Buyer Needs Research (opsional)** — gunakan Product Manifest dan riset kebutuhan/konteks kategori untuk menghasilkan Package A. Package A masuk ke Master Prompt sebagai konteks buyer-needs dan research questions, bukan bukti kualitas produk target. Jika tidak dijalankan, tandai NOT_PROVIDED/NOT_RUN.
 4. **Master Prompt 4.1 main-product research (Pipeline Alignment Revision 4.1.3)** — berikan dua input inti (WA Brief + Product Manifest) untuk jalur standar. Master Prompt melakukan penemuan bukti eksternal secara independen. Field Reality Package A, SidePanel Review Export, dan Review Audit dapat ditambahkan sebagai konteks/evidence opsional, tetapi tidak wajib.
 5. **Alternative discovery decision gate** — setelah dossier utama selesai, tentukan apakah pencarian alternatif diizinkan dan memang dibutuhkan.
-6. **Alternative Product Discovery v2.0** — jika gate lolos, jalankan modul terpisah menggunakan WA Brief + Product Manifest produk utama + dossier Master Prompt 4.1.3. Modul ini mencari, memverifikasi, dan mengevaluasi kandidat alternatif secara mandiri.
+6. **Alternative Product Discovery v2.0** — jika gate lolos, jalankan modul terpisah menggunakan WA Brief + Product Manifest produk utama + dossier riset Master Prompt 4.1. Modul ini mencari, memverifikasi, dan mengevaluasi kandidat alternatif secara mandiri. Pastikan Pipeline Alignment Revision pada dossier mengikuti revisi yang tercantum di metadata dossier.
 7. **NotebookLM synthesis** — masukkan dossier utama, SidePanel artifacts, Field Reality Package A (jika ada), dan output Alternative Product Discovery sebagai sumber terpisah. Gunakan NotebookLM Synthesis Prompt v1.4 / JSON Schema v1.2. Pertahankan asal-usul dan batas bukti setiap artefak.
 8. **CekDulu report / publication** — susun laporan pembeli dan materi katalog hanya dari temuan yang telah melewati pemeriksaan kualitas dan verifikasi manusia yang diperlukan.
 
