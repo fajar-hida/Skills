@@ -1669,13 +1669,17 @@ Satu Evidence Record harus mewakili satu temuan atau satu pernyataan spesifik ya
 
 ## 9.2 Evidence Type
 
-- VERIFIED FACT.
-- MANUFACTURER CLAIM.
-- SELLER CLAIM.
-- USER-REPORTED EXPERIENCE.
-- INDEPENDENT TEST RESULT.
-- TECHNICAL INTERPRETATION.
+Gunakan nilai canonical `statement_class` berikut pada record terstruktur:
+- VERIFIED_FACT.
+- MANUFACTURER_CLAIM.
+- SELLER_CLAIM.
+- USER_REPORTED_EXPERIENCE.
+- INDEPENDENT_TEST_RESULT.
+- TECHNICAL_INTERPRETATION.
 - HYPOTHESIS.
+- UNKNOWN.
+
+Dalam narasi Bahasa Indonesia, label boleh ditulis sebagai istilah yang mudah dibaca, tetapi nilai data terstruktur wajib menggunakan enum persis di atas.
 
 ## 9.3 Evidence Quality Rules
 
@@ -2161,7 +2165,9 @@ Tampilkan:
 
 Tampilkan:
 - DIY ID.
-- Related Problem ID dan Solution ID.
+- Related Issue ID (ISSUE-AI-###).
+- Related UP-AI / PRB-AI bila relevan dan didukung bukti.
+- Related Solution Ref (SOL-AI-###).
 - Gejala dan cakupan model/varian.
 - Klasifikasi tindakan.
 - Status sementara atau permanen.
@@ -3705,7 +3711,7 @@ Ikuti mapping Canonical Data Contract §6. Pemetaan utama:
 | Failure modes | findings.risks_and_limitations + root_cause_assessments | Root cause remains hypothesis unless proven |
 | Problem-solution intelligence | root_cause_assessments + solutions | Map solution dimensions separately |
 | Product Value Workstream G | product_value_problem_solving_intelligence | Preserve typed records and CAP/NEED/UP/PRB/MAP/VAL identifiers |
-| Buyer value verdict / buyer fit | buyer_verdict + findings.buyer_fit | Conditional fit, cite evidence and limitations |
+| Buyer value verdict / buyer fit | product_value_problem_solving_intelligence.buyer_verdict + findings.buyer_fit | Conditional fit, cite evidence and limitations |
 | Alternatives / competitors | findings.buyer_fit and open_questions, plus separated candidate references where schema supports | Never merge alternative identity into target product |
 | Evidence Ledger | sources + evidence | Each evidence references one existing source |
 | Recommendation | recommendation | Use canonical recommendation enum |
