@@ -1,7 +1,7 @@
 # NotebookLM Synthesis Prompt — CekDulu Pipeline Adapter (Schema v1.2)
 
 **Versi prompt:** 1.4  
-**Target:** CekDulu Consumer Intelligence Pipeline — Master Prompt 4.1 (Pipeline Alignment Revision 4.1.2) + Alternative Product Discovery v2.0  
+**Target:** CekDulu Consumer Intelligence Pipeline — Master Prompt 4.1 (Pipeline Alignment Revision 4.1.3) + Alternative Product Discovery v2.0  
 **Bahasa:** Indonesia  
 **Output:** Satu objek JSON valid, tanpa Markdown fence dan tanpa teks di luar JSON.
 
@@ -11,7 +11,7 @@ Masukkan ke satu NotebookLM untuk satu listing:
 1. **CekDulu WA Brief** — buyer context dan Request ID (jika penelitian berasal dari permintaan pembeli).
 2. **Product Manifest v2.0** — identitas listing Shopee produk utama; jika tidak tersedia, catat statusnya dan gunakan URL input secara terbatas.
 3. **Paket ekspor SidePanel Skill 04** — Master CSV, NotebookLM Raw Text, Export Package Summary, Provenance Register, Audit and Handoff Status, Coverage and Limitations, Handoff Note (jika tersedia). Dataset review/audit bersifat opsional.
-4. **Dossier utama Google AI Mode Master Prompt 4.1 / Pipeline Alignment Revision 4.1.2** — termasuk bagian `NOTEBOOKLM HANDOFF DATA` dan `pipeline_handoff`.
+4. **Dossier utama Google AI Mode Master Prompt 4.1 / Pipeline Alignment Revision 4.1.3** — termasuk bagian `NOTEBOOKLM HANDOFF DATA` dan `pipeline_handoff`.
 5. **Output Alternative Product Discovery v2.0** — hanya jika decision gate menghasilkan `RUN_ALTERNATIVE_PRODUCT_DISCOVERY` dan modul benar-benar dijalankan.
 6. Output Buyer-Need-Based Product Discovery — bila jalur Product Discovery digunakan; termasuk candidate leads dan evidence/limitations yang tersedia.
 7. Field Reality & Buyer Needs Research (legacy file path v1.2; internal version 1.4) — bila dijalankan; termasuk dossier, local evidence register, synthetic personas, MultiMode payloads, dan Market Demand & Purchase Potential Meta Score.
@@ -434,7 +434,7 @@ Aturan:
 
 ## G. CekDulu pipeline adapter — urutan dan status
 
-Ikuti urutan pipeline yang ditetapkan Master Prompt 4.1 / Pipeline Alignment Revision 4.1.2:
+Ikuti urutan pipeline yang ditetapkan Master Prompt 4.1 / Pipeline Alignment Revision 4.1.3:
 1. CekDulu intake / WA Brief.
 2. SidePanel Product Manifest dan review extraction/audit bila tersedia.
 3. Field Reality & Buyer Needs Research (opsional); gunakan Package A sebagai konteks kategori dan kebutuhan, bukan bukti kualitas produk target.
