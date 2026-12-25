@@ -4,7 +4,7 @@
 **Contract ID:** `CDC-SHOPEE-001`  
 **Contract Version:** `1.2`  
 **Status:** Normative — source of truth for cross-document data exchange  
-**Applies to:** CekDulu intake / WA Brief; Product Discovery and Product Research modes; SidePanel Skills 01–04; Buyer-Need-Based Product Discovery; Field Reality & Buyer Needs Research; Google AI Mode Master Prompt 4.1.x; Alternative Product Discovery v2.0; NotebookLM Synthesis Prompt v1.3 / JSON Schema v1.2; CekDulu Web App, WordPress reference hub, backend, and database.
+**Applies to:** CekDulu intake / WA Brief; Product Discovery and Product Research modes; SidePanel Skills 01–04; Buyer-Need-Based Product Discovery; Field Reality & Buyer Needs Research; Google AI Mode Master Prompt 4.1.x; Alternative Product Discovery v2.0; NotebookLM Synthesis Prompt v1.4 / JSON Schema v1.2; CekDulu Web App, WordPress reference hub, backend, and database.
 
 ---
 
@@ -357,11 +357,11 @@ Mapping status: `DIRECTLY_SUPPORTED`, `PARTIALLY_SUPPORTED`, `CLAIM_ONLY`, `INFE
 
 ## 7. NotebookLM canonical JSON contract
 
-NotebookLM Synthesis Prompt v1.3 currently defines JSON Schema v1.2. Its top-level required keys are:
+NotebookLM Synthesis Prompt v1.4 currently defines JSON Schema v1.2. Its top-level required keys are:
 `schema_version`, `synthesis_prompt_version`, `research_metadata`, `product_identity`, `listing_snapshot`, `dataset_audit`, `sources`, `evidence`, `findings`, `product_value_problem_solving_intelligence`, `solutions`, `recommendation`, `conflicts`, `open_questions`, `affiliate`.
 
 Rules:
-- `schema_version` remains `1.2`; `synthesis_prompt_version` is `1.3`. Canonical Data Contract version is `1.2`. Contract versioning and NotebookLM JSON schema versioning are independent.
+- `schema_version` remains `1.2`; `synthesis_prompt_version` is `1.4`. Canonical Data Contract version is `1.2`. Contract versioning and NotebookLM JSON schema versioning are independent.
 - Contract v1.2 does not silently add new top-level JSON keys to the existing NotebookLM schema v1.2. New discovery and Field Reality data must be carried as typed sidecar artifacts and registered in `research_metadata.input_inventory` until a separately versioned NotebookLM schema migration is implemented.
 - Source and evidence references must resolve, preserve upstream identifiers, and retain product scope.
 - Every finding and solution must cite at least one valid evidence item unless explicitly marked as an unresolved question or insufficient evidence.
@@ -674,7 +674,7 @@ A comparative decision table is a presentation layer, not permission to collapse
 
 ## 14.1 Existing schema v1.2 remains unchanged
 
-The current NotebookLM prompt declares `synthesis_prompt_version: 1.3` and `schema_version: 1.2`. Its existing required top-level keys remain:
+The current NotebookLM prompt declares `synthesis_prompt_version: 1.4` and `schema_version: 1.2`. Its existing required top-level keys remain:
 
 `schema_version`, `synthesis_prompt_version`, `research_metadata`, `product_identity`, `listing_snapshot`, `dataset_audit`, `sources`, `evidence`, `findings`, `product_value_problem_solving_intelligence`, `solutions`, `recommendation`, `conflicts`, `open_questions`, `affiliate`.
 
@@ -776,7 +776,7 @@ Field Reality is optional in Product Research and is not a prerequisite for all 
 # 16. Migration, compatibility and versioning
 
 1. This document is Contract v1.2. The existing filename `Canonical_Data_Contract_v1.0.md` is retained to avoid breaking current skill links. The filename is a legacy path; the document's internal Contract Version is authoritative.
-2. NotebookLM Prompt v1.3 / Schema v1.2 remains the current output contract until a separately coordinated schema release is made.
+2. NotebookLM Prompt v1.4 / Schema v1.2 remains the current output contract until a separately coordinated schema release is made.
 3. Existing Product Manifest snapshots, review CSV records, Source IDs, Evidence IDs, and prior export mappings must not be rewritten or renumbered.
 4. New request/candidate/Field Reality/APD artifacts are additive and sidecar-based; do not retrofit them into historic review records.
 5. Existing JSON Schema v1.2 validators must continue to validate the existing schema. New input_inventory values require adapter/validator support before strict ingestion.
@@ -822,7 +822,7 @@ Field Reality is optional in Product Research and is not a prerequisite for all 
 - [ ] Discovery leads are not mislabeled as evaluated alternatives.
 
 ## NotebookLM and publication
-- [ ] NotebookLM Prompt v1.3 / Schema v1.2 top-level keys remain unchanged unless a schema migration is separately released.
+- [ ] NotebookLM Prompt v1.4 / Schema v1.2 top-level keys remain unchanged unless a schema migration is separately released.
 - [ ] Every actually supplied artifact is represented in input_inventory or explicitly documented as a sidecar/limitation.
 - [ ] No upstream Source ID/Evidence ID is invented or rewritten.
 - [ ] Schema validation, referential integrity, identity checks, and human review pass before publication.
