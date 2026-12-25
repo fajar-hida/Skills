@@ -1661,9 +1661,11 @@ Gunakan enum Source Type kanonis jika artefak akan dinormalisasi ke Canonical Da
 
 ## 16.4 PACKAGE B — CEKDULU MULTIMODE INPUT PACKAGE
 
-Hasilkan satu paket per persona. Paket harus menyertakan profil persona ringkas, status, Evidence IDs, dan payload form. Jangan memasukkan persona sebagai responden asli.
+Hasilkan satu paket per persona. Paket ini adalah **adapter sintetis untuk menguji atau mengilustrasikan input CekDulu**, bukan WA Brief dari pelanggan nyata. Pertahankan metadata persona dan evidence basis sebagai pembungkus; bagian `wa_brief` di dalamnya harus mengikuti nama field dan semantik WA Brief kanonis.
 
-Gunakan struktur metadata berikut:
+### 16.4.1 WA Brief-compatible payload contract
+
+Gunakan struktur berikut untuk setiap persona:
 
 ```yaml
 artifact_type: "FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS"
@@ -1690,46 +1692,92 @@ personas:
     recommended_modes:
       - "Product Discovery"
     mode_rationale: "WHY_THIS_MODE_IS_RELEVANT"
-    form_payloads:
-      product_discovery:
-        mode: "Product Discovery"
-        product_or_category: "SUPPORTED_CATEGORY_OR_FUNCTION"
-        product_url: null
-        purchase_goal: "EVIDENCE_SUPPORTED_DESIRED_OUTCOME"
-        problem_to_solve: "EVIDENCE_SUPPORTED_PROBLEM"
-        budget: "Di bawah Rp300.000|Rp300.000–Rp500.000|Rp500.000–Rp1.000.000|Di atas Rp1.000.000|Belum menentukan anggaran"
-        priority: "Harga terjangkau|Kualitas dan ketahanan|Performa dan fitur|Value for money|Mudah digunakan"
-        concerns: []
-        allow_alternatives: true
-        additional_info: "SKENARIO RISET SINTETIS — bukan permintaan pelanggan nyata. ..."
-      product_research:
-        mode: "Product Research"
-        product_or_category: null
-        product_url: "EXACT_PRODUCT_MANIFEST_URL"
-        purchase_goal: "EVIDENCE_SUPPORTED_DESIRED_OUTCOME"
-        problem_to_solve: "EVIDENCE_SUPPORTED_PROBLEM"
-        budget: "Belum menentukan anggaran"
-        priority: "Kualitas dan ketahanan"
-        concerns: []
-        allow_alternatives: true
-        additional_info: "SKENARIO RISET SINTETIS — bukan permintaan pelanggan nyata. ..."
+    wa_brief:
+      request_id: null
+      synthetic_scenario_id: "SYNTHETIC-P-01"
+      mode: "Product Discovery"
+      product_url: null
+      product_or_category: "SUPPORTED_CATEGORY_OR_FUNCTION"
+      purchase_goal: "EVIDENCE_SUPPORTED_DESIRED_OUTCOME"
+      problem_to_solve_or_avoid: "EVIDENCE_SUPPORTED_PROBLEM"
+      budget: "Belum menentukan anggaran"
+      main_priority: "Kualitas dan ketahanan"
+      main_concerns: []
+      willing_to_consider_alternatives: "UNKNOWN"
+      additional_information: "SKENARIO RISET SINTETIS — bukan permintaan pelanggan nyata. ..."
     field_provenance:
-      budget: "BUYER_STATED|EVIDENCE_BACKED|UNKNOWN_FALLBACK|APP_DEFAULT_NOT_EVIDENCE"
-      priority: "EVIDENCE_BACKED|APP_DEFAULT_NOT_EVIDENCE"
-      concerns: "EVIDENCE_BACKED|NO_SUPPORTED_CONCERN_SELECTED"
-      allow_alternatives: "BUYER_STATED|APP_DEFAULT_NOT_EVIDENCE|UNKNOWN"
+      request_id: "NOT_A_REAL_REQUEST"
+      product_url: "MANIFEST_REFERENCE|NOT_APPLICABLE"
+      product_or_category: "EVIDENCE_BACKED|UNKNOWN"
+      purchase_goal: "EVIDENCE_BACKED|UNKNOWN"
+      problem_to_solve_or_avoid: "EVIDENCE_BACKED|UNKNOWN"
+      budget: "EVIDENCE_BACKED|UNKNOWN_FALLBACK"
+      main_priority: "EVIDENCE_BACKED|APP_DEFAULT_NOT_EVIDENCE"
+      main_concerns: "EVIDENCE_BACKED|NO_SUPPORTED_CONCERN_SELECTED"
+      willing_to_consider_alternatives: "EVIDENCE_BACKED|UNKNOWN|APP_DEFAULT_NOT_EVIDENCE"
+      additional_information: "SYNTHETIC_CONTEXT"
 ```
 
-Aturan pengisian:
-- Jangan keluarkan kedua payload secara otomatis. Isi hanya mode yang relevan dan hapus mode yang tidak digunakan dari output persona aktual.
-- Jika Product Discovery dipakai, isi kategori/fungsi dan set `product_url: null`.
-- Jika Product Research dipakai, isi URL persis dari Product Manifest dan set `product_or_category: null`.
-- Pertahankan pilihan form persis seperti aplikasi. Jangan membuat opsi baru.
-- Budget harus menggunakan salah satu pilihan aktual. Jika tidak ada dasar, gunakan `Belum menentukan anggaran` dengan provenance `UNKNOWN_FALLBACK`.
-- Priority default `Kualitas dan ketahanan` tidak boleh diklaim sebagai preferensi persona jika tidak didukung bukti; tandai `APP_DEFAULT_NOT_EVIDENCE`.
-- `allow_alternatives: true` adalah default aplikasi, bukan izin buyer yang terbukti. Jangan menggunakannya sebagai otorisasi APD; izin APD hanya berasal dari WA Brief buyer nyata.
-- Jangan mengirim payload sintetis ke WhatsApp atau kanal pelanggan sebagai permintaan sungguhan. Jika dipakai untuk uji internal, label sintetis harus tetap berada di `additional_info`.
+### 16.4.2 Exact mapping to the WA Brief
 
+Nama field di dalam `wa_brief` harus mengikuti WA Brief, bukan alias internal lama:
+
+| WA Brief field | Payload field | Rule |
+|---|---|---|
+| Request ID | `request_id` | Selalu `null` untuk persona sintetis. Jangan membuat ID yang menyerupai request pelanggan. Gunakan `synthetic_scenario_id` sebagai ID lokal yang terpisah. |
+| Mode | `mode` | Wajib; pilih `Product Discovery` atau `Product Research`. |
+| Product URL | `product_url` | URL persis dari Product Manifest untuk Product Research; `null` untuk Product Discovery. |
+| Product or Category | `product_or_category` | Diisi untuk Product Discovery; `null` untuk Product Research. Ini adalah field mode-specific pengganti URL pada cabang Product Discovery. |
+| Purchase Goal | `purchase_goal` | Hasil yang ingin dicapai; jangan menebak motivasi. |
+| Problem to Solve / Avoid | `problem_to_solve_or_avoid` | Gunakan nama kanonis ini; jangan gunakan alias `problem_to_solve`. |
+| Budget | `budget` | Gunakan salah satu opsi form aktual. Jika tidak diketahui, gunakan `Belum menentukan anggaran` dan provenance `UNKNOWN_FALLBACK`. |
+| Main Priority | `main_priority` | Gunakan opsi aktual. Default aplikasi bukan preferensi persona. |
+| Main Concerns | `main_concerns` | Hanya concern yang didukung evidence; jika tidak ada, gunakan array kosong. |
+| Willing to consider alternatives | `willing_to_consider_alternatives` | Gunakan `YES`, `NO`, atau `UNKNOWN`. Evidence kategori tidak sama dengan izin buyer. |
+| Additional Information | `additional_information` | Jelaskan konteks sintetis dan batasan; wajib mempertahankan synthetic notice. |
+
+### 16.4.3 Mode-specific rules
+
+**Product Discovery**
+- Set `mode: "Product Discovery"`.
+- Isi `product_or_category` dengan kategori/fungsi yang didukung evidence.
+- Set `product_url: null`.
+- Jangan memasukkan URL produk target hanya karena Product Manifest tersedia; Product Discovery adalah pencarian kategori/solusi.
+
+**Product Research**
+- Set `mode: "Product Research"`.
+- Isi `product_url` dengan URL persis dari Product Manifest.
+- Set `product_or_category: null`.
+- Jangan membuat atau memperbaiki URL dengan tebakan.
+
+Jangan keluarkan kedua mode sekaligus untuk satu persona. Pilih satu mode yang paling relevan dengan temuan dan jelaskan alasannya pada `mode_rationale`.
+
+### 16.4.4 Provenance, defaults, and authorization safeguards
+
+- `request_id` harus `null`: persona sintetis bukan permintaan yang masuk melalui sistem. `synthetic_scenario_id` hanya ID internal artefak dan tidak boleh dipetakan ke Request ID produksi.
+- Jika integrasi atau pengujian teknis membutuhkan string pada Request ID, gunakan namespace pengujian yang secara eksplisit ditolak oleh sistem produksi; jangan mengarang ID pelanggan.
+- `willing_to_consider_alternatives` adalah tri-state: `YES|NO|UNKNOWN`. Isi `YES` atau `NO` hanya jika didukung pernyataan buyer nyata yang menjadi sumber evidence. Untuk persona sintetis, gunakan `UNKNOWN` kecuali ada dasar yang secara eksplisit mendukung skenario tersebut; sekalipun demikian, nilai sintetis tetap bukan otorisasi buyer.
+- Default aplikasi seperti budget, priority, atau izin alternatif tidak boleh disajikan sebagai preferensi atau persetujuan persona. Tandai provenance sebagai `APP_DEFAULT_NOT_EVIDENCE` atau `UNKNOWN_FALLBACK`.
+- Jangan mengubah inferred need, purchase barriers, atau solution criteria menjadi buyer-stated facts. Pertahankan hubungan ke Evidence IDs dan confidence persona.
+- Payload sintetis tidak boleh dikirim ke WhatsApp, CRM, antrean riset pelanggan, atau kanal operasional seolah-olah berasal dari pelanggan. Gunakan hanya untuk simulasi internal, QA, dan pengujian format.
+- Synthetic notice harus tetap ada pada level artefak dan di dalam `additional_information`; jangan mengandalkan label persona saja.
+- WA Brief pelanggan nyata tetap menjadi sumber otoritatif untuk Request ID dan pernyataan/izin buyer. Package B tidak menggantikan atau mengubah WA Brief nyata.
+
+### 16.4.5 Validation before handoff
+
+- [ ] Field payload menggunakan nama WA Brief kanonis; tidak ada alias lama `priority`, `concerns`, `allow_alternatives`, `additional_info`, atau `problem_to_solve`.
+- [ ] `request_id` bernilai `null`; ID sintetis hanya berada di `synthetic_scenario_id`.
+- [ ] Tepat satu mode dipilih untuk setiap persona.
+- [ ] Field mode-specific konsisten: Product Discovery memakai kategori dan URL null; Product Research memakai URL Manifest dan kategori null.
+- [ ] Budget dan priority mengikuti opsi form aktual; default tidak diklaim sebagai preferensi.
+- [ ] Concern hanya diisi bila didukung evidence.
+- [ ] Izin alternatif tidak disimpulkan dari kebutuhan, Meta Score, atau default aplikasi.
+- [ ] Synthetic notice tetap utuh pada payload.
+- [ ] Evidence IDs, unknowns, confidence, dan limitations persona tetap dipertahankan.
+- [ ] Payload ditandai untuk simulasi internal dan tidak diperlakukan sebagai customer intake.
+
+Jika salah satu pemeriksaan gagal, perbaiki payload atau tandai field sebagai unknown; jangan mengisi kekosongan dengan asumsi.
+ 
 ## 16.5 PACKAGE C — NOTEBOOKLM SOURCE PACKAGE
 
 Paket ini harus dapat diunggah sebagai satu sumber teks/Markdown atau disalin utuh ke NotebookLM. Paket harus memuat isi dossier lengkap, bukan hanya ringkasan atau daftar heading.
