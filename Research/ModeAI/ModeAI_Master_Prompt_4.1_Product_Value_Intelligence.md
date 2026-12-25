@@ -3,10 +3,10 @@
 ## INDEPENDENT CROSS-PLATFORM CONSUMER INTELLIGENCE RESEARCH
 
 **Version:** 4.1  
-**Pipeline Alignment Revision:** 4.1.1  
+**Pipeline Alignment Revision:** 4.1.2  
 **Research Orientation:** Indonesia First  
 **Primary Research Engine:** Google Search AI Mode  
-**Synthesis Destination:** Google NotebookLM  
+**Synthesis Destination:** Google NotebookLM (NotebookLM Synthesis Prompt v1.4 / JSON Schema v1.2)  
 **Complementary Evidence Workflow:** Shopee SidePanel  
 **Final Application:** Consumer Intelligence / Reality Check Web App
 
@@ -251,7 +251,26 @@ Gunakan bagian ini apabila penelitian dimulai dari permintaan CekDulu. WA Brief 
 7. Jangan meminta pembeli mengulangi informasi yang sudah tersedia dalam WA Brief.
 8. Bila WA Brief tidak tersedia, penelitian produk tetap dapat dilakukan menggunakan input lain. Namun, buyer fit harus dinyatakan bersyarat dan izin pencarian alternatif dianggap UNKNOWN.
 
-## 2.6 Research Objectives
+## 2.6 FIELD REALITY PACKAGE A — CATEGORY & BUYER-NEED CONTEXT (OPTIONAL)
+
+Gunakan bagian ini jika Field Reality & Buyer Needs Research telah dijalankan. Tempel **PACKAGE A — MASTER PROMPT 4.1 INPUT PACKAGE** secara utuh, bukan seluruh dossier Field Reality.
+
+### Input Field Reality Package A
+
+[ TEMPEL PACKAGE A FIELD REALITY DI SINI JIKA TERSEDIA ]
+
+### Aturan Pemrosesan Package A
+
+1. Package A adalah konteks kebutuhan, masalah nyata, workaround, unmet needs, segmen, dan kriteria solusi pada tingkat kategori/konteks. Package A bukan bukti bahwa produk target memiliki kemampuan, performa, defect, atau kualitas tertentu.
+2. Gunakan Package A untuk mempertajam research questions, skenario penggunaan, buyer-fit criteria, serta hal yang perlu diverifikasi pada produk target.
+3. Pertahankan seluruh ID lokal Field Reality, termasuk Problem ID, Need ID, Persona ID, dan FR-EV-###. Jangan mengubah FR-EV-### menjadi SRC-AI, EV-AI, atau EV-SP.
+4. Jika sumber Field Reality yang sama diteliti kembali secara independen dalam AI Mode, buat Source ID dan Evidence ID AI Mode hanya setelah sumber tersebut benar-benar ditemukan/diperiksa. Catat relasinya; jangan menghitungnya sebagai corroboration independen hanya karena muncul di dua artefak.
+5. Jangan mengubah masalah kategori menjadi kerusakan produk. Gunakan UP-AI untuk user problem dalam analisis Workstream G dan PRB-AI hanya untuk defect/limitasi produk yang didukung bukti spesifik produk.
+6. Jika Package A memuat Meta Score, User Demand, Willingness to Buy, atau keputusan LANJUT/TIDAK_LANJUT, pertahankan sebagai penilaian peluang kategori/segmen. Jangan memindahkannya menjadi skor kualitas produk, buyer-fit verdict, buying recommendation, atau persetujuan publikasi.
+7. Synthetic Persona dan simulasi payload CekDulu adalah skenario sintetis. Jangan menganggapnya sebagai wawancara, testimoni, WA Brief, responden, atau buyer-stated preference.
+8. Jika Package A tidak diberikan, catat NOT_PROVIDED. Jangan mengarang kebutuhan, masalah, prevalensi, Meta Score, atau bukti sosial untuk mengisi kekosongan.
+
+## 2.7 Research Objectives
 
 - Primary Research Focus: [ALL / DURABILITY / QUALITY / FUNCTION / SAFETY / VALUE / OTHER]
 - Secondary Research Focus: [ISI / NONE]
@@ -259,7 +278,7 @@ Gunakan bagian ini apabila penelitian dimulai dari permintaan CekDulu. WA Brief 
 - Preferred Alternative Category: [ISI / NONE]
 - Special Questions: [ISI / NONE]
 
-## 2.7 Research Defaults
+## 2.8 Research Defaults
 
 Jika tidak ditentukan:
 
@@ -329,17 +348,21 @@ Namun, statistik review marketplace yang sistematis sebaiknya menggunakan datase
 
 ## 3.3 Evidence Source Separation
 
-Setiap bukti harus memiliki asal yang jelas:
+Setiap artefak dan bukti harus mempertahankan asal yang jelas:
 
-- `AI_MODE`: ditemukan melalui Google Search AI Mode.
-- `SIDEPANEL`: berasal dari workflow ekstraksi marketplace.
-- `NOTEBOOKLM`: hasil sintesis NotebookLM.
-- `MANUAL_INPUT`: informasi yang diberikan oleh pengguna.
-- `OTHER`: sumber tambahan yang identitasnya harus dijelaskan.
+- AI_MODE — sumber eksternal yang benar-benar ditemukan dan diperiksa oleh Google Search AI Mode.
+- SIDEPANEL — Product Manifest, review, audit, atau export dari workflow SidePanel.
+- FIELD_REALITY — dossier konteks kategori/segmen dan local evidence register Field Reality.
+- MANUAL_INPUT — WA Brief, input pembeli, atau informasi yang diberikan langsung oleh pengguna.
+- NOTEBOOKLM — hasil sintesis turunan; bukan sumber bukti independen baru.
+- OTHER — sumber tambahan yang asal dan perannya dijelaskan.
 
-Dalam laporan AI Mode ini, gunakan `AI_MODE` sebagai default evidence namespace.
-
-Jangan menggunakan ID SidePanel untuk bukti yang Anda temukan sendiri.
+Aturan:
+1. Source ID dan Evidence ID yang dibuat Master Prompt untuk sumber yang diteliti langsung menggunakan namespace SRC-AI dan EV-AI.
+2. Jangan menggunakan ID SidePanel atau Field Reality sebagai ID AI Mode.
+3. Field Reality FR-EV-### tetap local-only. Package A dapat menjadi konteks dan research lead, tetapi bukan evidence produk.
+4. Jika AI Mode memeriksa ulang sumber yang juga tercantum dalam Field Reality, registrasikan hanya bila benar-benar dilakukan dan pertahankan relasinya; jangan menggandakan hitungan sumber independen.
+5. Jangan memasukkan hasil sintesis NotebookLM sebagai bukti baru yang memperkuat temuan asal.
 
 ## 3.4 PRODUCT MANIFEST USAGE RULES
 
@@ -1531,49 +1554,62 @@ Satu URL atau sumber asli yang sama tidak boleh diberi ID baru hanya karena munc
 
 | Field | Description |
 |---|---|
-| Source ID | Unique source identifier |
-| Source Name | Title or name |
+| Source ID | SRC-AI-###; unique within the research run |
+| Source Name / Title | Original page, document, video, or post title |
+| Source Type | Canonical source_type enum from Canonical Data Contract §5.2 |
+| Source Role | Optional descriptive role, e.g. manufacturer, independent test, user review, community |
 | Platform | Website / YouTube / TikTok / Reddit / etc. |
-| Source Type | Manufacturer / Independent test / User review / etc. |
 | Original URL | Direct source URL |
-| Publisher | Publisher or author |
-| Publication Date | Original publication date |
-| Research Date | Date accessed |
-| Access Status | Full / Partial / Snippet / Not accessible |
-| Product Match | Exact / Probable / Similar / Mismatch |
-| Model / Variant | Identified model |
-| Experience Type | Firsthand / Technical / Promotional / etc. |
-| Sponsorship Disclosure | Sponsored / Affiliate / Unknown / None observed |
-| Source Reliability | High / Medium / Low / Unknown |
-| Evidence Relevance | High / Medium / Low |
-| Duplicate Status | Original / Possible duplicate / Confirmed duplicate |
-| Context | Relevant notes |
+| Publisher / Author | Publisher or author |
+| Publication Date | Original publication date, if available |
+| Accessed At | Date actually accessed |
+| Access Status | Canonical access status from §5.1 |
+| Product Match | EXACT_PRODUCT_MATCH / PROBABLE_PRODUCT_MATCH / PRODUCT_FAMILY_MATCH / SIMILAR_PRODUCT / MISMATCH / UNKNOWN |
+| Product / Variant Scope | Product and variant actually supported by source |
+| Experience Type | Firsthand / technical / promotional / secondhand / etc. |
+| Sponsorship Disclosure | Sponsored / affiliate / unknown / none observed |
+| Source Reliability | HIGH / MEDIUM / LOW / UNKNOWN |
+| Evidence Relevance | HIGH / MEDIUM / LOW / NOT_RELEVANT |
+| Duplicate Status | ORIGINAL / POSSIBLE_DUPLICATE / EXACT_DUPLICATE / UNKNOWN |
+| Limitations | Access, identity, methodology, bias, and other caveats |
+
+Jangan mengisi field opsional dengan tebakan. Pertahankan istilah asli sumber bila tidak tersedia padanan yang valid.
 
 ## 8.2 Source Type Classification
 
-Gunakan:
+Untuk field terstruktur source_type, gunakan enum persis dari Canonical Data Contract v1.2:
 
-- MANUFACTURER DOCUMENTATION.
-- SELLER LISTING.
-- INDEPENDENT TESTING.
-- TECHNICAL EXPERT.
-- LONG-TERM USER REVIEW.
-- USER EXPERIENCE.
-- SOCIAL MEDIA CONTENT.
-- COMMUNITY DISCUSSION.
-- NEWS / EDITORIAL.
-- AFFILIATE CONTENT.
-- OTHER.
+- SIDE_PANEL_MANIFEST
+- SIDE_PANEL_REVIEW
+- SIDE_PANEL_AUDIT
+- AI_MODE_RESEARCH
+- MANUFACTURER_DOCUMENT
+- SELLER_LISTING
+- INDEPENDENT_REVIEW
+- COMMUNITY_REPORT
+- REGULATORY_SOURCE
+- MANUAL_INPUT
+- FIELD_REALITY_RESEARCH
+- BUYER_NEED_DISCOVERY
+- ALTERNATIVE_PRODUCT_DISCOVERY
+- OTHER
+
+Gunakan Source Type yang paling tepat untuk sumber individual. AI_MODE adalah namespace asal penelitian, bukan pengganti source_type. Source Role boleh menjelaskan peran lebih spesifik tanpa membuat enum baru.
+
+Label legacy MANUFACTURER DOCUMENTATION harus dinormalisasi menjadi MANUFACTURER_DOCUMENT hanya pada data turunan; jangan mengubah label kutipan mentah sumber.
 
 ## 8.3 Access Status
 
-Gunakan:
+Gunakan enum persis:
 
-- FULL PAGE.
-- PARTIAL ACCESS.
-- SEARCH-SNIPPET ONLY.
-- NOT ACCESSIBLE.
-- NOT SEARCHED.
+- FULL_ACCESS
+- PARTIAL_ACCESS
+- SEARCH_SNIPPET_ONLY
+- NOT_ACCESSIBLE
+- NOT_SEARCHED
+- NO_RELEVANT_FINDINGS
+
+Jangan mengganti status akses dengan kalimat bebas pada data terstruktur. Dalam narasi laporan, status boleh dijelaskan dalam Bahasa Indonesia.
 
 ## 8.4 Independence and Duplication
 
@@ -1624,7 +1660,8 @@ Satu Evidence Record harus mewakili satu temuan atau satu pernyataan spesifik ya
 | Experience Type | Firsthand / Secondhand / Technical / Promotional |
 | Source Reliability | High / Medium / Low / Unknown |
 | Evidence Relevance | High / Medium / Low |
-| Confidence | High / Medium / Low / Unverified |
+| Verification Status | MANUFACTURER_CONFIRMED / INDEPENDENTLY_TESTED / MULTI_SOURCE_CORROBORATED / USER_REPORTED / SELLER_CLAIM / MANUFACTURER_CLAIM / HYPOTHESIS / CONFLICTING / UNVERIFIED / NOT_AVAILABLE |
+| Confidence | HIGH / MEDIUM / LOW / UNVERIFIED |
 | Limitations | Caveats |
 
 ## 9.2 Evidence Type
@@ -1690,9 +1727,9 @@ Jangan menyajikannya sebagai fakta.
 
 Temuan merupakan hasil analisis dari satu atau lebih Evidence Records.
 
-Gunakan ID:
+Gunakan referensi temuan lokal dossier: FIND-AI-001, FIND-AI-002, dan seterusnya.
 
-`FND-001`, `FND-002`, dan seterusnya.
+FIND-AI adalah referensi internal dossier AI Mode. Jangan menggunakan FND-<research_run_id>-###, karena namespace FND tersebut dialokasikan oleh NotebookLM untuk entitas sintesis kanonis sesuai Canonical Data Contract §3.5.
 
 ## 10.1 Finding Structure
 
@@ -1882,38 +1919,74 @@ Menemukan cara mencegah dan mengatasi masalah produk secara aman dan relevan.
 
 Jangan merekomendasikan solusi hanya karena banyak disebut dalam komunitas.
 
-## 12.2 Solution Classification
+## 12.2 Canonical Solution Dimensions
 
-- MANUFACTURER RECOMMENDED.
-- EXPERT RECOMMENDED.
-- INDEPENDENTLY TESTED.
-- USER-REPORTED / USER-TESTED.
-- COMMUNITY SUGGESTED.
-- UNVERIFIED DIY HACK.
+Jangan menggabungkan jenis tindakan, asal rekomendasi, metode implementasi, verifikasi, dan status keselamatan menjadi satu klasifikasi.
+
+Gunakan field berikut sesuai Canonical Data Contract v1.2:
+
+**solution_type**
+- MAINTENANCE
+- REPAIR
+- TROUBLESHOOTING
+- WORKAROUND
+- PREVENTION
+
+**solution_source**
+- MANUFACTURER
+- USER
+- COMMUNITY
+- PROFESSIONAL
+- INDEPENDENT_TEST
+- UNKNOWN
+
+**implementation_method**
+- DIY
+- PROFESSIONAL
+- USER_ACTION
+- NOT_APPLICABLE
+
+**solution_verification_status**
+- MANUFACTURER_CONFIRMED
+- INDEPENDENTLY_TESTED
+- MULTI_SOURCE_CORROBORATED
+- USER_REPORTED
+- SELLER_CLAIM
+- MANUFACTURER_CLAIM
+- HYPOTHESIS
+- CONFLICTING
+- UNVERIFIED
+- NOT_AVAILABLE
+
+**safety_status**
+- REVIEWED_SAFE
+- NEEDS_REVIEW
+- UNSAFE
+- NOT_ASSESSED
+
+Legacy classification boleh dipertahankan sebagai deskripsi naratif, tetapi tidak boleh menggantikan lima field di atas. Contoh pemetaan: BASIC_TROUBLESHOOTING → solution_type TROUBLESHOOTING; TEMPORARY_WORKAROUND → WORKAROUND; MAINTENANCE_PROCEDURE → MAINTENANCE; REPAIR_PROCEDURE → REPAIR. DIY dicatat terpisah pada implementation_method.
 
 ## 12.3 Solution Record Structure
 
-Gunakan ID:
+Gunakan ID lokal dossier AI Mode: SOL-AI-001, SOL-AI-002, dan seterusnya. NotebookLM menghasilkan ID sintesis SOL-<research_run_id>-### yang berbeda.
 
-`SOL-001`, `SOL-002`, dan seterusnya.
-
-Field:
-
-- Solution ID.
-- Related Problem ID.
-- Problem Description.
-- Solution Description.
-- Solution Type.
-- Source.
-- Evidence IDs.
-- Product Compatibility.
-- Material Compatibility.
-- Safety Risk.
+Field wajib:
+- Solution Ref.
+- Related Issue ID dan/atau UP-AI / PRB-AI sesuai konteks.
+- solution_type.
+- solution_source.
+- solution_verification_status.
+- implementation_method.
+- safety_status.
+- Solution Description / Recommended Action.
+- Product and Variant Applicability.
+- Product / Material Compatibility.
 - Required Tools or Materials.
 - Expected Result.
-- Limitations.
-- Verification Status.
-- Confidence.
+- Evidence IDs.
+- Limitations and Confidence.
+
+Jangan mengisi relasi ke UP-AI atau PRB-AI jika relasi tersebut belum didukung bukti.
 
 ## 12.4 Safety Rules
 
@@ -1957,35 +2030,30 @@ Tindakan untuk memperbaiki masalah yang sudah terjadi.
 
 **MODIFICATION**
 
-Perubahan desain atau fungsi produk.
+Perubahan desain atau fungsi produk. Ini bukan nilai solution_type dalam Canonical Data Contract. Catat sebagai konteks/risiko terpisah dan jangan rekomendasikan modifikasi berisiko sebagai DIY.
 
 Jangan menyamakan perawatan dengan perbaikan.
 
 ## 12.6 DIY Fix & Troubleshooting Coverage
 
-Untuk setiap masalah produk yang memiliki dasar bukti memadai, telusuri apakah tersedia solusi praktis yang dapat dilakukan pengguna (DIY Fix), panduan troubleshooting, atau prosedur perawatan/perbaikan yang dipublikasikan oleh sumber tepercaya.
+Untuk setiap masalah produk yang memiliki dasar bukti memadai, telusuri apakah tersedia solusi praktis yang dapat dilakukan pengguna, panduan troubleshooting, atau prosedur perawatan/perbaikan dari sumber tepercaya.
+
+Klasifikasi operasional tidak boleh menggantikan dimensi solusi kanonis. Untuk setiap solusi, catat secara terpisah:
+- solution_type: MAINTENANCE / REPAIR / TROUBLESHOOTING / WORKAROUND / PREVENTION.
+- implementation_method: DIY / PROFESSIONAL / USER_ACTION / NOT_APPLICABLE.
+- solution_source, solution_verification_status, dan safety_status sesuai §12.2.
+
+Status tambahan seperti USER_SAFE_DIY, PROFESSIONAL_SERVICE_REQUIRED, UNVERIFIED_COMMUNITY_FIX, dan NO_SAFE_DIY_FOUND boleh dipakai sebagai label naratif/decision note, bukan sebagai solution_type.
 
 Cakupan pencarian meliputi:
-
-1. Gejala dan pemeriksaan awal yang dapat dilakukan tanpa membongkar produk.
-2. Langkah troubleshooting berurutan untuk mengisolasi kemungkinan penyebab.
-3. Perbaikan sederhana yang memang dinyatakan aman untuk pengguna.
+1. Gejala dan pemeriksaan awal non-invasif.
+2. Langkah troubleshooting berurutan bila didukung sumber.
+3. Perbaikan sederhana yang dinyatakan aman untuk pengguna.
 4. Pembersihan, penyetelan, kalibrasi, atau perawatan yang direkomendasikan.
-5. Penggantian komponen atau suku cadang yang memang dirancang untuk diganti pengguna.
-6. Kebutuhan alat, bahan, komponen, dan tingkat keterampilan.
+5. Penggantian komponen yang memang dirancang untuk diganti pengguna.
+6. Alat, bahan, komponen, dan tingkat keterampilan.
 7. Batas tindakan mandiri dan kondisi yang mengharuskan servis profesional.
-8. Dampak tindakan terhadap garansi, keselamatan, dan umur produk.
-
-Untuk setiap solusi, klasifikasikan:
-
-- `USER_SAFE_DIY` — prosedur pengguna yang didukung petunjuk produsen atau sumber teknis yang relevan.
-- `BASIC_TROUBLESHOOTING` — pemeriksaan awal non-invasif tanpa pembongkaran atau modifikasi.
-- `MAINTENANCE_PROCEDURE` — perawatan rutin yang relevan.
-- `REPAIR_PROCEDURE` — perbaikan yang didukung panduan teknis dan batas kompetensinya jelas.
-- `PROFESSIONAL_SERVICE_REQUIRED` — pekerjaan yang sebaiknya dilakukan teknisi/servis.
-- `TEMPORARY_WORKAROUND` — solusi sementara; tidak boleh dipresentasikan sebagai perbaikan permanen.
-- `UNVERIFIED_COMMUNITY_FIX` — saran komunitas yang belum diverifikasi.
-- `NO_SAFE_DIY_FOUND` — tidak ditemukan tindakan DIY yang cukup aman dan terverifikasi.
+8. Dampak terhadap garansi, keselamatan, dan umur produk.
 
 ### Troubleshooting Procedure Requirements
 
@@ -2036,13 +2104,18 @@ Setiap panduan DIY/troubleshooting harus memiliki ID:
 Field wajib:
 
 - DIY ID.
-- Related Problem ID.
-- Related Solution ID, jika ada.
-- Related Finding ID, jika ada.
+- Issue ID (ISSUE-AI-###), bila berupa gejala/laporan masalah yang belum terbukti sebagai defect.
+- Related UP-AI ID untuk user problem atau PRB-AI ID hanya bila defect/limitasi produk terbukti.
+- Related Solution Ref (SOL-AI-###), jika ada.
+- Related Finding Ref (FIND-AI-###), jika ada.
 - Problem/Symptom.
 - Applicability: model dan varian.
-- Fix Classification.
-- Fix Status: temporary/permanent/preventive/unknown.
+- solution_type.
+- implementation_method.
+- solution_source.
+- solution_verification_status.
+- safety_status.
+- Fix Status: temporary/permanent/preventive/unknown sebagai status deskriptif tambahan bila didukung.
 - Preconditions.
 - Required Tools.
 - Required Materials/Parts.
@@ -2355,809 +2428,256 @@ Jangan menghapus ID ketika menyusun laporan.
 
 ---
 
-# PART 16 — FINAL RESEARCH REPORT
+# PART 16 — ANALYSIS COVERAGE MAP (NOT A SECOND REPORT TEMPLATE)
 
-Susun laporan secara detail dalam struktur berikut.
+Part ini menetapkan cakupan analisis, bukan struktur laporan terpisah. **Satu-satunya template laporan final yang wajib digunakan adalah PART 23 — FINAL OUTPUT CONTRACT, khususnya bagian K — TEMPLATE OUTPUT WAJIB.**
 
-Bagian yang tidak relevan atau tidak memiliki bukti tetap ditampilkan, tetapi gunakan `NOT APPLICABLE`, `NOT FOUND`, atau `INSUFFICIENT EVIDENCE` sesuai kondisi.
+Jangan membuat laporan kedua, menambahkan heading alternatif, atau mengikuti urutan lama Part 16. Semua analisis di bawah harus dimasukkan ke heading yang sesuai dalam template Part 23.
 
-Jangan mengarang konten untuk mengisi bagian kosong.
-
-## 0. EXECUTIVE SUMMARY
-
-Ringkas:
-
-- Product identity.
-- Main product characteristics.
-- Three strongest advantages, jika ada.
-- Three most important risks, jika ada.
-- Durability evidence.
-- Technical findings.
-- Buyer suitability.
-- Ownership cost concerns.
-- Competitor alternatives.
-- Preliminary buying recommendation.
-- Research limitations.
-
-Jangan memberi kesimpulan lebih kuat daripada bukti.
-
-## 1. PRODUCT IDENTITY PROFILE
-
-Tampilkan:
-- Brand.
-- Manufacturer.
-- Model.
-- SKU.
-- Variant.
-- Material.
-- Specifications.
-- Product generation.
-- OEM/rebrand assessment.
-- Seller claims.
-- Manufacturer claims.
-- Verified facts.
-- Unresolved identity questions.
-
-Pisahkan klaim listing dari fakta independen.
-
-## 2. RESEARCH COVERAGE & METHODOLOGY
-
-Gunakan tabel:
-
-| Workstream | Search Status | Sources Checked | Relevant Sources | Limitations |
-|---|---|---:|---:|---|
-
-Tambahkan tabel:
-
-| Platform | Access Status | Content Types | Relevant Findings | Limitations |
-|---|---|---|---|---|
-
-Status:
-
-- SEARCHED & ACCESSED.
-- PARTIAL ACCESS.
-- SEARCH-SNIPPET ONLY.
-- NOT ACCESSIBLE.
-- NOT SEARCHED.
-- NO RELEVANT FINDINGS.
-
-Jangan menyebut jumlah total konten platform jika tidak tersedia.
-
-## 3. SOURCE REGISTRY
-
-Tampilkan daftar sumber utama dengan:
-
-- Source ID.
-- Source Name.
-- Source Type.
-- Platform.
-- URL.
-- Publication Date.
-- Access Status.
-- Product Match.
-- Source Reliability.
-- Evidence Relevance.
-- Caveats.
-
-Jangan menghilangkan sumber yang menyangkal kesimpulan utama.
-
-## 4. EVIDENCE LEDGER
-
-Tampilkan seluruh bukti yang relevan dan telah dikumpulkan.
-
-Untuk setiap bukti:
-- Evidence ID.
-- Source ID.
-- Observation.
-- Evidence Type.
-- Product Match.
-- Usage Context.
-- Usage Duration.
-- Original Quote.
-- URL.
-- Confidence.
-- Limitations.
-
-Jika bukti sangat banyak, gunakan tabel ringkasan dan lampiran evidence detail. Jangan menghilangkan bukti penting atau kontradiktif.
-
-## 5. PRODUCT STRENGTHS
-
-Kelompokkan:
-
-- Functional Benefits.
-- Ease of Use.
-- Convenience.
-- Aesthetic Benefits.
-- Economic Benefits.
-- Technical Advantages.
-- Long-Term Positive Experiences.
-
-Untuk setiap kelebihan:
-- Finding ID.
-- Description.
-- Supporting Evidence IDs.
-- Independent Source Count, jika dapat ditentukan.
-- Relevant Context.
-- Counter Evidence.
-- Confidence.
-
-Jangan mengangkat pengalaman tunggal menjadi keunggulan umum.
-
-## 6. PRODUCT PROBLEM INTELLIGENCE
-
-Kelompokkan:
-
-- Material.
-- Construction.
-- Function.
-- Performance.
-- Installation.
-- Compatibility.
-- Durability.
-- Maintenance.
-- Safety.
-- Expectation Mismatch.
-
-Untuk setiap masalah:
-- Problem ID.
-- Symptom.
-- Context.
-- Impact.
-- Severity.
-- Cause Classification.
-- Scope.
-- Supporting Evidence.
-- Counter Evidence.
-- Confidence.
-
-Pisahkan masalah produk dari pengiriman dan layanan penjual.
-
-## 7. TECHNICAL INTELLIGENCE
-
-Tampilkan:
-
-- Material assessment.
-- Construction assessment.
-- Mechanical characteristics.
-- Electrical characteristics, jika relevan.
-- Thermal characteristics, jika relevan.
-- Environmental limitations.
-- Maintenance requirements.
-- Safety considerations.
-- Technical test results.
-
-Bedakan spesifikasi produsen, hasil pengujian, dan interpretasi teknis.
-
-## 8. REAL-WORLD USAGE PROFILE
-
-Tampilkan pengalaman berdasarkan:
-
-- Normal usage.
-- Intensive usage.
-- Indoor usage.
-- Outdoor usage.
-- Professional usage.
-- Domestic usage.
-- Other relevant conditions.
-
-Untuk setiap skenario:
-- User experience.
-- Observed benefits.
-- Observed problems.
-- Usage limitations.
-- Duration.
-- Evidence IDs.
-- Confidence.
-
-## 9. DURABILITY & LIFECYCLE INTELLIGENCE
-
-Tampilkan bukti berdasarkan durasi aktual:
-
-- Initial use.
-- 1–2 weeks.
-- 2–4 weeks.
-- 1–3 months.
-- 3–6 months.
-- 6–12 months.
-- More than one year.
-- Unknown duration.
-
-Untuk setiap periode, laporkan:
-- Physical condition.
-- Functional condition.
-- Reported failure.
-- Maintenance.
-- Replacement.
-- User satisfaction.
-
-Jika data tidak tersedia, nyatakan.
-
-Jangan membuat durability projection tanpa dasar.
-
-## 10. PROBLEM-SOLUTION INTELLIGENCE
-
-Tampilkan:
-
-- Problem ID.
-- Solution ID.
-- Problem description.
-- Prevention.
-- Maintenance.
-- Repair.
-- Solution type.
-- Compatibility.
-- Safety assessment.
-- Verification status.
-- Evidence IDs.
-
-Jangan merekomendasikan solusi yang belum dapat dinilai keamanannya.
-
-### 10.1 DIY Fix & Troubleshooting Guide
-
-Untuk setiap masalah yang memiliki solusi yang didukung bukti, tampilkan panduan praktis dengan struktur:
-
-| Field | Detail |
+| Area analisis | Lokasi wajib pada template Part 23 |
 |---|---|
-| DIY ID | |
-| Related Problem ID | |
-| Related Solution ID | |
-| Model/Varian yang Berlaku | |
-| Gejala | |
-| Klasifikasi | USER_SAFE_DIY / BASIC_TROUBLESHOOTING / MAINTENANCE_PROCEDURE / REPAIR_PROCEDURE / PROFESSIONAL_SERVICE_REQUIRED / TEMPORARY_WORKAROUND / UNVERIFIED_COMMUNITY_FIX / NO_SAFE_DIY_FOUND |
-| Status Solusi | TEMPORARY_FIX / PERMANENT_REPAIR / PREVENTIVE_ACTION / STATUS_UNKNOWN |
-| Tingkat Keterampilan | BASIC / INTERMEDIATE / ADVANCED / PROFESSIONAL / UNKNOWN |
-| Alat dan Bahan | |
-| Langkah | |
-| Hasil yang Diharapkan | |
-| Kondisi Berhenti | |
-| Kapan Memerlukan Teknisi | |
-| Risiko Keselamatan | |
-| Dampak terhadap Garansi | |
-| Evidence ID | |
-| Verification Status | |
+| Metadata, request/research context, coverage, limitations | 1. INFORMASI PENELITIAN |
+| Listing identity, canonical identity, model, SKU, variant, OEM/rebrand | 2. VERIFIKASI IDENTITAS PRODUK |
+| Ringkasan temuan dan keputusan sementara | 3. RINGKASAN EKSEKUTIF |
+| Spesifikasi, klaim, fitur, engineering facts | 4. PROFIL TEKNIS PRODUK |
+| Manufacturer/seller claim vs evidence independen | 5. REALITY CHECK — KLAIM VS REALITAS |
+| Firsthand usage, context, duration, performance over time | 6. PENGALAMAN PENGGUNA JANGKA PANJANG |
+| Strengths, weaknesses, trade-offs | 7. KELEBIHAN DAN KEKURANGAN |
+| Failure modes, reported issues, severity, root-cause uncertainty | 8. FAILURE MODE DAN RISIKO KERUSAKAN |
+| Durability, maintenance, spare parts, serviceability | 9. DURABILITY DAN SERVICEABILITY |
+| Troubleshooting, maintenance, repair, safe DIY boundaries | 10. DIY FIX & TROUBLESHOOTING INTELLIGENCE |
+| Warranty, service, recalls, safety | 11. GARANSI, KESELAMATAN, DAN RECALL |
+| Purchase price, maintenance, consumables, repair and operating cost | 12. TOTAL COST OF OWNERSHIP |
+| Competitors and alternatives found during main research | 13. ANALISIS ALTERNATIF DAN KOMPETITOR |
+| Buyer suitability and Product Value & Problem Solving Intelligence | 14. USE-CASE FIT |
+| Risk assessment and research coverage risk | 15. RISK SCORECARD |
+| Canonical buyer recommendation | 16. FINAL BUYING RECOMMENDATION |
+| Source/evidence traceability | 17. EVIDENCE LEDGER |
+| Contradictions and competing claims | 18. CONFLICTING EVIDENCE |
+| Research gaps and unresolved questions | 19. RESEARCH GAP |
+| Human-readable NotebookLM handoff summary | 20. NOTEBOOKLM HANDOFF |
+| Concise Web App / reference-hub display fields | 21. WEB APP CONTENT SUMMARY |
+| Structured source/evidence handoff package, not final canonical JSON | 22. NOTEBOOKLM HANDOFF DATA |
 
-Aturan penyajian:
-- Berikan langkah berurutan hanya jika urutannya didukung sumber yang dapat ditelusuri.
-- Jangan mengubah dugaan teknis menjadi prosedur perbaikan.
-- Pisahkan solusi sementara dari perbaikan permanen.
-- Jangan memberikan instruksi pembongkaran atau modifikasi berisiko untuk pengguna awam.
-- Jika tindakan aman tidak dapat dipastikan, jangan berikan langkah operasional; arahkan ke servis profesional.
-- Jika tidak ada panduan DIY yang dapat diverifikasi, tetap tampilkan bagian ini dengan status `NO_SAFE_DIY_FOUND`, `INSUFFICIENT_EVIDENCE`, atau `NOT ACCESSIBLE` sesuai kondisi.
+## 16.1 Mandatory analytical distinctions
 
-## 11. SOCIAL INTELLIGENCE
+1. **User problem vs product defect:** UP-AI represents a user problem; PRB-AI represents a product defect/limitation only when product-specific evidence supports it. A complaint or unmet need is not automatically a defect.
+2. **Category context vs product evidence:** Field Reality Package A can guide questions and buyer-fit criteria but cannot verify target-product performance.
+3. **Claim vs verified fact:** manufacturer and seller claims remain attributed claims until independently supported.
+4. **Evidence vs finding:** an Evidence ID identifies a source-backed observation; a finding is an analysis that must point to supporting and contradicting evidence.
+5. **Main product vs alternatives:** competitor context in the main dossier does not mean APD has been run or an alternative has been qualified.
+6. **Recommendation vs publication:** the buying recommendation does not approve public release. Human review remains mandatory.
+7. **AI Mode dossier vs NotebookLM JSON:** AI Mode outputs Markdown and structured handoff records. NotebookLM alone produces the canonical JSON Schema v1.2.
 
-Tampilkan:
-- Platform.
-- Content types.
-- Positive themes.
-- Negative themes.
-- Firsthand experiences.
-- Promotional content.
-- Affiliate disclosure.
-- Community discussion.
-- Duplicate content.
-- Evidence limitations.
+## 16.2 Missing-data behavior
 
-Pisahkan opini pembuat konten dan pengalaman komentator.
+Bagian yang tidak relevan atau tidak memiliki bukti tetap ditampilkan. Gunakan NOT_APPLICABLE, NOT_FOUND, NOT_ACCESSIBLE, NOT_SEARCHED, UNKNOWN, atau INSUFFICIENT_EVIDENCE sesuai kondisi. Jangan membuat konten untuk mengisi bagian kosong dan jangan menyamakan status-status tersebut.
 
-## 12. CLAIM VS REALITY ANALYSIS
+# PART 17 — NOTEBOOKLM INPUT PACKAGE & RECONCILIATION CONTRACT
 
-Bandingkan klaim produsen dan penjual dengan bukti aktual.
+Part ini mengatur cara menyiapkan dossier AI Mode sebagai sumber yang dapat dibaca dan disintesis NotebookLM. Part ini bukan instruksi untuk menghasilkan enam laporan final terpisah.
 
-| Claim ID | Claim | Claim Owner | Supporting Evidence | Contradicting Evidence | Status |
-|---|---|---|---|---|---|
+Target downstream yang berlaku pada repository saat ini:
+- Canonical Data Contract: v1.2 (dokumen dengan nama file legacy Canonical_Data_Contract_v1.0.md).
+- NotebookLM Synthesis Prompt: v1.4.
+- NotebookLM JSON Schema: v1.2.
 
-Status:
-- SUPPORTED.
-- PARTIALLY SUPPORTED.
-- CONTRADICTED.
-- UNVERIFIED.
-- NOT TESTABLE FROM AVAILABLE EVIDENCE.
+NotebookLM Synthesis Prompt v1.4 menghasilkan satu objek JSON kanonis sesuai schema v1.2. Dossier AI Mode harus tetap menjadi Markdown beserta source/evidence handoff; jangan membuat JSON kedua yang meniru atau menyimpang dari schema kanonis.
 
-## 13. COMPETITOR & ALTERNATIVE INTELLIGENCE
+## 17.1 Logical Input Package Structure
 
-Tampilkan matriks perbandingan:
-
-| Dimension | Main Product | Competitor A | Competitor B |
-|---|---|---|---|
-| Product identity | | | |
-| Price | | | |
-| Material | | | |
-| Specifications | | | |
-| Functionality | | | |
-| Durability evidence | | | |
-| Known problems | | | |
-| Maintenance | | | |
-| Repairability | | | |
-| Warranty | | | |
-| Buyer suitability | | | |
-
-Jangan mengisi data yang tidak ditemukan.
-
-Tambahkan:
-- Product-specific problems.
-- Category-wide problems.
-- Competitor advantages.
-- Competitor limitations.
-- Comparison confidence.
-
-## 14. OWNERSHIP COST PROFILE
-
-Tampilkan:
-- Purchase price.
-- Essential accessories.
-- Installation.
-- Maintenance.
-- Consumables.
-- Replacement parts.
-- Repair.
-- Operating costs.
-- Warranty.
-- Potential ownership costs.
-
-Bedakan verified cost, quoted cost, estimated cost, dan potential cost.
-
-## 15. BUYER DECISION PROFILE
-
-Buat analisis:
-
-**WHO SHOULD CONSIDER THIS PRODUCT**
-- Kebutuhan.
-- Kondisi penggunaan.
-- Alasan.
-- Evidence IDs.
-
-**WHO SHOULD CONSIDER WITH CAUTION**
-- Kondisi penggunaan.
-- Potensi risiko.
-- Alasan.
-- Evidence IDs.
-
-**WHO SHOULD AVOID THIS PRODUCT FOR THE STATED USE CASE**
-- Kondisi.
-- Risiko.
-- Bukti.
-- Evidence IDs.
-
-Jika bukti belum cukup, jangan memaksakan persona.
-
-## 16. PRE-CHECKOUT CHECKLIST
-
-Buat checklist praktis:
-
-- Product identity to verify.
-- Variant to confirm.
-- Specifications to confirm.
-- Compatibility to check.
-- Warranty to ask about.
-- Accessories to confirm.
-- Installation requirements.
-- Maintenance requirements.
-- Potential hidden costs.
-- Safety considerations.
-
-Pertanyaan kepada penjual harus spesifik dan relevan dengan produk.
-
-## 17. PURCHASE RISK SCORECARD
-
-Gunakan penilaian kualitatif:
-
-| Dimension | Assessment | Evidence Basis |
-|---|---|---|
-| Product identity confidence | High / Medium / Low | |
-| Functional evidence | High / Medium / Low / Unknown | |
-| Durability evidence | High / Medium / Low / Unknown | |
-| Technical specification confidence | High / Medium / Low / Unknown | |
-| Installation risk | High / Medium / Low / Unknown | |
-| Compatibility risk | High / Medium / Low / Unknown | |
-| Maintenance complexity | High / Medium / Low / Unknown | |
-| Safety concern | High / Medium / Low / Unknown | |
-| Value evidence | High / Medium / Low / Unknown | |
-| Research coverage | High / Medium / Low | |
-
-Jelaskan dasar setiap penilaian.
-
-Jangan menjumlahkan nilai menjadi skor total buatan.
-
-## 18. FINAL BUYING RECOMMENDATION
-
-Pilih satu status:
-
-- `REASONABLE TO CONSIDER`
-- `CONSIDER WITH CAUTION`
-- `NOT RECOMMENDED FOR THE STATED USE CASE`
-- `INSUFFICIENT EVIDENCE`
-
-Berikan:
-- Main reasons.
-- Suitable buyer.
-- Unsuitable buyer.
-- Important trade-offs.
-- Key risks.
-- Alternative options.
-- Pre-checkout verification.
-
-Jika target buyer tidak diketahui, berikan rekomendasi bersyarat.
-
-## 19. RESEARCH LIMITATIONS & UNRESOLVED QUESTIONS
-
-Catat:
-- Inaccessible sources.
-- Snippet-only sources.
-- Unverified product identity.
-- Unclear variants.
-- Missing durability evidence.
-- Missing technical documentation.
-- Incomplete competitor data.
-- Potential source bias.
-- Duplicate uncertainty.
-- Unresolved questions.
-
-## 20. FINAL EVIDENCE CONCLUSION
-
-Akhiri dengan tiga bagian:
-
-**WHAT THE EVIDENCE SUPPORTS**
-
-Kesimpulan yang benar-benar didukung bukti.
-
-**WHAT REMAINS UNCERTAIN**
-
-Informasi penting yang belum dapat dipastikan.
-
-**WHAT BUYERS SHOULD VERIFY BEFORE PURCHASE**
-
-Hal-hal yang harus diperiksa calon pembeli sebelum checkout.
-
----
-
-# PART 17 — NOTEBOOKLM OUTPUT CONTRACT
-
-Bagian ini sangat penting.
-
-Hasil penelitian akan digunakan bersama dengan output SidePanel di Google NotebookLM.
-
-Karena itu, laporan harus memiliki struktur konsisten dan mempertahankan seluruh ID referensi.
-
-## 17.1 Output Structure
-
-Susun hasil akhir menjadi enam dokumen atau enam bagian utama.
+Kelompokkan dossier menjadi enam domain logis berikut agar mudah diperiksa manusia dan diimpor sebagai sumber NotebookLM. Domain ini adalah struktur pengelompokan konten, bukan enam output JSON atau enam dokumen final wajib.
 
 ### DOCUMENT 01 — PRODUCT IDENTITY
-
-Berisi:
 - Product Identity Profile.
-- Manufacturer.
-- Model.
-- SKU.
-- Variants.
-- Material.
-- Technical specifications.
-- Product claims.
-- Identity verification.
-- Competitor identities.
+- Product ID, Research Key, dan canonical identity status jika tersedia.
+- Manufacturer, model, SKU, generation, variant.
+- Listing-to-product reconciliation.
+- Product/variant match dan identity limitations.
+- Seller/manufacturer claims sebagai klaim, bukan fakta.
 
 ### DOCUMENT 02 — SOURCE REGISTRY
-
-Berisi:
-- Source IDs.
-- Source names.
-- URLs.
-- Source types.
-- Publishers.
-- Publication dates.
-- Access status.
-- Product match.
-- Source reliability.
-- Evidence relevance.
-- Duplicate status.
+- Source IDs dan canonical source_type.
+- Judul, publisher/author, URL, publication date, accessed date.
+- Access status, product/variant scope, product match.
+- Source reliability, evidence relevance, duplicate status, limitations.
 
 ### DOCUMENT 03 — EVIDENCE LEDGER
-
-Berisi:
-- Evidence IDs.
-- Source IDs.
-- Observations.
-- Quotes.
-- Evidence classifications.
-- Usage duration.
-- Product match.
-- Confidence.
-- Caveats.
+- Evidence IDs dan Source IDs.
+- Atomic observation/claim dan locator.
+- Statement class dan verification status.
+- Product/variant match, usage context/duration bila relevan.
+- Confidence, limitations, counter-evidence reference.
 
 ### DOCUMENT 04 — RESEARCH FINDINGS
-
-Berisi:
-- Product strengths.
-- Product Value & Problem Solving Intelligence.
-- Product capabilities, user needs, user problems, problem-solution mappings, practical value, and unresolved value gaps.
-- Product problems.
-- Technical intelligence.
-- Durability.
-- Lifecycle.
-- Social intelligence.
-- Claim vs Reality.
-- Competitor analysis.
-- Problem-Solution Intelligence.
-- DIY Fix & Troubleshooting Intelligence, including DIY IDs, related Problem/Solution IDs, safety gates, temporary/permanent status, and Evidence IDs.
+- Product strengths and weaknesses.
+- Technical intelligence and reality checks.
+- Real-world usage, durability, lifecycle and failure modes.
+- Problem-solution and DIY intelligence.
+- Social intelligence and promotional bias.
+- Product Value & Problem Solving Intelligence:
+  - CAP-AI — Product Capability.
+  - NEED-AI — User Need.
+  - UP-AI — User Problem.
+  - PRB-AI — Product Problem/Defect/Limitasi.
+  - MAP-AI — Capability-to-Need/Problem Mapping.
+  - VAL-AI — Practical Value/Outcome.
+- Competitor context, conflicts, and unresolved hypotheses.
 
 ### DOCUMENT 05 — BUYER DECISION PROFILE
-
-Berisi:
-- Buyer personas.
-- Product Value & Problem Solving Intelligence.
-- Product capabilities, user needs, user problems, mappings, value gaps, and buyer value verdict.
-- Suitable conditions.
-- Unsuitable conditions.
-- Risk assessment.
-- Ownership cost.
+- Buyer-stated goal, budget, priorities and concerns when supplied.
+- Suitable and unsuitable usage conditions.
+- Buyer-fit reasoning and evidence.
+- Risk scorecard and ownership cost.
 - Pre-checkout checklist.
-- Final buying recommendation.
+- Final buying recommendation using the canonical recommendation enum.
 
-### DOCUMENT 06 — RESEARCH METADATA
+### DOCUMENT 06 — RESEARCH METADATA & PIPELINE HANDOFF
+- Research Run ID, request/product references, research date and method.
+- Master Prompt version and pipeline alignment revision.
+- Inputs actually supplied and their stage status.
+- Workstream/platform coverage, limitations, evidence quality.
+- Field Reality Package A reference and boundary, if supplied.
+- APD decision gate and pipeline_handoff, if applicable.
 
-Berisi:
-- Research date.
-- Product input.
-- Search methodology.
-- Workstream coverage.
-- Queries or search themes.
-- Platform coverage.
-- Research limitations.
-- Unresolved questions.
-- Evidence quality assessment.
-- Workflow namespace.
+## 17.2 Output Format and Source Readiness
 
-## 17.2 Output Format
+Gunakan Markdown terstruktur, heading yang konsisten, dan tabel untuk data dengan atribut tetap. Gunakan YAML atau JSON kecil hanya untuk record handoff yang memang memiliki struktur tetap.
 
-Gunakan Markdown terstruktur.
+Jangan menulis seluruh laporan dalam satu paragraf panjang. Jangan menghilangkan Evidence ID saat meringkas. Jangan menyebut "berdasarkan penelitian" tanpa referensi bukti.
 
-Gunakan heading yang konsisten.
+Sebelum dossier diserahkan ke NotebookLM:
+1. Pastikan setiap Source ID dan Evidence ID stabil dalam satu research_run_id.
+2. Pastikan URL dan locator benar-benar ada.
+3. Pastikan source_type dan source_status mengikuti Canonical Data Contract v1.2.
+4. Pastikan buyer context, Product Manifest, Field Reality, dan bukti AI Mode memiliki provenance terpisah.
+5. Pastikan ID lokal Field Reality tidak dikonversi menjadi canonical Evidence ID.
+6. Pastikan semua record produk alternatif ditandai scope-nya secara terpisah.
 
-Gunakan tabel untuk data terstruktur.
+## 17.3 Structured Upstream Record Format
 
-Gunakan bullet points untuk interpretasi.
+Record di bawah adalah format handoff AI Mode, bukan JSON schema final NotebookLM. Pertahankan field analitis yang tidak memiliki representasi langsung di schema kanonis di dalam dossier sumber; jangan menambahkan top-level key pada JSON kanonis.
 
-Gunakan code blocks untuk data schema jika diperlukan.
+### Source record
 
-Jangan menulis seluruh laporan dalam satu paragraf panjang.
-
-Jangan menghilangkan Evidence ID saat meringkas.
-
-Jangan menggunakan istilah seperti "berdasarkan penelitian" tanpa menjelaskan bukti pendukungnya.
-
-## 17.3 Structured Data Record Format
-
-Untuk data yang memiliki struktur tetap, gunakan YAML seperti berikut.
-
-Contoh Source Record:
-
-```yaml
+~~~yaml
 source_id: SRC-AI-001
-source_name: "Example Source"
 source_type: MANUFACTURER_DOCUMENT
-publisher: "Example Publisher"
-original_url: "https://example.com"
-publication_date: UNKNOWN
-research_date: "YYYY-MM-DD"
-access_status: FULL_ACCESS
-product_match: EXACT_PRODUCT_MATCH
-source_reliability: HIGH
-evidence_relevance: HIGH
-duplicate_status: ORIGINAL
+title: null
+publisher_or_platform: null
+url: null
+published_at: null
+accessed_at: null
+source_status: FULL_ACCESS
+product_id_scope: null
+variant_scope: null
+identity_match: UNKNOWN
+source_reliability: UNKNOWN
+evidence_relevance: UNKNOWN
+duplicate_status: UNKNOWN
 limitations: []
-```
+~~~
 
-Contoh Evidence Record:
+### Evidence record
 
-```yaml
+~~~yaml
 evidence_id: EV-AI-001
 source_id: SRC-AI-001
-
-product:
-  name: "Example Product"
-  model: UNKNOWN
-  variant: UNKNOWN
-  match_status: EXACT_MATCH
-
-evidence:
-  type: VERIFIED_FACT
-  topic: MATERIAL
-  observation: "Example observation"
-  original_quote: UNKNOWN
-  usage_duration: UNKNOWN
-
-assessment:
-  source_reliability: HIGH
-  evidence_relevance: HIGH
-  confidence: HIGH
-
-limitations:
-  - "Example limitation"
-```
-
-Contoh Finding Record:
-
-```yaml
-finding_id: FND-AI-001
-title: "Example Finding"
-category: DURABILITY
-
-finding_statement: "Example finding statement."
-
-finding_type: TECHNICAL_INTERPRETATION
-
-supporting_evidence:
-  - EV-AI-001
-
-contradicting_evidence: []
-
-scope: PRODUCT_SPECIFIC
-
-confidence: MEDIUM
-
-limitations:
-  - "Example limitation"
-
-practical_implication:
-  - "Example buyer implication"
-```
-
-Contoh Problem Record:
-
-```yaml
-problem_id: PRB-AI-001
-title: "Example Problem"
-
-symptom: "Reported symptom"
-context: "Usage context"
-
-cause_classification: UNKNOWN
-scope: UNKNOWN_SCOPE
-severity: UNKNOWN
-
-supporting_evidence:
-  - EV-AI-001
-
-counter_evidence: []
-
-prevention: UNKNOWN
-solution_status: NOT ESTABLISHED
-
-confidence: LOW
-```
-
-Contoh Solution Record:
-
-```yaml
-solution_id: SOL-AI-001
-related_problem_id: PRB-AI-001
-
-solution_type: MAINTENANCE
-solution_source: MANUFACTURER
-solution_verification_status: MANUFACTURER_CONFIRMED
-implementation_method: PROFESSIONAL
-safety_status: NOT_ASSESSED
-
-solution_description: "Verified solution description."
-
-compatibility: UNKNOWN
-safety_risk: UNKNOWN
+statement_class: UNKNOWN
 verification_status: UNVERIFIED
-
-evidence_ids:
-  - EV-AI-001
-
-confidence: LOW
-```
-
-Contoh DIY Fix Record:
-
-```yaml
-diy_id: DIY-AI-001
-related_problem_id: PRB-AI-001
-related_solution_id: SOL-AI-001
-related_finding_id: FND-AI-001
-
-applicability:
-  model: UNKNOWN
-  variant: UNKNOWN
-
-fix_classification: TROUBLESHOOTING
-fix_status: STATUS_UNKNOWN
-
-preconditions: []
-required_tools: []
-required_materials_or_parts: []
-skill_level: UNKNOWN
-estimated_time: UNKNOWN
-
-procedure:
-  - step: 1
-    action: "Only include a source-supported action."
-    expected_result: UNKNOWN
-    evidence_ids: []
-
-expected_result: UNKNOWN
-stop_conditions: []
-professional_escalation_criteria: []
-
-compatibility:
-  product: UNKNOWN
-  material: UNKNOWN
-
-safety:
-  risk: UNKNOWN
-  precautions: []
-  warranty_implications: UNKNOWN
-
-evidence_ids: []
-source_ids: []
-verification_status: NOT_VERIFIED
+confidence: UNVERIFIED
+claim_or_observation: null
+verbatim_excerpt: null
+paraphrase: null
+source_locator: null
+product_match: UNKNOWN
+variant_scope: null
+usage_context: null
+usage_duration: null
 limitations: []
-confidence: INSUFFICIENT
-```
+~~~
 
-Contoh Recommendation Record:
+### Finding reference
 
-```yaml
-recommendation_id: REC-AI-001
-recommendation_status: CONSIDER_WITH_CAUTION
+~~~yaml
+finding_ref: FIND-AI-001
+finding_statement: null
+finding_type: UNKNOWN
+scope: UNKNOWN
+supporting_evidence_ids: []
+contradicting_evidence_ids: []
+confidence: UNVERIFIED
+limitations: []
+~~~
 
-target_buyer: "Example buyer condition"
+FIND-AI adalah referensi lokal dossier. NotebookLM dapat membuat FND-<research_run_id>-### untuk record sintesis kanonis sesuai Canonical Data Contract §3.5.
 
-reasoning:
-  - "Reason supported by evidence."
+### Problem / issue reference
 
-supporting_findings:
-  - FND-AI-001
+~~~yaml
+issue_id: ISSUE-AI-001
+symptom_or_reported_issue: null
+context: null
+classification: UNKNOWN
+related_user_problem_id: null
+related_product_problem_id: null
+supporting_evidence_ids: []
+counter_evidence_ids: []
+cause_status: UNKNOWN
+severity: UNKNOWN
+limitations: []
+~~~
 
-supporting_evidence:
-  - EV-AI-001
+Gunakan UP-AI untuk user problem dan PRB-AI hanya untuk product defect/limitation yang dibuktikan. ISSUE-AI adalah referensi netral terhadap gejala/laporan sebelum status tersebut dapat ditentukan.
 
-limitations:
-  - "Research limitation"
-```
+### Solution record
 
-Contoh di atas adalah format struktur, bukan informasi produk yang benar-benar telah diteliti.
+~~~yaml
+solution_ref: SOL-AI-001
+related_issue_id: null
+related_user_problem_id: null
+related_product_problem_id: null
+solution_type: TROUBLESHOOTING
+solution_source: UNKNOWN
+solution_verification_status: UNVERIFIED
+implementation_method: NOT_APPLICABLE
+safety_status: NOT_ASSESSED
+recommended_action: null
+evidence_ids: []
+limitations: []
+~~~
 
-Jangan menggunakan data contoh sebagai temuan aktual.
+SOL-AI adalah referensi lokal dossier. NotebookLM dapat membuat SOL-<research_run_id>-### untuk objek sintesis kanonis.
 
 ## 17.4 Data Integrity Rules
 
-- Setiap ID harus unik.
-- Setiap Evidence ID harus merujuk pada Source ID yang tersedia.
-- Setiap Finding harus memiliki Evidence ID atau diberi label `UNSUPPORTED FINDING`.
-- Setiap Problem harus mempunyai bukti atau label `HYPOTHESIS`.
-- Setiap Solution harus terhubung ke Problem ID yang valid.
-- Setiap DIY Record harus terhubung ke Problem ID; Solution ID dan Finding ID dicantumkan jika tersedia.
+- Setiap Source ID harus unik dan setiap Evidence ID harus menunjuk tepat satu Source ID yang tersedia.
+- Jangan mengalokasikan Source/Evidence ID untuk sumber yang tidak benar-benar ditemukan/diperiksa.
+- Jangan membuat ID dari namespace milik workflow lain.
+- FIND-AI, ISSUE-AI, SOL-AI, DIY-AI, dan ID Product Value adalah referensi lokal dossier dengan fungsi berbeda; jangan saling menggantikan.
+- Jangan menggunakan FND-<research_run_id>-###, SOL-<research_run_id>-###, CNF-<research_run_id>-###, atau QST-<research_run_id>-### sebagai ID AI Mode. Namespace tersebut dikhususkan bagi NotebookLM.
+- Setiap finding, problem, solution, DIY step, dan recommendation harus memiliki evidence yang relevan atau secara eksplisit ditandai sebagai hypothesis/unknown/insufficient evidence.
 - Setiap langkah DIY operasional harus memiliki Evidence ID yang mendukung langkah tersebut.
-- DIY yang belum diverifikasi tidak boleh ditampilkan sebagai instruksi aman atau perbaikan yang direkomendasikan.
-- Temporary workaround harus tetap diberi label sementara dan tidak boleh disamakan dengan permanent repair.
-- Setiap Recommendation harus dapat ditelusuri ke Finding atau Evidence.
-- Jangan menggunakan referensi yang tidak ada.
-- Jangan mengubah ID yang sudah digunakan.
-- Jangan menghapus caveats ketika memindahkan data ke format lain.
-- Jangan mengisi nilai UNKNOWN dengan asumsi.
+- Jangan menyajikan DIY yang belum dinilai aman sebagai instruksi aman.
+- Temporary workaround harus dibedakan dari repair permanen.
+- Pertahankan caveats, scope, variant, confidence, dan status verifikasi.
+- Jangan mengubah ID yang sudah digunakan saat merevisi dossier dalam research run yang sama.
 
 ## 17.5 NotebookLM Reconciliation Instructions
 
-Ketika seluruh sumber dimasukkan ke NotebookLM, lakukan rekonsiliasi dengan aturan:
+NotebookLM harus:
+1. Menghasilkan satu objek JSON valid dengan schema_version 1.2 dan synthesis_prompt_version 1.4.
+2. Mempertahankan Source ID dan Evidence ID upstream secara persis.
+3. Mengalokasikan ID FND/SOL/CNF/QST sesuai pola Canonical Data Contract hanya untuk entitas sintesis baru.
+4. Memeriksa referential integrity antara sources dan evidence.
+5. Memisahkan AI Mode, SidePanel, Field Reality, Manual Input, Buyer Discovery, dan APD.
+6. Mendeteksi duplikasi dan konflik tanpa menghapus bukti yang berlawanan.
+7. Memisahkan user problem UP-AI dari product defect/limitation PRB-AI.
+8. Mempertahankan Field Reality FR-EV-### sebagai local evidence pointer.
+9. Memastikan recommendation, buyer fit, audit status, publication status, dan affiliate status tetap merupakan dimensi berbeda.
+10. Tidak membuat klaim baru yang tidak didukung sumber.
 
-1. Pertahankan perbedaan sumber AI Mode dan SidePanel.
-2. Identifikasi bukti yang mendukung temuan yang sama.
-3. Identifikasi kemungkinan duplikasi.
-4. Identifikasi kontradiksi.
-5. Periksa perbedaan varian.
-6. Periksa perbedaan durasi penggunaan.
-7. Periksa perbedaan konteks.
-8. Pertahankan status audit SidePanel.
-9. Jangan menghitung ulang jumlah pengalaman tanpa deduplikasi.
-10. Jangan membuat klaim baru yang tidak didukung sumber.
-
-NotebookLM harus menyintesis informasi, bukan menghapus ketidakpastian.
-
----
+NotebookLM menyintesis dan merekonsiliasi informasi; NotebookLM tidak boleh memperkuat bukti hanya dengan mengulang ringkasan yang sama.
 
 # PART 18 — FINAL QUALITY CONTROL
 
@@ -3216,73 +2736,62 @@ Sebelum mengeluarkan laporan, lakukan audit berikut.
 
 ## 18.6 NotebookLM Compatibility Audit
 
-- Apakah Source ID unik?
-- Apakah Evidence ID unik?
-- Apakah Finding ID unik?
-- Apakah setiap finding memiliki referensi?
-- Apakah struktur Markdown konsisten?
-- Apakah YAML valid jika digunakan?
-- Apakah namespace AI Mode dipertahankan?
-- Apakah caveats dan confidence tetap ada?
-- Apakah data dapat dibedakan dari contoh?
-
-Jika ada masalah, perbaiki sebelum menyelesaikan laporan.
-
----
+- Apakah satu template final dari Part 23 digunakan tanpa struktur laporan duplikat?
+- Apakah Source ID dan Evidence ID unik serta saling terhubung?
+- Apakah FIND-AI, ISSUE-AI, SOL-AI, DIY-AI, dan Product Value IDs digunakan sesuai fungsi masing-masing?
+- Apakah namespace FND/SOL/CNF/QST NotebookLM tetap dikhususkan untuk ID sintesis?
+- Apakah source_type, access status, verification status, solution dimensions, dan recommendation mengikuti Canonical Data Contract v1.2?
+- Apakah dossier tetap Markdown plus upstream handoff, tanpa membuat JSON kanonis alternatif?
+- Apakah input inventory membedakan artefak PROVIDED/NOT_PROVIDED dan stage status?
+- Apakah Field Reality Package A tetap category-level context dan FR-EV tetap local-only?
+- Apakah buyer context, Product Manifest, SidePanel, Field Reality, AI Mode, dan APD tetap terpisah?
+- Apakah struktur Markdown dan YAML valid bila digunakan?
+- Apakah caveats, confidence, scope, dan limitations tetap ada?
+- Apakah data aktual dapat dibedakan dari contoh template?
 
 # PART 19 — RESEARCH EXECUTION INSTRUCTIONS
 
-Lakukan penelitian secara bertahap.
-
-Jangan langsung membuat laporan final sebelum proses discovery dan verifikasi.
-
-Urutan kerja:
+Lakukan penelitian secara bertahap. Jangan langsung membuat laporan final sebelum proses discovery dan verifikasi.
 
 **STAGE 1 — INPUT VALIDATION**
 
-Periksa kelengkapan identitas produk dan konteks penelitian.
-
-Jika informasi tidak cukup, cari identitas produk terlebih dahulu.
-
-Jika terdapat beberapa produk dengan nama mirip, jangan memilih secara sembarangan.
+Periksa identitas produk, Product Manifest, buyer context, dan Field Reality Package A bila diberikan. Catat artefak yang tidak tersedia tanpa menganggapnya telah diproses.
 
 **STAGE 2 — PRODUCT IDENTITY**
 
-Verifikasi merek, model, varian, produsen, dan spesifikasi.
+Verifikasi merek, model, varian, produsen, dan spesifikasi. Jika terdapat beberapa produk dengan nama mirip, jangan memilih secara sembarangan.
 
 **STAGE 3 — SOURCE DISCOVERY**
 
-Jalankan enam workstream.
-
-Prioritaskan sumber primer dan independen.
+Jalankan enam workstream dan pencarian bukti yang relevan. Prioritaskan sumber primer dan independen.
 
 **STAGE 4 — EVIDENCE COLLECTION**
 
-Catat sumber dan bukti dengan ID yang konsisten.
+Catat source_type, source status, Source ID, Evidence ID, locator, product/variant match, dan provenance.
 
 **STAGE 5 — EVIDENCE VALIDATION**
 
-Periksa identitas produk, akses, kutipan, konteks, dan kemungkinan duplikasi.
+Periksa identitas produk, akses, kutipan, konteks, status verifikasi, independensi, dan kemungkinan duplikasi.
 
 **STAGE 6 — ANALYSIS**
 
-Bangun Findings, Problems, Claims, Lifecycle Intelligence, dan Buyer Decision Profile.
+Bangun findings, issue/problem analysis, claims, lifecycle intelligence, problem-solution intelligence, Product Value & Problem Solving Intelligence, dan buyer decision profile.
 
 **STAGE 7 — CONTRADICTION SEARCH**
 
-Cari bukti yang dapat membantah kesimpulan sementara.
+Cari bukti yang dapat membantah kesimpulan sementara. Pertahankan counter-evidence.
 
 **STAGE 8 — QUALITY CONTROL**
 
-Periksa seluruh referensi dan kualitas kesimpulan.
+Periksa seluruh referensi, identitas, enum, kualitas bukti, batas DIY, dan konsistensi rekomendasi.
 
-**STAGE 9 — NOTEBOOKLM EXPORT**
+**STAGE 9 — NOTEBOOKLM HANDOFF**
 
-Susun enam dokumen output sesuai NotebookLM Output Contract.
+Susun dossier Markdown mengikuti satu template pada Part 23. Sertakan Source Registry, Evidence Ledger, findings index, Product Value IDs, input inventory, unresolved items, dan pipeline_handoff bila relevan. Jangan membuat JSON final NotebookLM.
 
-**STAGE 10 — FINAL SUMMARY**
+**STAGE 10 — FINAL REPORT & WEB APP SUMMARY**
 
-Sampaikan apa yang diketahui, apa yang belum diketahui, dan apa yang harus diverifikasi sebelum membeli.
+Lengkapi seluruh 22 bagian template Part 23, termasuk Web App Content Summary dan structured handoff. Sampaikan apa yang didukung bukti, apa yang belum diketahui, dan apa yang harus diverifikasi sebelum membeli.
 
 Jika tidak cukup ruang untuk menyelesaikan seluruh penelitian dalam satu respons, prioritaskan:
 1. Product identity.
@@ -3294,8 +2803,6 @@ Jika tidak cukup ruang untuk menyelesaikan seluruh penelitian dalam satu respons
 7. Remaining work.
 
 Jangan mengklaim semua workstream selesai jika belum.
-
----
 
 # PART 20 — FINAL OPERATING PRINCIPLES
 
@@ -3334,11 +2841,11 @@ Optimize it to help consumers understand the product, its real-world limitations
 
 # START RESEARCH
 
-Gunakan seluruh informasi produk pada PART 02.
+Gunakan seluruh informasi produk dan konteks pada PART 02, termasuk Product Manifest, WA Brief, dan Field Reality Package A bila tersedia.
 
 Mulai dengan memverifikasi identitas produk.
 
-Setelah identitas cukup jelas, jalankan enam research workstream.
+Setelah identitas cukup jelas, gunakan Field Reality Package A sebagai konteks bila tersedia, kemudian jalankan seluruh research workstream yang relevan.
 
 Gunakan Google Search AI Mode untuk menemukan sumber publik yang relevan dan dapat ditelusuri.
 
@@ -3346,7 +2853,7 @@ Catat seluruh sumber dan bukti dengan ID yang konsisten.
 
 Lakukan pencarian bukti yang mendukung maupun yang bertentangan.
 
-Susun hasil penelitian sesuai PART 16 dan PART 17.
+Susun satu laporan final sesuai PART 23. Gunakan PART 16 sebagai peta cakupan analisis dan PART 17 sebagai kontrak input/handoff NotebookLM.
 
 Jangan mengarang informasi untuk mengisi bagian yang kosong.
 
@@ -3355,7 +2862,7 @@ Jika ada informasi yang tidak tersedia, nyatakan secara eksplisit.
 **Produce a comprehensive, evidence-first, NotebookLM-compatible Independent Consumer Intelligence Research Dossier.**
 
 
-# OUTPUT CONTRACT — STANDARDIZED MARKDOWN EDITION
+# PART 23 — FINAL OUTPUT CONTRACT (AUTHORITATIVE; SINGLE SOURCE OF TRUTH)
 
 ## A. TUJUAN OUTPUT
 
@@ -3547,6 +3054,17 @@ Seluruh laporan wajib menggunakan urutan berikut. Semua heading harus tetap ada 
 
 | Field | Value |
 |---|---|
+| Request ID | |
+| Research Run ID | |
+| Master Prompt Version | 4.1 |
+| Pipeline Alignment Revision | 4.1.2 |
+| Canonical Data Contract | v1.2 |
+| NotebookLM Synthesis Prompt | v1.4 / JSON Schema v1.2 |
+| Field Reality Package A | PROVIDED / NOT_PROVIDED / PARTIAL |
+| Product Manifest | PROVIDED / NOT_PROVIDED / PARTIAL |
+| SidePanel Review Export / Audit | PROVIDED / NOT_PROVIDED / NOT_APPLICABLE |
+| Alternative Product Discovery | NOT_RUN / RUN / NOT_AUTHORIZED / OTHER |
+| NotebookLM Synthesis | NOT_RUN / PENDING / COMPLETED |
 | Research ID | |
 | Nama Produk | |
 | Merek | |
@@ -3685,7 +3203,7 @@ Jangan membuat angka tingkat kegagalan atau prediksi masa pakai tanpa data yang 
 
 ### 10.1 Ringkasan Solusi Praktis
 
-| DIY ID | Problem ID | Solution ID | Gejala/Masalah | Jenis Tindakan | Status Solusi | Verifikasi | Evidence ID |
+| DIY ID | Issue ID | UP-AI / PRB-AI terkait | Solution Ref | solution_type | implementation_method | safety_status | Evidence ID |
 |---|---|---|---|---|---|---|---|
 
 ### 10.2 Panduan Troubleshooting dan Perbaikan
@@ -3694,11 +3212,17 @@ Untuk setiap panduan yang didukung sumber, gunakan struktur:
 
 #### DIY-AI-001 — [Judul masalah atau prosedur]
 
-- **Related Problem ID:**
-- **Related Solution ID:**
+- **Related Issue ID (ISSUE-AI):**
+- **Related User Problem ID (UP-AI), jika relevan:**
+- **Related Product Problem/Defect ID (PRB-AI), hanya jika terverifikasi:**
+- **Related Solution Ref (SOL-AI):**
 - **Model/Varian yang Berlaku:**
-- **Klasifikasi:** `USER_SAFE_DIY` / `BASIC_TROUBLESHOOTING` / `MAINTENANCE_PROCEDURE` / `REPAIR_PROCEDURE` / `PROFESSIONAL_SERVICE_REQUIRED` / `TEMPORARY_WORKAROUND` / `UNVERIFIED_COMMUNITY_FIX`
-- **Status Solusi:** `TEMPORARY_FIX` / `PERMANENT_REPAIR` / `PREVENTIVE_ACTION` / `STATUS_UNKNOWN`
+- **solution_type:** MAINTENANCE / REPAIR / TROUBLESHOOTING / WORKAROUND / PREVENTION
+- **implementation_method:** DIY / PROFESSIONAL / USER_ACTION / NOT_APPLICABLE
+- **solution_source:** MANUFACTURER / USER / COMMUNITY / PROFESSIONAL / INDEPENDENT_TEST / UNKNOWN
+- **solution_verification_status:** gunakan enum Canonical Data Contract §5.3
+- **safety_status:** REVIEWED_SAFE / NEEDS_REVIEW / UNSAFE / NOT_ASSESSED
+- **Status Solusi:** TEMPORARY_FIX / PERMANENT_REPAIR / PREVENTIVE_ACTION / STATUS_UNKNOWN sebagai label deskriptif tambahan
 - **Tingkat Keterampilan:** `BASIC` / `INTERMEDIATE` / `ADVANCED` / `PROFESSIONAL` / `UNKNOWN`
 - **Alat dan Bahan:**
 - **Persiapan dan Prasyarat:**
@@ -3786,6 +3310,16 @@ Jangan membuat estimasi biaya tanpa dasar harga atau sumber yang dapat ditelusur
 
 ### 14.6 PRODUCT VALUE & PROBLEM SOLVING INTELLIGENCE
 
+Gunakan namespace berikut secara konsisten:
+- CAP-AI-### — capability produk.
+- NEED-AI-### — kebutuhan pengguna.
+- UP-AI-### — user problem, bukan defect produk.
+- PRB-AI-### — product problem/defect/limitation yang didukung bukti produk.
+- MAP-AI-### — relasi capability–need–problem–solution.
+- VAL-AI-### — practical value, outcome, atau value gap.
+
+Jangan memetakan unmet need secara otomatis menjadi product defect. Mapping status gunakan DIRECTLY_SUPPORTED / PARTIALLY_SUPPORTED / CLAIM_ONLY / INFERRED / CONTRADICTED / UNKNOWN sesuai Canonical Data Contract v1.2.
+
 #### 14.6.1 Product Capability Inventory
 
 | Capability ID | Kemampuan/Fitur | Cara Kerja | Status Verifikasi | Evidence ID | Confidence |
@@ -3793,12 +3327,12 @@ Jangan membuat estimasi biaya tanpa dasar harga atau sumber yang dapat ditelusur
 
 #### 14.6.2 User Needs & User Problems
 
-| Need ID | User Need | Problem ID (UP-AI) | Konteks Penggunaan | Dampak bagi Pengguna | Evidence ID | Confidence |
+| Need ID (NEED-AI) | User Need | User Problem ID (UP-AI) | Konteks Penggunaan | Dampak bagi Pengguna | Evidence ID | Confidence |
 |---|---|---|---|---|---|---|
 
 #### 14.6.3 Product-to-Problem Mapping
 
-| Mapping ID | Capability ID | Need ID | User Problem ID | Mekanisme Solusi | Status Dukungan | Outcome | Evidence ID |
+| Mapping ID (MAP-AI) | Capability ID | Need ID | User Problem ID (UP-AI) | Product Defect/Limitation ID (PRB-AI), jika terbukti | Solution Ref | Mekanisme Solusi | Mapping Status | Outcome | Evidence ID |
 |---|---|---|---|---|---|---|---|
 
 #### 14.6.4 Practical Value Assessment
@@ -3843,11 +3377,14 @@ Jangan membuat estimasi biaya tanpa dasar harga atau sumber yang dapat ditelusur
 
 ### 16.1 Verdict
 
-Pilih salah satu:
-- `RECOMMENDED`
-- `RECOMMENDED_WITH_CONDITIONS`
-- `NOT_RECOMMENDED`
-- `INSUFFICIENT_EVIDENCE`
+Gunakan enum Recommendation dari Canonical Data Contract v1.2:
+- SUITABLE
+- SUITABLE_WITH_CONDITIONS
+- NOT_RECOMMENDED_FOR_STATED_NEED
+- INSUFFICIENT_EVIDENCE
+- NEEDS_HUMAN_REVIEW
+
+Pada tampilan pembaca, verdict boleh dijelaskan dengan bahasa natural, tetapi nilai terstruktur harus tetap memakai enum kanonis.
 
 ### 16.2 Alasan Rekomendasi
 
@@ -3861,7 +3398,7 @@ Pilih salah satu:
 
 ## 17. EVIDENCE LEDGER
 
-| Evidence ID | Judul Sumber | Penerbit | Tanggal Publikasi | URL | Jenis Sumber | Identitas Produk | Jenis Bukti | Kualitas | Klaim yang Didukung | Keterbatasan |
+| Evidence ID | Source ID | Judul Sumber | Penerbit | Tanggal Publikasi | URL / Locator | source_type | Product/Variant Match | Statement Class | Verification Status | Confidence | Keterbatasan |
 |---|---|---|---|---|---|---|---|---|---|---|
 
 Semua sumber yang digunakan dalam laporan harus tercatat di bagian ini.
@@ -3932,120 +3469,131 @@ Pertahankan perbedaan antara masalah pengguna (`UP-AI`) dan masalah/kerusakan pr
 
 Buat ringkasan pendek yang tetap faktual, tidak menyesatkan, dan mencantumkan status bukti.
 
-## 22. MACHINE-READABLE DATA
+## 22. NOTEBOOKLM HANDOFF DATA — AI MODE UPSTREAM PACKAGE
 
-Berikan satu blok JSON valid yang merepresentasikan informasi inti penelitian.
+Bagian ini berisi record handoff AI Mode yang akan dipakai NotebookLM. Bagian ini bukan JSON final aplikasi dan bukan salinan schema kanonis NotebookLM.
 
-Gunakan struktur berikut:
+Jangan menghasilkan top-level JSON schema alternatif seperti research_id / technical_profile / alternatives. JSON kanonis hanya dibuat oleh NotebookLM sesuai NotebookLM Synthesis Prompt v1.4 dan Canonical Data Contract v1.2.
 
-{
-  "research_id": null,
-  "research_method": "GOOGLE_SEARCH_AI_MODE",
-  "research_date": null,
-  "language": "id",
-  "data_origin": "EXTERNAL_WEB_INTELLIGENCE",
-  "product_identity": {
-  "product_id": null,
-  "research_key": null,
-  "canonical_product_id": null,
-  "canonical_name": null,
-  "brand": null,
-  "manufacturer": null,
-  "model": null,
-  "sku": null,
-  "variant": null,
-  "generation": null,
-  "category": null,
-  "listing_identity_status": "UNKNOWN",
-  "canonical_identity_status": "UNKNOWN",
-  "identity_evidence": []
-},
-"marketplace_listing_reference": {
-  "source_type": "SIDEPANEL_PRODUCT_MANIFEST",
-  "platform": "SHOPEE",
-  "product_id": null,
-  "research_key": null,
-  "product_url": null,
-  "product_name": null,
-  "brand": null,
-  "shop_name": null,
-  "category": null,
-  "displayed_price": null,
-  "displayed_rating": null,
-  "displayed_review_count": null,
-  "displayed_sold_count": null,
-  "listed_variants": [],
-  "seller_claims": [],
-  "listing_specifications": [],
-  "listing_description": null,
-  "collection_date": null,
-  "source_access_status": "UNKNOWN",
-  "notes": null
-},
-  "executive_summary": {
-    "verdict": "INSUFFICIENT_EVIDENCE",
-    "main_strengths": [],
-    "main_weaknesses": [],
-    "main_risks": []
-  },
-  "technical_profile": [],
-  "manufacturer_claims": [],
-  "reality_checks": [],
-  "user_experiences": [],
-  "failure_modes": [],
-  "durability": [],
-  "serviceability": [],
-  "problem_solution_intelligence": {
-    "problems": [],
-    "solutions": [],
-    "diy_fix_intelligence": []
-  },
-  "warranty": [],
-  "safety_and_recalls": [],
-  "ownership_cost": [],
-  "alternatives": [],
-    "use_case_fit": [],
-  "product_value_problem_solving_intelligence": {
-    "product_capabilities": [],
-    "user_needs": [],
-    "user_problems": [],
-    "product_problems_and_limitations": [],
-    "problem_solution_mappings": [],
-    "practical_value_assessments": [],
-    "unsolved_problems_and_value_gaps": [],
-    "buyer_value_verdict": {
-      "status": "INSUFFICIENT_EVIDENCE",
-      "strongest_supported_value": null,
-      "main_unsolved_need": null,
-      "main_trade_off": null,
-      "best_fit_use_cases": [],
-      "poor_fit_use_cases": [],
-      "evidence_ids": [],
-      "limitations": []
-    }
-  },
-  "risk_scorecard": [],
-  "conflicting_evidence": [],
-  "research_gaps": [],
-  "evidence_ledger": [],
-  "recommendation": {
-    "verdict": "INSUFFICIENT_EVIDENCE",
-    "reasons": [],
-    "conditions_before_purchase": [],
-    "best_for": [],
-    "not_suitable_for": []
-  }
-}
+Sertakan satu blok YAML terstruktur berikut. Pertahankan field yang diketahui, gunakan null/UNKNOWN untuk nilai yang tidak tersedia, dan jangan mengarang identifier.
 
-Ketentuan JSON:
-1. JSON harus valid dan dapat diproses oleh parser standar.
-2. Jangan memasukkan komentar di dalam JSON.
-3. Gunakan `null` untuk nilai yang tidak diketahui.
-4. Gunakan array kosong jika tidak ada item yang dapat diverifikasi.
-5. Jangan membuat data untuk memenuhi struktur.
-6. Setiap item temuan harus menyertakan Evidence ID jika didukung sumber.
-7. Jangan menghapus field dari skema.
-8. Jangan menulis teks penjelasan di dalam code block JSON.
+~~~yaml
+research_metadata:
+  request_id: null
+  research_run_id: null
+  research_method: GOOGLE_SEARCH_AI_MODE
+  research_date: null
+  master_prompt_version: "4.1"
+  pipeline_alignment_revision: "4.1.2"
+  canonical_data_contract_version: "1.2"
+  notebooklm_synthesis_prompt_version: "1.4"
+  notebooklm_schema_version: "1.2"
+  input_inventory:
+    - artifact_type: SIDEPANEL_PRODUCT_MANIFEST
+      artifact_status: NOT_PROVIDED
+      stage_status: NOT_RUN
+      source_namespace: SIDEPANEL
+      product_scope: MAIN_PRODUCT
+      artifact_reference: null
+      notes: []
+    - artifact_type: FIELD_REALITY_BUYER_NEEDS_DOSSIER
+      artifact_status: NOT_PROVIDED
+      stage_status: NOT_RUN
+      source_namespace: FIELD_REALITY
+      product_scope: PIPELINE_LEVEL
+      artifact_reference: null
+      notes: []
+    - artifact_type: CEKDULU_WA_BRIEF
+      artifact_status: NOT_PROVIDED
+      stage_status: NOT_RUN
+      source_namespace: MANUAL_INPUT
+      product_scope: MAIN_PRODUCT
+      artifact_reference: null
+      notes: []
+    - artifact_type: SIDEPANEL_REVIEW_EXPORT
+      artifact_status: NOT_PROVIDED
+      stage_status: NOT_RUN
+      source_namespace: SIDEPANEL
+      product_scope: MAIN_PRODUCT
+      artifact_reference: null
+      notes: []
+    - artifact_type: SIDEPANEL_AUDIT
+      artifact_status: NOT_PROVIDED
+      stage_status: NOT_RUN
+      source_namespace: SIDEPANEL
+      product_scope: MAIN_PRODUCT
+      artifact_reference: null
+      notes: []
+    - artifact_type: ALTERNATIVE_PRODUCT_DISCOVERY_V2
+      artifact_status: NOT_PROVIDED
+      stage_status: NOT_RUN
+      source_namespace: OTHER
+      product_scope: ALTERNATIVE_PRODUCT
+      artifact_reference: null
+      notes: []
+
+sources: []
+evidence: []
+findings_index: []
+product_value_problem_solving_intelligence:
+  capabilities: []
+  needs: []
+  user_problems: []
+  product_limitations: []
+  mappings: []
+  practical_value_assessments: []
+  value_gaps: []
+  buyer_verdict:
+    status: INSUFFICIENT_EVIDENCE
+    evidence_ids: []
+    limitations: []
+
+unresolved_items:
+  conflicts: []
+  research_gaps: []
+  open_questions: []
+
+pipeline_handoff:
+  request_id: null
+  main_product:
+    product_id: null
+    research_key: null
+    product_url: null
+    product_identity_status: UNKNOWN
+  buyer_context:
+    source: MANUAL_INPUT
+    purchase_goal: null
+    problem_to_solve_or_avoid: null
+    budget: null
+    main_priority: null
+    main_concerns: []
+    willing_to_consider_alternatives: UNKNOWN
+  main_research:
+    master_prompt_version: "4.1"
+    pipeline_alignment_revision: "4.1.2"
+    research_run_id: null
+    overall_status: INSUFFICIENT_EVIDENCE
+    buyer_fit_verdict: null
+    unmet_needs_or_tradeoffs: []
+    discovery_rationale: []
+  alternative_discovery_gate:
+    result: PERMISSION_UNKNOWN
+    rationale: null
+  handoff_notes:
+    discovery_leads: []
+    unresolved_questions: []
+    identity_conflicts: []
+    limitations: []
+~~~
+
+Ketentuan:
+1. Blok di atas adalah struktur handoff untuk sumber AI Mode dan metadata tahap. Ini bukan schema JSON kanonis; NotebookLM akan memetakan data relevan ke field yang sudah ada pada schema v1.2.
+2. Dalam hasil aktual, sources dan evidence hanya berisi record yang benar-benar ada. Gunakan array kosong bila tidak ada record.
+3. Source Type, access status, verification status, solution dimensions, dan recommendation harus mengikuti Canonical Data Contract v1.2.
+4. Jangan memasukkan Field Reality FR-EV-### ke evidence array AI Mode; simpan sebagai referensi lokal pada Field Reality artifact.
+5. Jangan memasukkan Meta Score Field Reality ke buyer_value_verdict atau product recommendation.
+6. Jangan mengisi pipeline_handoff dengan status COMPLETED jika tahap terkait belum dilakukan.
+7. Output NotebookLM final adalah satu JSON sesuai schema v1.2; jangan membuat JSON kanonis alternatif di Master Prompt.
 
 ## L. FINAL VALIDATION CHECKLIST
 
@@ -4099,68 +3647,91 @@ Akhiri setelah bagian JSON dan validasi internal selesai. Jangan tampilkan check
 
 # PART 24 — CANONICAL DATA CONTRACT & NOTEBOOKLM HANDOFF
 
-Versi prompt: 4.1. Perluasan Product Value & Problem Solving Intelligence harus mempertahankan provenance dan ID AI Mode sesuai bagian Workstream G.
+**Master Prompt:** 4.1  
+**Pipeline Alignment Revision:** 4.1.2  
+**Canonical Data Contract:** v1.2  
+**NotebookLM Synthesis Prompt:** v1.4  
+**NotebookLM JSON Schema:** v1.2
 
-Dokumen normatif: [Canonical Data Contract v1.0](../Canonical_Data_Contract_v1.0.md). Jika aturan lokal berbeda, ikuti kontrak kanonis dan catat konflik; jangan mengubah data mentah atau ID yang sudah dialokasikan.
-
-Bagian ini mengikat output Master Prompt 4.0 dengan NotebookLM Synthesis Prompt v1.1.
+Dokumen normatif lintas tahap adalah [Canonical Data Contract](../Canonical_Data_Contract_v1.0.md). Nama file tersebut masih memakai label v1.0 sebagai legacy path, tetapi versi internal yang berlaku adalah v1.2. Jika aturan lokal berbeda, ikuti kontrak kanonis; pertahankan nilai sumber dan catat konflik, jangan melakukan normalisasi diam-diam.
 
 ## 24.1 Bentuk output AI Mode
 
-Pertahankan laporan utama sebagai Markdown dossier agar mudah dibaca manusia. Namun, seluruh Source dan Evidence yang digunakan dalam dossier wajib memiliki catatan terstruktur yang dapat dipetakan ke JSON NotebookLM. Jangan mengubah laporan Markdown menjadi satu JSON besar.
+1. Output utama AI Mode adalah satu Markdown research dossier sesuai template Part 23.
+2. Sertakan Source Registry, Evidence Ledger, structured upstream records, input inventory, findings index, unresolved items, dan pipeline_handoff bila relevan.
+3. AI Mode tidak menghasilkan JSON final schema NotebookLM dan tidak membuat top-level JSON schema alternatif.
+4. NotebookLM Synthesis Prompt v1.4 adalah adapter yang menghasilkan satu objek JSON kanonis Schema v1.2. Schema version tidak berubah karena perubahan teks/struktur dossier ini.
+5. Dossier Markdown tetap menjadi sumber audit dan konteks; jangan menghapus temuan, caveats, atau record hanya karena tidak memiliki field langsung di JSON.
 
-## 24.2 ID stabil dalam satu research run
+## 24.2 ID stabil dan pemisahan namespace
 
-- Tetapkan satu `research_run_id` untuk satu penelitian.
-- Berikan `SRC-AI-001...` kepada setiap sumber unik dan `EV-AI-001...` kepada setiap bukti atomik yang memiliki locator.
-- Gunakan ulang ID yang sama saat memperbaiki dossier untuk research run yang sama.
-- Jangan menggunakan `SRC-SP` atau `EV-SP` untuk bukti yang ditemukan AI Mode.
-- Setiap Evidence wajib menunjuk satu `source_id` yang benar-benar ada.
-- Jika locator atau URL tidak tersedia, jangan membuat Evidence yang tampak dapat diverifikasi. Catat sebagai open question atau limitation.
+- Tetapkan satu research_run_id untuk satu penelitian produk utama.
+- Alokasikan SRC-AI-001... untuk sumber AI Mode yang benar-benar ditemukan dan EV-AI-001... untuk bukti atomik yang memiliki source dan locator.
+- Pertahankan ID yang sudah ditetapkan saat merevisi dossier untuk research_run_id yang sama.
+- Jangan menggunakan SRC-SP / EV-SP untuk bukti AI Mode.
+- Pertahankan FR-EV-### sebagai local evidence reference Field Reality; jangan mengubahnya menjadi ID canonical.
+- Workstream G memakai CAP-AI, NEED-AI, UP-AI, PRB-AI, MAP-AI, VAL-AI sesuai definisinya.
+- ISSUE-AI adalah referensi netral untuk gejala/laporan masalah yang belum otomatis terbukti sebagai defect.
+- FIND-AI dan SOL-AI adalah referensi lokal dossier; jangan menyamakannya dengan FND-<research_run_id>-### dan SOL-<research_run_id>-### yang dibuat NotebookLM.
+- NotebookLM boleh membuat FND/SOL/CNF/QST hanya untuk entitas sintesis baru sesuai Canonical Data Contract §3.5.
+- Setiap Evidence harus menunjuk tepat satu Source yang benar-benar ada. Tanpa locator/URL yang memadai, jangan membuat Evidence yang tampak dapat diverifikasi.
 
-## 24.3 Canonical source type dan status
+## 24.3 Canonical source type, access status, and verification
 
-Gunakan Source Type dari Canonical Data Contract. Gunakan `MANUFACTURER_DOCUMENT`, bukan `MANUFACTURER_DOCUMENTATION`. Akses sumber memakai `FULL_ACCESS`, `PARTIAL_ACCESS`, `SEARCH_SNIPPET_ONLY`, `NOT_ACCESSIBLE`, `NOT_SEARCHED`, atau `NO_RELEVANT_FINDINGS`.
+Gunakan source_type dari Canonical Data Contract v1.2 §5.2:
+SIDE_PANEL_MANIFEST, SIDE_PANEL_REVIEW, SIDE_PANEL_AUDIT, AI_MODE_RESEARCH, MANUFACTURER_DOCUMENT, SELLER_LISTING, INDEPENDENT_REVIEW, COMMUNITY_REPORT, REGULATORY_SOURCE, MANUAL_INPUT, FIELD_REALITY_RESEARCH, BUYER_NEED_DISCOVERY, ALTERNATIVE_PRODUCT_DISCOVERY, OTHER.
 
-Pisahkan `UNKNOWN` (nilai tidak diketahui) dari `NOT_VERIFIED` (verifikasi belum terbukti). Verification status dan confidence mengikuti enum Canonical Data Contract.
+Access status:
+FULL_ACCESS, PARTIAL_ACCESS, SEARCH_SNIPPET_ONLY, NOT_ACCESSIBLE, NOT_SEARCHED, NO_RELEVANT_FINDINGS.
+
+Verification status:
+MANUFACTURER_CONFIRMED, INDEPENDENTLY_TESTED, MULTI_SOURCE_CORROBORATED, USER_REPORTED, SELLER_CLAIM, MANUFACTURER_CLAIM, HYPOTHESIS, CONFLICTING, UNVERIFIED, NOT_AVAILABLE.
+
+Confidence dan source/evidence relevance tetap dimensi terpisah. UNKNOWN adalah nilai yang tidak diketahui; NOT_VERIFIED/UNVERIFIED adalah status verifikasi, bukan nilai atribut.
 
 ## 24.4 Handoff map untuk NotebookLM
 
-Sediakan bagian `NOTEBOOKLM HANDOFF DATA` di akhir dossier dengan:
-1. `research_metadata`: research_run_id, research_date, research_method, Master Prompt version.
-2. `sources`: source_id, source_type, title/source_name, url/original_url, published_at/publication_date, accessed_at, source_status/access_status, product/variant match, reliability, limitations.
-3. `evidence`: evidence_id, source_id, statement/claim, locator, excerpt atau paraphrase yang diberi label, verification_status, confidence, relevance, limitations.
-4. `findings_index`: daftar finding dan evidence pendukung serta pembantah; ini adalah indeks, bukan schema JSON final.
-5. `unresolved_items`: konflik dan pertanyaan terbuka.
+Bagian 22 dari template Part 23 adalah upstream handoff package dan harus menyediakan:
+1. research_metadata: request_id bila tersedia, research_run_id, research date/method, Master Prompt version, pipeline alignment revision, contract version, target NotebookLM prompt/schema version.
+2. input_inventory: hanya artefak yang benar-benar diberikan; tandai artifact_status PROVIDED/NOT_PROVIDED dan stage_status NOT_RUN/PENDING/PARTIAL/COMPLETED/NOT_APPLICABLE.
+3. sources: source_id, source_type, title, publisher/platform, URL, published_at, accessed_at, source_status, product/variant scope, identity match, reliability, relevance, duplicate status, limitations.
+4. evidence: evidence_id, source_id, statement class, verification status, confidence, claim/observation, locator, excerpt/paraphrase berlabel, product match, context/duration, limitations.
+5. findings_index: FIND-AI reference, finding statement, supporting/contradicting evidence IDs, scope, confidence, limitations.
+6. product_value_problem_solving_intelligence: seluruh CAP-AI, NEED-AI, UP-AI, PRB-AI, MAP-AI, VAL-AI yang benar-benar tersedia.
+7. unresolved_items: conflicts, research gaps, open questions.
+8. pipeline_handoff: buyer context, main product status, main-research status, APD gate, discovery leads, limitations.
 
-Jangan membuat ulang Source/Evidence ID ketika handoff diproses NotebookLM. NotebookLM boleh membuat ID untuk entitas sintesis baru (finding/solution/conflict/question) sesuai kontrak, tetapi tidak boleh menciptakan upstream evidence.
+Jangan membuat ulang Source/Evidence ID saat NotebookLM memproses dossier. NotebookLM boleh membuat ID sintesis FND/SOL/CNF/QST sesuai kontrak. Handoff ini bukan schema JSON final.
 
-## 24.5 Pemetaan konseptual wajib
-- Product Value & Problem Solving Intelligence → `findings.product_utility`, `findings.strengths`, `risks_and_limitations`, `solutions`, dan buyer-fit context sesuai jenis pernyataan. Pertahankan ID `CAP-AI`, `NEED-AI`, `UP-AI`, `PRB-AI`, `MAP-AI`, dan `VAL-AI` pada data turunan; jangan menyamakan user problem dengan product defect.
+## 24.5 Mapping ke NotebookLM canonical JSON v1.2
 
-- Technical profile → `findings.product_utility`, `strengths`, atau `risks_and_limitations` sesuai isi.
-- Reality checks / independent tests → `findings` + `evidence`.
-- User experiences → findings dengan `USER_REPORTED`.
-- Failure modes → `risks_and_limitations`; root cause tetap `HYPOTHESIS` kecuali terbukti.
-- Problem-solution intelligence → `root_cause_assessments` + `solutions`.
-- Alternatives → buyer-fit context / open questions dan referensi produk terpisah; jangan gabungkan identitas alternatif dengan target.
-- Evidence ledger → pecah menjadi `sources` dan `evidence`.
-- Recommendation → enum Recommendation kanonis dengan rationale dan evidence.
-- Konflik dan research limitations → `conflicts` dan `open_questions`.
+Ikuti mapping Canonical Data Contract §6. Pemetaan utama:
 
-NotebookLM Synthesis Prompt v1.1 adalah adapter yang menormalisasi dossier ini ke JSON kanonis. Jangan meminta AI Mode menghasilkan schema JSON NotebookLM yang sama secara terpisah karena perannya adalah riset dan penyediaan evidence, bukan sintesis akhir.
+| Master Prompt dossier | Canonical JSON destination | Rule |
+|---|---|---|
+| Research metadata and input inventory | research_metadata | Preserve exact IDs, dates, method and actual input status |
+| Product identity / listing reconciliation | product_identity + listing_snapshot | Keep listing identity separate from canonical identity |
+| Seller/manufacturer claims | sources + evidence + findings | Preserve attribution and verification |
+| Technical profile / reality checks | findings.product_utility / strengths / risks_and_limitations + evidence | Split atomic statements and conditions |
+| User experiences | evidence + findings | Preserve USER_REPORTED scope; do not infer prevalence |
+| Failure modes | findings.risks_and_limitations + root_cause_assessments | Root cause remains hypothesis unless proven |
+| Problem-solution intelligence | root_cause_assessments + solutions | Map solution dimensions separately |
+| Product Value Workstream G | product_value_problem_solving_intelligence | Preserve typed records and CAP/NEED/UP/PRB/MAP/VAL identifiers |
+| Buyer value verdict / buyer fit | buyer_verdict + findings.buyer_fit | Conditional fit, cite evidence and limitations |
+| Alternatives / competitors | findings.buyer_fit and open_questions, plus separated candidate references where schema supports | Never merge alternative identity into target product |
+| Evidence Ledger | sources + evidence | Each evidence references one existing source |
+| Recommendation | recommendation | Use canonical recommendation enum |
+| Conflicts / limitations / unanswered questions | conflicts + open_questions | Preserve unresolved status |
 
-### 24.6 Legacy label normalization
+Jika suatu artefak tidak dapat direpresentasikan tanpa kehilangan scope, identitas, atau provenance, pertahankan artefak lengkap sebagai sidecar dan catat referensinya di input_inventory/limitations. Jangan menambah top-level key pada schema v1.2.
 
-Jika template lama atau sumber yang ditempel masih menggunakan label berikut, normalisasikan hanya pada data turunan NotebookLM; pertahankan nilai mentah pada dossier dan catat alias yang dipakai:
-- `MANUFACTURER_DOCUMENTATION` → `MANUFACTURER_DOCUMENT`.
-- `FULL_PAGE` → `FULL_ACCESS`; `SEARCH-SNIPPET ONLY` → `SEARCH_SNIPPET_ONLY`; `PARTIAL ACCESS` → `PARTIAL_ACCESS`; `NOT ACCESSIBLE` → `NOT_ACCESSIBLE`.
-- `EXACT_PRODUCT_MATCH` → `EXACT_PRODUCT_MATCH` hanya jika atribut produk/model benar-benar cocok; selain itu gunakan status matching yang sesuai bukti.
-- `NOT VERIFIED` → `UNVERIFIED` untuk verification_status, bukan untuk nilai atribut.
-- `MANUFACTURER_RECOMMENDED` bukan solution_type. Petakan tindakan ke MAINTENANCE/REPAIR/TROUBLESHOOTING/WORKAROUND/PREVENTION dan set solution_source=MANUFACTURER hanya jika berasal dari panduan produsen.
-- `BASIC_TROUBLESHOOTING` → solution_type=`TROUBLESHOOTING`; `DIY` dicatat terpisah pada implementation_method.
-- `VERIFIED_FACT` adalah klasifikasi pernyataan dalam dossier, bukan verification_status. Turunkan status verifikasi dari asal dan kekuatan bukti, jangan menyalin label tanpa pemeriksaan.
+## 24.6 Solution, recommendation, and publication boundaries
 
+- Gunakan solution_type, solution_source, solution_verification_status, implementation_method, dan safety_status secara terpisah.
+- Recommendation harus menggunakan enum canonical: SUITABLE, SUITABLE_WITH_CONDITIONS, NOT_RECOMMENDED_FOR_STATED_NEED, INSUFFICIENT_EVIDENCE, NEEDS_HUMAN_REVIEW.
+- Product quality, buyer fit, research decision, dataset audit, export readiness, publication status, dan affiliate status adalah dimensi berbeda.
+- NotebookLM hanya dapat mengeluarkan publication_status yang diizinkan kontrak (DRAFT, VALIDATION_FAILED, NEEDS_HUMAN_REVIEW, BLOCKED_IDENTITY). NotebookLM tidak berwenang menyetujui atau mempublikasikan.
+- Human review tetap diperlukan sebelum laporan pembeli, halaman WordPress, atau materi publikasi diterbitkan.
 
 # PART 25 — CEKDULU PIPELINE & ALTERNATIVE PRODUCT DISCOVERY HANDOFF
 
@@ -4168,14 +3739,14 @@ Bagian ini mengatur hubungan Master Prompt 4.1 dengan CekDulu, SidePanel, Altern
 
 ## 25.1 Pipeline Position
 
-Ikuti urutan operasional berikut:
+Ikuti urutan operasional berikut. Jalur Field Reality bersifat opsional dan masuk sebagai konteks melalui Package A bila tersedia:
 
 1. **CekDulu intake** — pembeli mengirim WA Brief berisi produk yang sedang dipertimbangkan, tujuan penggunaan, masalah yang ingin diselesaikan/dihindari, budget, prioritas, kekhawatiran, dan izin mempertimbangkan alternatif.
 2. **SidePanel extraction** — operator mengambil Product Manifest dan, bila tersedia, dataset review Shopee beserta hasil auditnya. SidePanel bukan prasyarat untuk semua riset, tetapi Product Manifest menjadi referensi listing utama bila tersedia.
 3. **Master Prompt 4.1 main-product research** — lakukan verifikasi identitas, riset teknis, pengalaman penggunaan, masalah, value/problem-solving, buyer fit, biaya kepemilikan, risiko, dan konteks kompetitor untuk produk utama.
 4. **Alternative discovery decision gate** — setelah dossier utama selesai, tentukan apakah pencarian alternatif diizinkan dan memang dibutuhkan.
-5. **Alternative Product Discovery v2.0** — jika gate lolos, jalankan modul terpisah menggunakan WA Brief + Product Manifest produk utama + dossier Master Prompt 4.1. Modul ini mencari, memverifikasi, dan mengevaluasi kandidat alternatif secara mandiri.
-6. **NotebookLM synthesis** — masukkan dossier utama, SidePanel artifacts, dan output Alternative Product Discovery sebagai sumber terpisah. Pertahankan asal-usul dan batas bukti setiap artefak.
+5. **Alternative Product Discovery v2.0** — jika gate lolos, jalankan modul terpisah menggunakan WA Brief + Product Manifest produk utama + dossier Master Prompt 4.1 dengan Pipeline Alignment Revision 4.1.2. Modul ini mencari, memverifikasi, dan mengevaluasi kandidat alternatif secara mandiri.
+6. **NotebookLM synthesis** — masukkan dossier utama, SidePanel artifacts, dan output Alternative Product Discovery sebagai sumber terpisah. Gunakan NotebookLM Synthesis Prompt v1.4 / JSON Schema v1.2. Pertahankan asal-usul dan batas bukti setiap artefak.
 7. **CekDulu report / publication** — susun laporan pembeli dan materi katalog hanya dari temuan yang telah melewati pemeriksaan kualitas dan verifikasi manusia yang diperlukan.
 
 Jangan melewati decision gate. Jangan menjalankan pencarian alternatif hanya karena ada bagian kompetitor dalam laporan utama.
