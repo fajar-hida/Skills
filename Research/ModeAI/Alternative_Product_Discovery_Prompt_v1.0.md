@@ -1,7 +1,7 @@
 # ALTERNATIVE PRODUCT DISCOVERY PROMPT
 ## Independent Cross-Platform Consumer Intelligence Research
 
-**Version:** 2.1  
+**Version:** 2.2  
 **Research Engine:** Google Search AI Mode  
 **Primary Market:** Indonesia  
 **Language:** Bahasa Indonesia  
@@ -161,7 +161,7 @@ Output Master Prompt 4.1 merupakan baseline bukti untuk alasan pencarian dan per
 - Jika WA Brief tidak tersedia, jangan mengasumsikan kebutuhan atau izin alternatif. Status izin alternatif adalah `UNKNOWN`; jangan jalankan discovery.
 - Jika pengguna secara eksplisit tidak bersedia mempertimbangkan alternatif, hentikan proses dengan `NOT_AUTHORIZED_BY_BUYER`.
 - Jika Product Manifest dan WA Brief menunjuk listing berbeda, catat `INPUT_IDENTITY_CONFLICT` dan hentikan rekomendasi sampai konflik diperiksa.
-- Jika output Master Prompt 4.1 tidak tersedia atau tidak cukup menjelaskan fungsi produk dan kebutuhan pembeli, gunakan `INSUFFICIENT_INPUT`.
+- Jika output Master Prompt 4.1 tidak tersedia atau tidak cukup menjelaskan fungsi produk dan kebutuhan pembeli, gunakan `INSUFFICIENT_MAIN_RESEARCH` sebagai hasil decision gate.
 - Jangan meminta ulang informasi yang sudah tersedia di WA Brief. Catat hanya informasi yang benar-benar belum tersedia dan material bagi keputusan.
 - Jangan membuat Request ID, product_id, atau research_key baru.
 
@@ -436,6 +436,55 @@ Jangan memberi namespace `SIDEPANEL` pada hasil web search biasa.
 
 Jangan membuat upstream source_id/evidence_id palsu. Jika sistem ID dari riset utama tersedia, pertahankan ID tersebut. Untuk bukti baru modul ini, gunakan ID lokal berurutan seperti `APD-SRC-001` dan `APD-EV-001`; jangan menyamarkannya sebagai ID Master Prompt 4.1 atau SidePanel.
 
+## 7.1 CANONICAL DATA CONTRACT ALIGNMENT — WAJIB
+
+Bagian ini mengikuti Canonical Data Contract (CDC) v1.2 dan mengungguli istilah/format lama yang bertentangan di bagian lain prompt ini.
+
+### A. Identifier dan scope
+- `request_id`: dari WA Brief.
+- `discovery_run_id`: satu eksekusi APD; bukan `research_run_id` produk utama. Gunakan allocator/orchestrator; jika tidak tersedia, null dan tandai `IDENTIFIER_NOT_ALLOCATED`.
+- `candidate_id`: satu kandidat dalam satu discovery run; bukan `product_id` atau `canonical_product_id`. Gunakan ID dari allocator; jangan mengarang.
+- `alternative_product_id`: hanya jika disediakan sistem untuk artefak alternatif; jika tidak, null.
+- `product_id`: hanya setelah listing Shopee konkret diidentifikasi melalui proses Manifest/identity resolution.
+- `canonical_product_id`: hanya jika canonical identity `VERIFIED`; selain itu wajib null.
+- Jangan menyalin ID produk utama ke identitas alternatif.
+
+### B. Gate enum canonical
+`discovery_gate_result` wajib tepat satu dari:
+- `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`
+- `NO_DISCOVERY_NEEDED`
+- `NOT_AUTHORIZED_BY_BUYER`
+- `PERMISSION_UNKNOWN`
+- `INSUFFICIENT_MAIN_RESEARCH`
+Jangan gunakan `RUN` atau `INSUFFICIENT_INPUT` sebagai gate value. `overall_status` terpisah dari gate.
+
+### C. Identity enum — jangan campur makna
+- `identity_match_status` mengikuti CDC §2.2: `EXACT_LISTING_MATCH`, `EXACT_PRODUCT_MATCH`, `PROBABLE_PRODUCT_MATCH`, `VARIANT_MATCH`, `PRODUCT_FAMILY_MATCH`, `SIMILAR_PRODUCT`, `MISMATCH`, `UNKNOWN`.
+- `canonical_identity_status` mengikuti CDC §2.3: `VERIFIED`, `PARTIALLY_VERIFIED`, `NOT_VERIFIED`, `CONFLICTING`, `NOT_APPLICABLE`.
+- `listing_identity_status` mengikuti CDC §2.4: `MATCH`, `PARTIAL_MATCH`, `CONFLICT`, `NOT_VERIFIED`, `NOT_APPLICABLE`.
+- Ketiga field tersebut berbeda. Jangan gunakan enum lama `MATCH_VERIFIED`, `MISMATCH`, `UNVERIFIED`, `NOT_FOUND`, atau `NOT_CHECKED` untuk `listing_identity_status`. Jika URL tidak ditemukan, tulis `NOT_FOUND` pada field URL.
+
+### D. Source dan Evidence ID
+- Sumber AI Mode: `SRC-AI-###`; bukti atomik AI Mode: `EV-AI-###`.
+- Dokumen produsen: `SRC-MAN-###` / `EV-MAN-###` jika dialokasikan workflow.
+- Pertahankan upstream IDs dari Master Prompt tanpa perubahan.
+- Setiap evidence harus menunjuk tepat ke source yang benar-benar ada; klaim material kandidat harus merujuk evidence IDs valid.
+- Jangan memakai `SRC-SP`/`EV-SP` untuk sumber yang hanya ditemukan melalui web search.
+- Jangan membuat IDs untuk menutup kekurangan provenance. Jika belum dialokasikan, catat `evidence_mapping_status: PARTIAL` atau `UNAVAILABLE`.
+- `APD-SRC-*`/`APD-EV-*` pada artefak lama hanya legacy local references; jangan mengubahnya diam-diam menjadi canonical IDs.
+
+### E. NotebookLM sidecar
+APD tetap artefak terpisah dan tidak mengubah top-level JSON Schema NotebookLM v1.2. Daftarkan di `research_metadata.input_inventory` sebagai `ALTERNATIVE_PRODUCT_DISCOVERY_V2` (atau label adapter yang didukung), serta pertahankan file lengkap sebagai sidecar. NotebookLM harus menjaga candidate scope, identity fields, source/evidence IDs, buyer fit, verification, confidence, limitations, dan gate result. Jangan memasukkan evidence alternatif ke scope produk utama.
+
+### F. Input dan gate integrity
+- WA Brief tidak ada atau permission tidak jelas: `PERMISSION_UNKNOWN`; jangan melakukan discovery.
+- Buyer menolak: `NOT_AUTHORIZED_BY_BUYER`.
+- Dossier utama tidak tersedia/tidak memadai: `INSUFFICIENT_MAIN_RESEARCH`.
+- Hanya izin YES plus alasan berbasis bukti yang memadai yang mengizinkan `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`.
+- Konflik URL WA Brief dengan Product Manifest harus dicatat dan menghentikan rekomendasi sampai diselesaikan.
+
+---
+
 ## 8. REQUIRED OUTPUT FORMAT
 
 Tulis seluruh hasil dalam Bahasa Indonesia dengan struktur dan urutan berikut. Jangan menghilangkan bagian; jika tidak tersedia, tulis status yang sesuai.
@@ -443,7 +492,7 @@ Tulis seluruh hasil dalam Bahasa Indonesia dengan struktur dan urutan berikut. J
 ### A. RESEARCH METADATA
 
 - `module_name`: `ALTERNATIVE_PRODUCT_DISCOVERY`
-- `module_version`: `2.0`
+- `module_version`: `2.2`
 - `research_engine`: `GOOGLE_SEARCH_AI_MODE`
 - `primary_market`: `INDONESIA`
 - `request_id`: persis dari WA Brief
@@ -452,7 +501,7 @@ Tulis seluruh hasil dalam Bahasa Indonesia dengan struktur dan urutan berikut. J
 - `main_product_research_reference`: identitas/nama file output Master Prompt 4.1
 - `research_date`: tanggal pelaksanaan
 - `buyer_permission`: YES / NO / UNKNOWN
-- `discovery_gate_result`: RUN / NO_DISCOVERY_NEEDED / NOT_AUTHORIZED_BY_BUYER / PERMISSION_UNKNOWN / INSUFFICIENT_INPUT
+- `discovery_gate_result`: `RUN_ALTERNATIVE_PRODUCT_DISCOVERY` / `NO_DISCOVERY_NEEDED` / `NOT_AUTHORIZED_BY_BUYER` / `PERMISSION_UNKNOWN` / `INSUFFICIENT_MAIN_RESEARCH`
 - `overall_status`: COMPLETED / PARTIAL / INSUFFICIENT_INPUT / NO_QUALIFIED_ALTERNATIVE / NOT_AUTHORIZED_BY_BUYER / NO_DISCOVERY_NEEDED
 
 ### B. INPUT INTEGRITY & BUYER REQUIREMENT BASELINE
@@ -507,7 +556,7 @@ Ulangi struktur berikut untuk setiap alternatif yang lolos seleksi.
 - `variant`:
 - `official_product_url`:
 - `shopee_product_url`:
-- `listing_identity_status`: MATCH_VERIFIED / PARTIAL_MATCH / MISMATCH / UNVERIFIED / NOT_FOUND / NOT_CHECKED
+- `listing_identity_status`: MATCH / PARTIAL_MATCH / CONFLICT / NOT_VERIFIED / NOT_APPLICABLE
 - Product Category:
 - Main Function:
 - Manufacturer:
@@ -565,7 +614,7 @@ Untuk setiap klaim utama:
 - `variant`:
 - `official_product_url`:
 - `shopee_product_url`:
-- `listing_identity_status`: MATCH_VERIFIED / PARTIAL_MATCH / MISMATCH / UNVERIFIED / NOT_FOUND / NOT_CHECKED
+- `listing_identity_status`: MATCH / PARTIAL_MATCH / CONFLICT / NOT_VERIFIED / NOT_APPLICABLE
 - Listing Identity Evidence (explain which model/variant details were compared):
 - Observed Price:
 - Price Check Date:
@@ -675,7 +724,7 @@ Gunakan salah satu hasil keputusan:
 
 ## 10. FINAL OPERATING INSTRUCTION
 
-Jalankan decision gate terlebih dahulu. Jika izin pengguna tidak ada atau tidak jelas, jangan melakukan discovery. Untuk setiap alternatif yang ditemukan dan ditampilkan, WAJIB keluarkan field `product_name`, `brand`, `model`, `variant`, `official_product_url`, `shopee_product_url`, dan `listing_identity_status`; field tidak boleh dihilangkan dan URL tidak boleh ditebak. Jika discovery diizinkan dan memiliki alasan yang relevan, bangun baseline kebutuhan dari WA Brief, gunakan Product Manifest untuk mengikat identitas listing utama, dan gunakan Master Prompt 4.1 sebagai baseline bukti.
+Jalankan decision gate terlebih dahulu. Jika izin pengguna tidak ada atau tidak jelas, gunakan gate canonical `PERMISSION_UNKNOWN` dan jangan melakukan discovery. Untuk setiap alternatif yang ditemukan dan ditampilkan, WAJIB keluarkan field `product_name`, `brand`, `model`, `variant`, `official_product_url`, `shopee_product_url`, dan `listing_identity_status`; field tidak boleh dihilangkan dan URL tidak boleh ditebak. Jika gate `RUN_ALTERNATIVE_PRODUCT_DISCOVERY` diizinkan dan memiliki alasan yang relevan, bangun baseline kebutuhan dari WA Brief, gunakan Product Manifest untuk mengikat identitas listing utama, dan gunakan Master Prompt 4.1 sebagai baseline bukti.
 
 Lakukan pencarian dan verifikasi kandidat secara terpisah. Hasilkan maksimal tiga alternatif yang benar-benar relevan. Jangan memaksakan rekomendasi, jangan mengarang data, dan jangan menjadikan potensi affiliate sebagai dasar penilaian.
 
