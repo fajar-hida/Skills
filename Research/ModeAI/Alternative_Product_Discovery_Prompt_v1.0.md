@@ -313,14 +313,15 @@ Jika identitas model tidak dapat dipastikan, tandai `UNVERIFIED` dan jangan meny
 
 **Enum `listing_identity_status` (wajib):**
 
-- `MATCH_VERIFIED`: listing Shopee cocok dengan brand, model, dan varian yang diteliti berdasarkan bukti yang memadai.
-- `PARTIAL_MATCH`: listing tampak cocok pada brand/model, tetapi varian atau detail penting belum dapat dipastikan.
-- `MISMATCH`: listing mengarah ke model/varian/produk yang berbeda.
-- `UNVERIFIED`: listing ditemukan, tetapi bukti identitas tidak cukup untuk memastikan kecocokan.
-- `NOT_FOUND`: listing Shopee yang cocok tidak ditemukan.
-- `NOT_CHECKED`: pemeriksaan listing belum dilakukan.
+- `MATCH`: listing yang diperiksa cocok dengan identitas kandidat/model/varian berdasarkan bukti memadai.
+- `PARTIAL_MATCH`: listing tampak cocok, tetapi varian atau detail penting belum dapat dipastikan.
+- `CONFLICT`: listing mengarah ke model/varian/produk yang berbeda dari identitas kandidat.
+- `NOT_VERIFIED`: listing ditemukan atau diperiksa, tetapi bukti identitas belum cukup.
+- `NOT_APPLICABLE`: pemeriksaan listing tidak berlaku pada konteks kandidat.
 
-Jangan gunakan `MATCH_VERIFIED` hanya berdasarkan judul listing. Periksa deskripsi, pilihan varian, foto/identitas produk, kode model, atau bukti lain yang tersedia. Jika listing memiliki banyak varian, pastikan varian yang dimaksud dapat diidentifikasi. `MISMATCH` dan `UNVERIFIED` tidak boleh diperlakukan sebagai link pembelian terverifikasi.
+Jika listing URL tidak ditemukan, isi `shopee_product_url` dengan `NOT_FOUND`/null sesuai format output; jangan memakai `NOT_FOUND` sebagai nilai enum `listing_identity_status`.
+
+Jangan gunakan `MATCH` hanya berdasarkan judul listing. Periksa deskripsi, pilihan varian, foto/identitas produk, kode model, atau bukti lain yang tersedia. Jika listing memiliki banyak varian, pastikan varian yang dimaksud dapat diidentifikasi. `CONFLICT` dan `NOT_VERIFIED` tidak boleh diperlakukan sebagai link pembelian terverifikasi.
 
 ### Step 5 — Evaluate Problem-Solution Fit
 
@@ -434,7 +435,7 @@ Gunakan namespace sumber:
 
 Jangan memberi namespace `SIDEPANEL` pada hasil web search biasa.
 
-Jangan membuat upstream source_id/evidence_id palsu. Jika sistem ID dari riset utama tersedia, pertahankan ID tersebut. Untuk bukti baru modul ini, gunakan ID lokal berurutan seperti `APD-SRC-001` dan `APD-EV-001`; jangan menyamarkannya sebagai ID Master Prompt 4.1 atau SidePanel.
+Jangan membuat upstream source_id/evidence_id palsu. Pertahankan ID dari riset utama. Untuk sumber AI Mode baru gunakan `SRC-AI-###` dan `EV-AI-###` sesuai CDC §3.4; untuk dokumen produsen gunakan `SRC-MAN-###`/`EV-MAN-###` bila dialokasikan workflow. ID lokal APD lama hanya legacy pointer non-canonical dan harus memiliki mapping eksplisit jika dapat dibuktikan.
 
 ## 7.1 CANONICAL DATA CONTRACT ALIGNMENT — WAJIB
 
@@ -496,6 +497,8 @@ Tulis seluruh hasil dalam Bahasa Indonesia dengan struktur dan urutan berikut. J
 - `research_engine`: `GOOGLE_SEARCH_AI_MODE`
 - `primary_market`: `INDONESIA`
 - `request_id`: persis dari WA Brief
+- `discovery_run_id`: ID eksekusi APD sesuai CDC §2.1; dari allocator/orchestrator, bukan dibuat oleh model.
+- `evidence_mapping_status`: AVAILABLE / PARTIAL / UNAVAILABLE
 - `main_product_id`: persis dari Product Manifest jika tersedia
 - `main_product_research_key`: persis dari Product Manifest jika tersedia
 - `main_product_research_reference`: identitas/nama file output Master Prompt 4.1
@@ -548,6 +551,13 @@ Jika gate tidak lolos, jelaskan alasannya dan jangan menghasilkan profil rekomen
 Ulangi struktur berikut untuk setiap alternatif yang lolos seleksi.
 
 #### Alternative [Number] — [Brand + Model]
+
+**Canonical identity linkage**
+- `candidate_id`: ID kandidat dalam `discovery_run_id`, dialokasikan sistem; jika tidak tersedia, null dan tandai `IDENTIFIER_NOT_ALLOCATED`.
+- `alternative_product_id`: ID alternatif bila disediakan sistem; selain itu null.
+- `product_id`: null sampai listing konkret diidentifikasi melalui workflow Product Manifest.
+- `canonical_product_id`: null kecuali canonical identity `VERIFIED`.
+- `identity_match_status`: enum CDC §2.2 untuk pencocokan identitas kandidat.
 
 **1. Product Identity — REQUIRED FIELDS**
 - `product_name`:
@@ -658,7 +668,7 @@ Jangan menyimpulkan satu pemenang universal jika pilihan bergantung pada kebutuh
 
 Bagian ini hanya menyiapkan informasi untuk pemeriksaan affiliate, bukan memutuskan kelayakan komisi.
 
-Untuk produk utama dan setiap alternatif, tampilkan `product_name`, `brand`, `model`, `variant`, `official_product_url`, `shopee_product_url`, dan `listing_identity_status` (gunakan nilai `UNKNOWN`/`NOT_FOUND`/`NOT_CHECKED` bila memang belum tersedia), lalu tampilkan:
+Untuk produk utama dan setiap alternatif, tampilkan `product_name`, `brand`, `model`, `variant`, `official_product_url`, `shopee_product_url`, dan `listing_identity_status` dengan enum CDC §2.4. Jika URL belum ditemukan, gunakan `NOT_FOUND` pada field URL; jangan mengubah enum status.
 
 - Product Role: MAIN_PRODUCT / ALTERNATIVE.
 - Consumer Purchase Motivation.
