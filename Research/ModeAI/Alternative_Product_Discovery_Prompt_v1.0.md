@@ -557,6 +557,7 @@ Ulangi struktur berikut untuk setiap alternatif yang lolos seleksi.
 - `alternative_product_id`: ID alternatif bila disediakan sistem; selain itu null.
 - `product_id`: null sampai listing konkret diidentifikasi melalui workflow Product Manifest.
 - `canonical_product_id`: null kecuali canonical identity `VERIFIED`.
+- `canonical_identity_status`: `VERIFIED` / `PARTIALLY_VERIFIED` / `NOT_VERIFIED` / `CONFLICTING` / `NOT_APPLICABLE` sesuai CDC §2.3.
 - `identity_match_status`: enum CDC §2.2 untuk pencocokan identitas kandidat.
 
 **1. Product Identity — REQUIRED FIELDS**
@@ -729,8 +730,9 @@ Gunakan salah satu hasil keputusan:
 8. Jangan menganggap rekomendasi alternatif sebagai endorsement atau jaminan kualitas.
 9. Affiliate eligibility dan komisi harus diverifikasi secara terpisah.
 10. Masukkan output riset utama dan output Alternative Product Discovery ke NotebookLM sebagai sumber terpisah.
-11. Jika output diproses oleh NotebookLM, minta NotebookLM mempertahankan provenance dan membedakan evidence produk utama dari evidence alternatif.
-12. Jangan menganggap hasil sintesis NotebookLM sebagai validasi independen baru.
+11. Daftarkan artefak APD di `research_metadata.input_inventory` sebagai `ALTERNATIVE_PRODUCT_DISCOVERY_V2` (atau label adapter yang didukung), dan pertahankan file APD lengkap sebagai sidecar karena NotebookLM JSON Schema v1.2 tidak menambahkan top-level keys untuk APD.
+12. Jika output diproses oleh NotebookLM, minta NotebookLM mempertahankan provenance, candidate scope, dan membedakan evidence produk utama dari evidence alternatif.
+13. Jangan menganggap hasil sintesis NotebookLM sebagai validasi independen baru.
 
 ## 10. FINAL OPERATING INSTRUCTION
 
