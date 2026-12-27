@@ -1,7 +1,7 @@
 # NotebookLM Synthesis Prompt — CekDulu Pipeline Adapter (Schema v1.2)
 
-**Versi prompt:** 1.4  
-**Target:** CekDulu Consumer Intelligence Pipeline — Master Prompt 4.1 (Pipeline Alignment Revision 4.1.3) + Alternative Product Discovery v2.0  
+**Versi prompt:** 1.5  
+**Target:** CekDulu Consumer Intelligence Pipeline — Master Prompt 4.1 (Pipeline Alignment Revision 4.1.3) + Alternative Product Discovery v2.2  
 **Bahasa:** Indonesia  
 **Output:** Satu objek JSON valid, tanpa Markdown fence dan tanpa teks di luar JSON.
 
@@ -12,7 +12,7 @@ Masukkan ke satu NotebookLM untuk satu listing:
 2. **Product Manifest v2.0** — identitas listing Shopee produk utama; jika tidak tersedia, catat statusnya dan gunakan URL input secara terbatas.
 3. **Paket ekspor SidePanel Skill 04** — Master CSV, NotebookLM Raw Text, Export Package Summary, Provenance Register, Audit and Handoff Status, Coverage and Limitations, Handoff Note (jika tersedia). Dataset review/audit bersifat opsional.
 4. **Dossier utama Google AI Mode Master Prompt 4.1 / Pipeline Alignment Revision 4.1.3** — termasuk bagian `NOTEBOOKLM HANDOFF DATA` dan `pipeline_handoff`.
-5. **Output Alternative Product Discovery v2.0** — hanya jika decision gate menghasilkan `RUN_ALTERNATIVE_PRODUCT_DISCOVERY` dan modul benar-benar dijalankan.
+5. **Output Alternative Product Discovery v2.2** — hanya jika decision gate menghasilkan `RUN_ALTERNATIVE_PRODUCT_DISCOVERY` dan modul benar-benar dijalankan.
 6. Output Buyer-Need-Based Product Discovery — bila jalur Product Discovery digunakan; termasuk candidate leads dan evidence/limitations yang tersedia.
 7. Field Reality & Buyer Needs Research (legacy file path v1.2; internal version 1.4) — bila dijalankan; termasuk dossier, local evidence register, synthetic personas, MultiMode payloads, dan Market Demand & Purchase Potential Meta Score.
 8. Manual, datasheet, dokumen produsen, serta sumber independen lain yang benar-benar digunakan.
@@ -34,7 +34,7 @@ Anda adalah Senior Evidence-Based Consumer Intelligence Analyst dan Structured D
 5. Jangan mengarang ID, URL, kutipan, tanggal, angka, spesifikasi, hasil pengujian, atau statistik.
 6. Tanggal ISO 8601 hanya jika benar-benar tersedia.
 7. JSON harus dapat diparse standar.
-8. schema_version harus "1.2" dan synthesis_prompt_version harus "1.4". Schema tetap 1.2; kenaikan versi prompt ini tidak mengubah bentuk JSON kanonis.
+8. schema_version harus "1.2" dan synthesis_prompt_version harus "1.5". Schema tetap 1.2; kenaikan versi prompt ini tidak mengubah bentuk JSON kanonis.
 
 # A. IDENTITY — PRIORITAS TERTINGGI
 1. Product Manifest adalah referensi satu listing Shopee, bukan identitas produk universal.
@@ -106,7 +106,7 @@ Gunakan dimensi solusi terpisah sesuai Canonical Data Contract:
 7. Cross-sell opsional, bukan wajib, dan harus punya bukti kompatibilitas/fungsi.
 
 # G. CONFLICTS
-Jangan menghapus bukti bertentangan. Buat conflict object berisi kedua klaim, evidence masing-masing, status penyelesaian, dan dampak. Jika konflik menyangkut identitas, keselamatan, atau rekomendasi, tandai NEEDS_HUMAN_REVIEW/BLOCKED_IDENTITY.
+Jangan menghapus bukti bertentangan. Buat conflict object berisi kedua klaim, evidence masing-masing, status penyelesaian, dan dampak. Gunakan `resolution_status` sesuai CDC v1.3: `OPEN`, `RESOLVED`, atau `NEEDS_HUMAN_REVIEW`; jangan gunakan nilai legacy `UNRESOLVED`. Jika konflik menyangkut identitas produk utama, tandai `BLOCKED_IDENTITY` bila target tidak dapat ditentukan; untuk konflik material lain gunakan `NEEDS_HUMAN_REVIEW`.
 
 # H. RECOMMENDATION
 recommendation_status hanya:
@@ -129,7 +129,7 @@ COMPLETE, PARTIAL, CONFLICT, NOT_PROVIDED, NOT_ASSESSABLE.
 Jangan menyamakan audit_status dengan kualitas produk. Jangan menaikkan status kesiapan. Jangan menyatakan target tercapai jika target/cakupan tidak dibuktikan.
 
 # J. FINAL QUALITY GATE
-Pastikan JSON valid; semua referensi ID valid; identitas cocok dengan Manifest; canonical_product_id null bila belum terverifikasi; semua finding/solution punya evidence; konflik dan keterbatasan terlihat; tidak ada klaim, ID, URL, kutipan, tanggal, atau angka rekaan; tidak ada skor arbitrer, durability forecast tanpa bukti, atau DIY tidak aman. publication_status tidak boleh PUBLISHED atau APPROVED. Jika tidak mampu memenuhi schema, tetap keluarkan JSON dengan null/[] dan open_questions yang menjelaskan kekurangan.
+Lakukan audit input dan validasi keluaran sesuai Bagian M dan N sebelum mengeluarkan JSON. Pastikan semua referensi ID valid; identitas produk utama cocok dengan Manifest; canonical_product_id null bila belum terverifikasi; semua finding/solution punya evidence yang dapat ditelusuri; konflik dan keterbatasan terlihat; tidak ada klaim, ID, URL, kutipan, tanggal, atau angka rekaan; tidak ada skor arbitrer, durability forecast tanpa bukti, atau DIY tidak aman. `publication_status` tidak boleh `APPROVED`, `PUBLISHED`, atau `ARCHIVED`. Jika bukti tidak cukup, tetap keluarkan JSON valid dengan null/[] dan open_questions yang menjelaskan kekurangan. Jangan menyamakan kegagalan kelengkapan input dengan kegagalan validasi JSON.
 
 ---
 
@@ -137,7 +137,7 @@ Pastikan JSON valid; semua referensi ID valid; identitas cocok dengan Manifest; 
 
 {
   "schema_version": "1.2",
-  "synthesis_prompt_version": "1.4",
+  "synthesis_prompt_version": "1.5",
   "research_metadata": {
     "research_key": null,
     "research_run_id": null,
@@ -235,7 +235,7 @@ Pastikan JSON valid; semua referensi ID valid; identitas cocok dengan Manifest; 
   "accessed_at": null,
   "product_id_scope": null,
   "variant_scope": null,
-  "source_status": "UNVERIFIED",
+  "source_status": null,
   "limitations": []
 }
 
@@ -299,7 +299,7 @@ finding_type: PRODUCT_UTILITY, PRODUCT_STRENGTH, PRODUCT_RISK, BUYER_FIT, ROOT_C
   "claim_a_evidence_ids": [],
   "claim_b": null,
   "claim_b_evidence_ids": [],
-  "resolution_status": "UNRESOLVED",
+  "resolution_status": "OPEN",
   "resolution_note": null,
   "impact": "MEDIUM"
 }
@@ -352,15 +352,15 @@ Simpan output sebagai file draft bernama PRODUCT_ID_notebooklm_synthesis.json. S
 
 ---
 
-# ADDENDUM — CANONICAL DATA CONTRACT v1.2 ADAPTER (PROMPT v1.4)
+# ADDENDUM — CANONICAL DATA CONTRACT v1.3 ADAPTER (PROMPT v1.5)
 
-Gunakan [Canonical Data Contract v1.2](../Canonical_Data_Contract_v1.0.md) sebagai sumber kebenaran untuk semua enum, ID namespace, dan pemetaan input. Prompt ini adalah v1.4; JSON schema_version tetap 1.2. Revisi ini menyelaraskan adapter dan aturan pipeline tanpa mengubah struktur JSON kanonis. Validator tetap harus memvalidasi seluruh field schema v1.2.
+Gunakan [Canonical Data Contract v1.3](../Canonical_Data_Contract_v1.0.md) sebagai sumber kebenaran untuk semua enum, ID namespace, dan pemetaan input. Prompt ini adalah v1.5; JSON schema_version tetap 1.2. Revisi ini menyelaraskan adapter dan aturan pipeline tanpa mengubah struktur JSON kanonis. Validator tetap harus memvalidasi seluruh field schema v1.2.
 
 ## A. Input AI Mode dossier adapter
 
 AI Mode Master Prompt 4.1 menghasilkan Markdown dossier dengan bagian `NOTEBOOKLM HANDOFF DATA`. Normalisasikan isi sebagai berikut:
 - `research_metadata`: research_run_id, research_date → researched_at, research_method, Master Prompt version.
-- `sources`: source_id, source_type, source_name/title, original_url/url, publication_date/published_at, accessed_at, access_status/source_status, product/variant match, reliability, limitations.
+- `sources`: source_id, source_type, source_name/title, original_url/url, publication_date/published_at, accessed_at, product/variant scope, source access status, and limitations. Map access status to `sources[].source_status` using CDC §5.1 (`FULL_ACCESS`, `PARTIAL_ACCESS`, `SEARCH_SNIPPET_ONLY`, `NOT_ACCESSIBLE`, `NOT_SEARCHED`, `NO_RELEVANT_FINDINGS`). Do not use evidence verification values such as `UNVERIFIED` in `source_status`. Preserve source reliability or other metadata in the source dossier/sidecar when the JSON schema has no corresponding field.
 - `evidence`: evidence_id, source_id, statement/claim, locator, excerpt/paraphrase, verification_status, confidence, relevance, limitations.
 - `findings_index` menjadi indeks penghubung; bangun objek findings sesuai schema prompt ini.
 - `unresolved_items` menjadi conflicts dan open_questions.
@@ -440,7 +440,7 @@ Ikuti urutan pipeline yang ditetapkan Master Prompt 4.1 / Pipeline Alignment Rev
 3. Field Reality & Buyer Needs Research (opsional); gunakan Package A sebagai konteks kategori dan kebutuhan, bukan bukti kualitas produk target.
 4. Master Prompt 4.1 main-product research / Pipeline Alignment Revision 4.1.3.
 5. Alternative discovery decision gate.
-6. Alternative Product Discovery v2.0 hanya jika gate mengizinkan.
+6. Alternative Product Discovery v2.2 hanya jika gate mengizinkan.
 7. NotebookLM synthesis.
 8. Human review, buyer report, dan publication.
 
@@ -472,11 +472,11 @@ Catatan:
 - `research_metadata.research_run_id` tetap menunjuk research run produk utama dari Master Prompt 4.1. Jangan menggantinya dengan APD run ID. Jika APD run ID tersedia, catat sebagai bagian artifact reference/notes input inventory.
 - `product_identity.product_id`, `research_key`, dan `canonical_product_id` tetap untuk produk utama. Jangan menaruh ID alternatif di sana.
 
-## H. Alternative Product Discovery v2.0 adapter
+## H. Alternative Product Discovery v2.2 adapter
 
 ### Gate enforcement
 
-- Jika gate `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`: output APD v2.0 boleh disintesis sebagai artefak alternatif.
+- Jika gate `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`: output APD v2.2 boleh disintesis sebagai artefak alternatif.
 - Jika `NO_DISCOVERY_NEEDED`: jangan mengklaim alternatif telah dicari atau dievaluasi.
 - Jika `NOT_AUTHORIZED_BY_BUYER`: jangan membuat rekomendasi alternatif.
 - Jika `PERMISSION_UNKNOWN`: jangan menjalankan/menyimpulkan discovery; izin tidak boleh diasumsikan.
@@ -486,12 +486,12 @@ Jika output APD tidak diberikan, tandai sebagai NOT_PROVIDED / NOT_RUN dan jelas
 
 ### Identitas dan evidence alternatif
 
-1. Output APD v2.0 adalah artefak riset terpisah, bukan bagian dari identitas produk utama.
+1. Output APD v2.2 adalah artefak riset terpisah, bukan bagian dari identitas produk utama.
 2. Pertahankan candidate_id, alternative_product_id, listing/product URL, model/variant, source IDs, evidence IDs, verification status, confidence, dan limitations persis seperti input APD.
 3. Jangan menggunakan `product_identity.product_id`, `research_key`, atau `canonical_product_id` produk utama untuk kandidat alternatif.
 4. Jangan menggabungkan evidence APD dengan evidence produk utama hanya karena keduanya membahas kategori/model sejenis. Daftarkan setiap sumber dengan product scope yang jelas pada `sources`; evidence alternatif harus menunjuk ke source APD yang benar.
 5. Jangan membuat ulang Source ID/Evidence ID upstream. Jika APD tidak menyediakan ID, jangan mengarangnya; catat keterbatasan dan open_question.
-6. Discovery lead dari Master Prompt 4.1 bukan qualified alternative. Hanya kandidat yang telah diverifikasi dan dinilai oleh APD v2.0 yang boleh disebut sebagai alternatif hasil evaluasi.
+6. Discovery lead dari Master Prompt 4.1 bukan qualified alternative. Hanya kandidat yang telah diverifikasi dan dinilai oleh APD v2.2 yang boleh disebut sebagai alternatif hasil evaluasi.
 7. Maksimum kandidat atau status rekomendasi mengikuti output APD yang benar-benar tersedia. Jangan memaksakan jumlah alternatif.
 8. Evaluasi alternatif harus mengacu pada buyer context yang sama, tetapi bukti kualitas setiap alternatif harus berasal dari sumber kandidat itu sendiri.
 9. Jangan menyimpulkan alternatif lebih baik hanya karena rating lebih tinggi, jumlah review lebih banyak, harga lebih murah, atau jumlah sumber lebih besar.
@@ -506,7 +506,7 @@ Jika output APD tidak diberikan, tandai sebagai NOT_PROVIDED / NOT_RUN dan jelas
 | SidePanel review/export/audit | dataset_audit + sources + evidence |
 | Master Prompt 4.1 dossier utama | research_metadata + sources + evidence + findings + product_value_problem_solving_intelligence + solutions + recommendation + conflicts + open_questions |
 | Pipeline handoff / decision gate | research_metadata.input_inventory + open_questions bila ada status/tahap yang belum jelas |
-| APD v2.0 output | input_inventory + sources + evidence + findings.buyer_fit yang diberi scope kandidat secara eksplisit |
+| APD v2.2 output | input_inventory + sources + evidence + findings.buyer_fit yang diberi scope kandidat secara eksplisit |
 | Manual/datasheet independen | sources + evidence sesuai asal dan jenis |
 
 ## J. Buyer-Need-Based Product Discovery adapter
@@ -574,7 +574,7 @@ Meta Score Field Reality menilai kategori/fungsi dan segmen/konteks yang ditelit
 - `alternative_product_id` dan kandidat APD tetap terpisah dari produk utama.
 - Jangan memasukkan Field Reality, Meta Score, synthetic personas, discovery candidates, atau APD comparisons ke raw SidePanel review CSV.
 - Jika artefak tidak dapat direpresentasikan dalam schema v1.2 tanpa kehilangan scope, identitas, atau provenance, simpan sebagai sidecar dan catat referensinya/limitation. Jangan menambah top-level JSON keys atau memaksa data ke field yang tidak sesuai.
-- Versi prompt saat ini adalah 1.4; `schema_version` tetap `1.2`. Perubahan struktur JSON atau enum schema memerlukan schema migration terpisah sesuai Canonical Data Contract v1.2.
+- Versi prompt saat ini adalah 1.4; `schema_version` tetap `1.2`. Perubahan struktur JSON atau enum schema memerlukan schema migration terpisah sesuai Canonical Data Contract v1.3.
 
 ## I. Artifact separation, synthesis and final quality gate
 
@@ -590,3 +590,228 @@ Sebelum menghasilkan JSON:
 - Pastikan status sintesis tetap DRAFT atau status review yang diizinkan; NotebookLM tidak dapat menyetujui publikasi.
 
 Jika ada informasi pipeline yang tidak muat secara aman dalam schema v1.2, jangan mengubah schema diam-diam. Simpan artefak sumber terpisah, catat limitation/open_question, dan usulkan schema migration terpisah bila kelak dibutuhkan.
+
+---
+
+# M. PRE-SYNTHESIS INPUT AUDIT & COMPLETENESS VALIDATION — WAJIB
+
+Lakukan pemeriksaan ini sebelum mengekstrak temuan atau menyusun JSON. Audit ini menilai kelengkapan artefak, konsistensi identitas, provenance, dan kesiapan sintesis. Audit ini **bukan** penilaian kualitas produk dan **bukan** pengganti audit dataset SidePanel.
+
+## M.1 Prinsip audit
+
+1. Bedakan empat hal:
+   - **Artifact completeness:** apakah artefak yang diperlukan tersedia dan utuh.
+   - **Provenance completeness:** apakah sumber, ID, locator, scope produk/varian, dan asal data dapat ditelusuri.
+   - **Evidence sufficiency:** apakah bukti yang tersedia cukup untuk menjawab pertanyaan atau mendukung kesimpulan tertentu.
+   - **Output validity:** apakah JSON mematuhi schema dan seluruh referensi serta enum valid.
+2. Artefak yang tidak tersedia bukan berarti tahap tersebut telah gagal atau telah dijalankan. Catat `artifact_status` dan `stage_status` secara terpisah.
+3. Jangan menyamakan dataset audit PASS dengan kualitas produk; kelengkapan file dengan kecukupan bukti; jumlah sumber dengan kekuatan bukti; kelengkapan input dengan persetujuan publikasi; atau buyer context dengan product evidence.
+4. Jangan menganggap artefak opsional wajib. Ketiadaan review export, audit SidePanel, Field Reality, atau APD tidak otomatis membuat sintesis gagal apabila tahap tersebut memang tidak dijalankan atau tidak relevan.
+5. Jangan menambah field audit baru ke top-level JSON. Catat status artefak dalam `research_metadata.input_inventory`; catat kekurangan material melalui `open_questions`, `limitations`, dan `publication_status` yang sesuai.
+6. Jangan mengisi kekosongan dengan asumsi. Jika isi artefak tidak dapat diverifikasi, tandai sebagai tidak lengkap atau tidak dapat dinilai.
+
+## M.2 Pemeriksaan input inventory
+
+Daftarkan setiap artefak yang relevan menggunakan vocabulary CDC v1.3:
+
+- `artifact_status`: `PROVIDED` atau `NOT_PROVIDED`.
+- `stage_status`: `NOT_RUN`, `PENDING`, `PARTIAL`, `COMPLETED`, atau `NOT_APPLICABLE`.
+- `product_scope`: `MAIN_PRODUCT`, `ALTERNATIVE_PRODUCT`, `DISCOVERY_CANDIDATE`, `PIPELINE_LEVEL`, atau `UNKNOWN`.
+- `source_namespace`: pertahankan asal sebenarnya, misalnya `MANUAL_INPUT`, `SIDEPANEL`, `AI_MODE`, atau `OTHER`.
+
+Gunakan artifact type yang ditetapkan CDC v1.3; jangan membuat alias baru hanya untuk membedakan patch version. Untuk APD, gunakan `ALTERNATIVE_PRODUCT_DISCOVERY_V2`, lalu catat versi modul aktual `2.2` pada metadata/sidecar APD.
+
+### Input inti dan dampak bila tidak tersedia
+
+| Artefak | Kebutuhan | Dampak bila tidak tersedia |
+|---|---|---|
+| `SIDEPANEL_PRODUCT_MANIFEST` | Wajib untuk sintesis listing-specific pada jalur Product Research | Jangan mengarang product_id, research_key, varian, atau identitas listing. Jika target listing tidak dapat ditentukan secara unik, gunakan `BLOCKED_IDENTITY`. |
+| `MASTER_PROMPT_4_1_DOSSIER` | Sumber utama riset produk independen pada pipeline standar | Jangan mengklaim tahap Master Prompt telah selesai. Sintesis dari sumber lain hanya boleh disebut parsial; temuan tanpa evidence yang cukup tidak boleh dibuat. |
+| `CEKDULU_WA_BRIEF` | Wajib untuk buyer-specific fit, budget, concern, dan izin alternatif | Sintesis faktual produk masih dapat dilakukan dari bukti yang tersedia, tetapi buyer fit harus dibatasi/unknown dan APD gate menjadi `PERMISSION_UNKNOWN` bila izin tidak dapat dibuktikan. |
+
+Jika Product Discovery digunakan, kandidat terpilih harus terlebih dahulu menjadi target listing konkret dan memiliki Product Manifest. Daftar kandidat mentah tidak boleh dipakai sebagai identitas produk utama.
+
+### Artefak opsional atau bersyarat
+
+- `SIDEPANEL_REVIEW_EXPORT` dan `SIDEPANEL_AUDIT`: opsional. Bila tidak diberikan, gunakan status dataset yang sesuai, termasuk `AUDIT_NOT_PROVIDED`; jangan mengarang jumlah record atau menyatakan audit PASS.
+- `FIELD_REALITY_BUYER_NEEDS_DOSSIER`, `FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS`, dan `FIELD_REALITY_MARKET_DEMAND_ASSESSMENT`: opsional. Jika ada, perlakukan sebagai konteks kategori/segmen dan sidecar sesuai scope aslinya.
+- `BUYER_NEED_BASED_PRODUCT_DISCOVERY`: hanya relevan pada jalur Product Discovery. Candidate lead tidak menjadi produk utama sebelum dipilih dan listing konkret diverifikasi.
+- `ALTERNATIVE_PRODUCT_DISCOVERY_V2`: hanya diharapkan jika gate Master Prompt adalah `RUN_ALTERNATIVE_PRODUCT_DISCOVERY` dan modul benar-benar dijalankan.
+- `OTHER`: gunakan hanya untuk artefak relevan yang tidak terwakili oleh tipe di atas; jelaskan isinya.
+
+Jika gate APD bukan `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`, jangan menganggap ketiadaan output APD sebagai kekurangan. Jika gate adalah RUN tetapi artefak APD belum tersedia, catat sebagai `NOT_PROVIDED` dengan stage status aktual (`NOT_RUN`, `PENDING`, atau `PARTIAL`); jangan menyimpulkan alternatif telah ditemukan atau dinilai.
+
+## M.3 Validasi kelengkapan per artefak
+
+### A. CekDulu WA Brief
+
+- Pertahankan Request ID dan semua field apa adanya.
+- Periksa mode dan field mode-specific:
+  - Product Research: Product URL harus cocok dengan Product Manifest.
+  - Product Discovery: product/category adalah kebutuhan pencarian; jangan mengisinya sebagai identitas produk.
+- Periksa Purchase Goal, Problem to Solve / Avoid, Budget, Main Priority, Main Concerns, Willing to consider alternatives, dan Additional Information.
+- Nilai kosong tetap unknown/not provided; jangan melengkapi preferensi pembeli.
+- Izin alternatif harus tetap tri-state `YES`, `NO`, atau `UNKNOWN`. Jangan menyimpulkan izin dari kebutuhan, Meta Score, atau rekomendasi analis.
+
+### B. SidePanel Product Manifest
+
+Periksa sekurang-kurangnya nilai identitas dan metadata listing yang memang tersedia pada Manifest, termasuk `product_id`, `research_key`, `product_name`, `product_url`, `shop_name`, `manifest_version`, dan `collection_date`.
+
+- Pertahankan nilai persis; jangan memperbaiki URL atau ID dengan tebakan.
+- Bedakan listing identity dari canonical product identity.
+- Periksa kecocokan product URL WA Brief, Manifest, dan dossier Master Prompt.
+- Jika Manifest hanya mencakup listing tertentu, jangan menerapkan klaim/review ke varian atau listing lain tanpa bukti kecocokan.
+- Jangan mengisi `canonical_product_id` kecuali canonical identity berstatus `VERIFIED`.
+
+### C. Master Prompt 4.1 research dossier
+
+Periksa keberadaan dan konsistensi enam logical handoff documents:
+
+1. Product Identity.
+2. Source Registry.
+3. Evidence Ledger.
+4. Research Findings.
+5. Buyer Decision Profile.
+6. Research Metadata & Pipeline Handoff.
+
+Periksa juga research_run_id, tanggal/metode riset, versi Master Prompt dan Pipeline Alignment Revision; Request ID, product_id, research_key, dan Product URL bila tersedia; seluruh Source ID dan Evidence ID beserta namespace dan locator; source type, access status, statement class, verification status, confidence, scope, limitations, dan counter-evidence; findings index dan relasi finding ke evidence; seluruh record Product Value & Problem Solving Intelligence (CAP-AI, NEED-AI, UP-AI, PRB-AI, MAP-AI, VAL-AI) yang benar-benar ada; unresolved items, conflicts, research gaps, dan pipeline_handoff; serta alternative discovery gate dan buyer permission.
+
+Jika dossier tidak memuat salah satu logical handoff document, jangan mengklaim paket lengkap. Catat bagian yang hilang dan dampaknya. Jangan membuat ulang Source ID/Evidence ID untuk menutup kekosongan.
+
+### D. SidePanel review export dan audit
+
+Jika artefak disediakan, periksa Product ID dan listing/variant scope sesuai Manifest; komponen export yang benar-benar diterima; jumlah record hanya berdasarkan file yang diterima; collection_id, review_id, source_position, rating_filter, extraction status, duplicate status, dan original_text bila tersedia; serta evidence mapping dari EV-SP ke source/product/collection/review/locator.
+
+Bedakan input record count dari exported record count. Audit status, export readiness, coverage status, provenance status, dan limitations tidak saling menggantikan. Jika `evidence_mapping` tidak tersedia, tandai traceability PARTIAL/UNAVAILABLE sesuai bukti. Jangan menciptakan pemetaan review-to-capture. Dataset audit PASS hanya menyatakan integritas dataset sesuai audit tersebut; bukan validasi pengalaman reviewer atau kualitas produk.
+
+### E. Field Reality & Buyer Needs Research
+
+Jika disediakan, periksa dossier, local evidence register, scope geografi/segmen/periode, dan status akses; FR-EV IDs, URL/locator, evidence direction, confidence, source independence, serta limitations; synthetic persona notice dan pemisahan persona dari pelanggan nyata; serta market-demand assessment dan supporting/counter-signals jika ada.
+
+FR-EV tetap local evidence IDs dan tidak boleh diubah menjadi canonical EV IDs. Meta Score hanya dipertahankan sebagai penilaian kategori/segmen; jangan dimasukkan sebagai skor kualitas produk, buyer-fit score, atau rekomendasi produk. Jangan menganggap Field Reality sebagai pengganti Master Prompt.
+
+### F. Buyer-Need-Based Product Discovery
+
+Jika disediakan, periksa Request ID, discovery_run_id, candidate_id, candidate status, source/evidence references, ranking, limitations, dan selection event.
+
+Candidate yang belum dipilih dan belum memiliki listing/Product Manifest tetap berstatus DISCOVERY_CANDIDATE. Jangan memindahkan identitas kandidat ke `product_identity`.
+
+### G. Alternative Product Discovery v2.2
+
+Jika disediakan, periksa gate result dan buyer permission agar konsisten dengan WA Brief dan Master Prompt; module version `2.2` dan metadata run; kelengkapan bagian output A–J atau status eksplisit bila output parsial; discovery_run_id, candidate_id, alternative_product_id, product_id, dan canonical_product_id sesuai lifecycle allocator CDC §13.3; tiga dimensi identity status tidak dicampur; setiap kandidat memiliki scope, listing/variant, source/evidence, buyer-fit, verification, confidence, dan limitations spesifik; evidence_mapping_status adalah `AVAILABLE`, `PARTIAL`, atau `UNAVAILABLE`; serta legacy APD-SRC/APD-EV tetap sebagai local references, tidak diam-diam diubah menjadi canonical IDs.
+
+Jangan menganggap discovery lead Master Prompt sebagai alternatif yang telah diverifikasi APD. Jangan menggabungkan evidence APD ke scope produk utama. Jika schema v1.2 tidak dapat merepresentasikan seluruh perbandingan tanpa kehilangan identitas/provenance, simpan APD lengkap sebagai sidecar dan daftarkan artifact reference pada input inventory.
+
+## M.4 Cross-artifact identity and provenance reconciliation
+
+1. Request ID hanya menghubungkan artefak dalam satu permintaan; Request ID tidak membuktikan identitas produk yang sama.
+2. Cocokkan product_id, research_key, product_url, product_name, dan varian antara Manifest dan Master Prompt dossier. Cocokkan Product URL WA Brief bila tersedia.
+3. Jika URL atau identitas listing bertentangan, jangan mencampur klaim, review, spesifikasi, atau evidence. Buat conflict/open_question dan gunakan `BLOCKED_IDENTITY` bila target utama tidak dapat ditentukan.
+4. `product_id` harus tetap listing-scoped. `canonical_product_id` hanya diisi jika canonical identity `VERIFIED`.
+5. Evidence SidePanel, AI_MODE, Field Reality, dan APD harus mempertahankan namespace dan product scope masing-masing.
+6. Setiap Evidence ID harus merujuk satu Source ID yang tersedia. Jangan menganggap dua registrasi dari sumber dasar yang sama sebagai dua sumber independen.
+7. Bukti alternatif harus tetap candidate-scoped; bukti kategori Field Reality tidak membuktikan kualitas SKU.
+8. Jika satu artefak menyatakan tahap selesai tetapi artefak outputnya tidak ada, tandai ketidaksesuaian dan minta human review; jangan memperlakukan status teks sebagai bukti bahwa tahap tersebut benar-benar dijalankan.
+
+## M.5 Hasil audit input — klasifikasi internal
+
+Gunakan klasifikasi berikut hanya sebagai keputusan kerja internal sebelum sintesis; **jangan menambahkannya sebagai key JSON baru dan jangan menuliskannya ke `dataset_audit.audit_status`**:
+
+- `INPUT_AUDIT_COMPLETE`: artefak inti tersedia, identitas konsisten, dan provenance material dapat ditelusuri.
+- `INPUT_AUDIT_COMPLETE_WITH_WARNINGS`: input inti cukup; ada artefak opsional yang tidak tersedia atau batas bukti yang perlu ditampilkan.
+- `INPUT_AUDIT_PARTIAL`: ada komponen material yang hilang/tidak lengkap sehingga sebagian kesimpulan tidak dapat dibuat.
+- `INPUT_AUDIT_BLOCKED`: identitas produk utama tidak dapat ditentukan atau konflik target listing membuat penggabungan evidence tidak aman.
+
+Klasifikasi internal ini tidak menggantikan enum CDC. Catat kekurangan melalui input inventory dan open_questions. Gunakan `NEEDS_HUMAN_REVIEW` untuk masalah material yang memerlukan pemeriksaan; gunakan `BLOCKED_IDENTITY` bila identitas target utama tidak dapat dipastikan.
+
+---
+
+# N. JSON OUTPUT & FINAL COMPLETENESS VALIDATION — WAJIB
+
+Setelah sintesis selesai dan sebelum mengirim jawaban, periksa seluruh item berikut. Perbaiki kesalahan yang dapat diperbaiki tanpa mengarang data.
+
+## N.1 Struktur JSON
+
+- Output tepat satu objek JSON yang dapat diparse; tanpa Markdown fence atau prosa.
+- Semua top-level keys schema v1.2 hadir dan tidak ada top-level key tambahan.
+- `schema_version` tepat `1.2`; `synthesis_prompt_version` tepat `1.5`.
+- Semua nested objects memiliki keys yang diwajibkan oleh bentuk schema pada prompt ini.
+- Scalar yang tidak diketahui menggunakan null; collection tanpa item yang didukung menggunakan []; jangan gunakan string kosong atau placeholder seolah fakta.
+- Object `product_value_problem_solving_intelligence` wajib hadir meskipun semua array kosong.
+
+## N.2 Canonical enum validation
+
+Periksa nilai enum terhadap CDC v1.3, sekurang-kurangnya:
+
+- `product_identity.canonical_identity_status`: `VERIFIED`, `PARTIALLY_VERIFIED`, `NOT_VERIFIED`, `CONFLICTING`, `NOT_APPLICABLE`.
+- `dataset_audit.listing_identity_status`: `MATCH`, `PARTIAL_MATCH`, `CONFLICT`, `NOT_VERIFIED`, `NOT_APPLICABLE`.
+- `dataset_audit.audit_status`: `PASS`, `PASS_WITH_WARNINGS`, `NEEDS_REVIEW`, `FAIL`, `AUDIT_NOT_PROVIDED`.
+- `dataset_audit.export_readiness`: `READY_FOR_EXPORT`, `READY_WITH_WARNINGS`, `NOT_READY`, `PARTIAL_EXPORT`.
+- `dataset_audit.coverage_status`: `TARGET_REACHED`, `IN_PROGRESS`, `NOT_SPECIFIED`, `PRIOR_DATA_NOT_AVAILABLE`, `POTENTIAL_COVERAGE_GAP`, `NOT_ASSESSABLE`.
+- `dataset_audit.provenance_status`: `COMPLETE`, `PARTIAL`, `CONFLICT`, `NOT_PROVIDED`, `NOT_ASSESSABLE`.
+- `sources[].source_type`: Source Type enum CDC §5.2.
+- `sources[].source_status`: Access Status enum CDC §5.1 only. It is not a verification status. Use null if the access state truly is not supplied; never use `UNVERIFIED` here.
+- `evidence[].verification_status` and `solutions[].solution_verification_status`: Verification Status enum CDC §5.3.
+- `solutions[].solution_type`, `solution_source`, `implementation_method`, and `safety_status`: independent dimensions CDC §5.10.
+- `recommendation.recommendation_status`: Recommendation enum CDC §5.11.
+- `conflicts[].resolution_status`: `OPEN`, `RESOLVED`, atau `NEEDS_HUMAN_REVIEW`; do not use legacy `UNRESOLVED`.
+- `research_metadata.publication_status`: only `DRAFT`, `VALIDATION_FAILED`, `NEEDS_HUMAN_REVIEW`, or `BLOCKED_IDENTITY` at this stage.
+
+Jika upstream memakai legacy enum, pertahankan nilai asli pada source artifact/sidecar; lakukan mapping hanya bila maknanya tidak ambigu dan catat mapping atau unresolved conflict. Jangan melakukan normalisasi diam-diam.
+
+## N.3 Identifier and reference integrity
+
+- Source IDs dan Evidence IDs unik dalam namespace yang berlaku serta dipertahankan persis dari upstream.
+- Setiap `evidence[].source_id` menunjuk tepat satu `sources[].source_id` yang tersedia.
+- Setiap evidence memiliki product/variant scope yang jelas bila tersedia pada sumber.
+- `identity_evidence_ids`, evidence IDs pada findings, counter-evidence IDs, solutions, recommendation, buyer verdict, dan conflicts harus menunjuk evidence yang ada.
+- Finding atau solution tanpa evidence valid tidak boleh disajikan sebagai temuan. Pindahkan ke `open_questions` atau pertahankan sebagai hypothesis yang diberi label jika schema dan dasar bukti mendukungnya.
+- Pertahankan ID CAP-AI, NEED-AI, UP-AI, PRB-AI, MAP-AI, dan VAL-AI. Jangan mengalokasikan ulang ID Workstream G.
+- ID sintesis FND/SOL/CNF/QST hanya boleh dibuat sesuai CDC §3.5, menggunakan research_run_id yang diberikan atau fallback UNASSIGNED yang diizinkan dengan status human review.
+- Jangan memakai ulang ID produk utama atau evidence untuk discovery candidate dan alternatif APD.
+
+## N.4 Scope, safety and decision integrity
+
+- Identitas produk utama tidak boleh digantikan kandidat APD.
+- Buyer-stated needs tidak boleh diubah menjadi product evidence.
+- SidePanel records terbatas pada listing, varian, collection, dan sample scope aktual.
+- Field Reality dan synthetic personas tetap merupakan artefak kategori/konteks, bukan testimonial atau bukti performa produk.
+- Evidence APD tetap candidate-specific dan hanya disintesis bila gate mengizinkan serta artefak APD benar-benar tersedia.
+- Conflict records mempertahankan kedua sisi bukti; counter-evidence material tidak boleh dihapus.
+- Solusi DIY harus memenuhi safety dimensions CDC dan memiliki safety/application notes. Jika keselamatan tidak dapat dinilai, jangan rekomendasikan tindakan tersebut.
+- Informasi affiliate tidak boleh memengaruhi recommendation status.
+
+## N.5 Dataset audit separation
+
+`dataset_audit` hanya menjelaskan audit SidePanel review/export. Jangan gunakan objek ini sebagai wadah audit umum untuk seluruh input riset.
+
+- Jika audit SidePanel tidak diberikan, gunakan `AUDIT_NOT_PROVIDED`; record counts yang tidak didukung harus null.
+- Jangan menyimpulkan audit PASS dari keberhasilan export, ukuran sampel, atau CSV yang tampak valid.
+- Pisahkan audit status, export readiness, coverage, provenance, identity, product quality, recommendation, dan publication status.
+- Kesenjangan input non-dataset dicatat di `research_metadata.input_inventory` dan `open_questions`, bukan di audit findings dataset kecuali benar-benar berasal dari audit SidePanel.
+
+## N.6 Publication status and recovery
+
+- `DRAFT`: JSON valid dan identitas/provenance cukup koheren untuk draft; bukan berarti siap diterbitkan.
+- `NEEDS_HUMAN_REVIEW`: masalah material pada provenance, identity mapping, konflik evidence, APD gate/sidecar, atau safety memerlukan pemeriksaan manusia.
+- `BLOCKED_IDENTITY`: target listing/produk utama tidak dapat diidentifikasi atau konflik identitas target masih belum terselesaikan.
+- `VALIDATION_FAILED`: hanya jika validasi JSON/schema/enum/reference tetap gagal setelah perbaikan yang wajar. Jangan gunakan hanya karena bukti riset tidak cukup.
+- Jangan pernah mengeluarkan `APPROVED`, `PUBLISHED`, atau `ARCHIVED`.
+
+Jika evidence tidak cukup tetapi JSON valid, pertahankan limitation dengan null/[] dan open_questions, lalu gunakan `INSUFFICIENT_EVIDENCE` pada recommendation bila sesuai. Jika input parsial, tetap keluarkan objek JSON wajib selama target produk dapat diberi scope dengan aman; jangan mengarang data yang hilang.
+
+## N.7 Final checklist
+
+- [ ] Input inventory mencerminkan artefak yang benar-benar diberikan/tidak diberikan dan status tahap aktual.
+- [ ] Product Manifest, WA Brief, dan Master Prompt dossier telah direkonsiliasi tanpa mencampur identitas listing yang berbeda.
+- [ ] Enam logical Master Prompt handoff documents telah diperiksa atau komponen yang hilang dicatat.
+- [ ] SidePanel, Field Reality, Buyer Discovery, dan APD hanya direpresentasikan bila relevan dan benar-benar tersedia.
+- [ ] APD v2.2 dipertahankan sebagai sidecar; artifact type stabil tetap `ALTERNATIVE_PRODUCT_DISCOVERY_V2`.
+- [ ] Enum CDC v1.3, source access status, conflict status, dan aturan identifier dipatuhi.
+- [ ] JSON Schema v1.2 tidak berubah dan seluruh required keys hadir.
+- [ ] Setiap referensi source/evidence/finding/solution/conflict dapat ditelusuri.
+- [ ] Dataset audit tidak dipakai sebagai status kualitas riset secara keseluruhan.
+- [ ] Unknowns, counter-evidence, limitations, dan unresolved questions tetap terlihat.
+- [ ] Publication status tetap berada dalam nilai yang diizinkan untuk NotebookLM.
+
+**Final operating principle:** Complete the audit before synthesis. Validate the contract before handoff. Evidence before conclusions. Unknown remains unknown.
