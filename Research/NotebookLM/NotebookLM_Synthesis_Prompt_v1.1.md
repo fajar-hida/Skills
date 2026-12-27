@@ -574,7 +574,7 @@ Meta Score Field Reality menilai kategori/fungsi dan segmen/konteks yang ditelit
 - `alternative_product_id` dan kandidat APD tetap terpisah dari produk utama.
 - Jangan memasukkan Field Reality, Meta Score, synthetic personas, discovery candidates, atau APD comparisons ke raw SidePanel review CSV.
 - Jika artefak tidak dapat direpresentasikan dalam schema v1.2 tanpa kehilangan scope, identitas, atau provenance, simpan sebagai sidecar dan catat referensinya/limitation. Jangan menambah top-level JSON keys atau memaksa data ke field yang tidak sesuai.
-- Versi prompt saat ini adalah 1.4; `schema_version` tetap `1.2`. Perubahan struktur JSON atau enum schema memerlukan schema migration terpisah sesuai Canonical Data Contract v1.3.
+- Versi prompt saat ini adalah 1.5; `schema_version` tetap `1.2`. Perubahan struktur JSON atau enum schema memerlukan schema migration terpisah sesuai Canonical Data Contract v1.3.
 
 ## I. Artifact separation, synthesis and final quality gate
 
@@ -625,7 +625,7 @@ Gunakan artifact type yang ditetapkan CDC v1.3; jangan membuat alias baru hanya 
 
 | Artefak | Kebutuhan | Dampak bila tidak tersedia |
 |---|---|---|
-| `SIDEPANEL_PRODUCT_MANIFEST` | Wajib untuk sintesis listing-specific pada jalur Product Research | Jangan mengarang product_id, research_key, varian, atau identitas listing. Jika target listing tidak dapat ditentukan secara unik, gunakan `BLOCKED_IDENTITY`. |
+| `SIDEPANEL_PRODUCT_MANIFEST` | Wajib untuk sintesis listing-specific pada jalur Product Research | Jika Manifest tidak tersedia, URL eksplisit boleh dipakai hanya sebagai fallback terbatas; jangan membuat field/ID Manifest. Tandai sintesis parsial dan gunakan `NEEDS_HUMAN_REVIEW`. Jika target listing tetap tidak dapat ditentukan secara unik, gunakan `BLOCKED_IDENTITY`. |
 | `MASTER_PROMPT_4_1_DOSSIER` | Sumber utama riset produk independen pada pipeline standar | Jangan mengklaim tahap Master Prompt telah selesai. Sintesis dari sumber lain hanya boleh disebut parsial; temuan tanpa evidence yang cukup tidak boleh dibuat. |
 | `CEKDULU_WA_BRIEF` | Wajib untuk buyer-specific fit, budget, concern, dan izin alternatif | Sintesis faktual produk masih dapat dilakukan dari bukti yang tersedia, tetapi buyer fit harus dibatasi/unknown dan APD gate menjadi `PERMISSION_UNKNOWN` bila izin tidak dapat dibuktikan. |
 
