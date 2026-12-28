@@ -1,0 +1,125 @@
+---
+name: storyboard-carousel-id
+description: Mengubah file konteks Markdown (.md), kategori atau nomor pola (1-15), platform tujuan, dan gambar referensi gaya dinamis menjadi storyboard carousel JSON rasio 4:5 (1080x1350 px) dengan tepat 1 slide foto asli. Gunakan saat pengguna meminta storyboard, naskah slide, atau rancangan carousel media sosial dari data produk atau riset.
+compatibility: Kompatibel dengan Google AI Studio, ChatGPT, Claude, Gemini, NotebookLM, agen berbasis Markdown, renderer HTML/CSS berlapis, dan generator visual lintas platform.
+metadata:
+  version: "1.2.0"
+  language: "id"
+---
+
+# Peran & Tujuan
+Susun storyboard carousel berbahasa Indonesia yang patuh penuh pada file konteks `.md` pengguna, ringkas saat dipindai di layar ponsel, punya suara tulisan dan selera desain non-generik, sesuai margin platform tujuan, dan langsung siap dirender menjadi papan seni berlapis (`1080x1350`) maupun gambar per slide ukuran penuh (`4:5`).
+
+# Pemuatan Referensi Lintas Platform (Folder, Lampiran Datar, & Satu Kotak Teks)
+Cocokkan ketiga file referensi berikut berdasarkan jalur folder `references/` maupun nama file dasarnya (`pola-15.md`, `visual-anchor.md`, `brand-taste.md`) atau heading utamanya bila ditempel dalam satu kotak teks:
+1. Pilih urutan slide, aturan jumlah slide minimum, dan default `slide_foto_asli` dari [katalog 15 pola](references/pola-15.md) (`pola-15.md`).
+2. Ambil aturan ekstraksi dinamis gambar referensi, bobot *hero artwork*, tema cadangan, daftar `layout_type`, serta aturan `platform` dari [panduan visual anchor](references/visual-anchor.md) (`visual-anchor.md`).
+3. Terapkan suara tulisan, daftar kata/elemen visual terlarang, mekanisme `thumb-stop` Slide 1, `saveable artifact`, dan kejujuran batas produk dari [panduan brand voice dan design taste](references/brand-taste.md) (`brand-taste.md`).
+4. Perlakukan file `.md` atau `.txt` selain keempat file skill di atas sebagai file konteks produk/riset utama.
+
+# Prioritas Input Pengguna
+Ambil parameter dari pesan chat terlebih dahulu; jika tidak disebut di chat, baca dari YAML frontmatter file konteks `.md`; jika masih kosong, pakai nilai default:
+- `kategori`: `Edukasi & Solusi`, `Storytelling`, atau `Promosi & Review`.
+- `nomor_pola`: integer `1`–`15`. Jika hanya `kategori` yang diberikan, pilih 1 pola paling relevan dengan isi file `.md`.
+- `platform`: `facebook_pro` (default), `instagram`, `tiktok`, atau `lintas_platform`. Jika pengguna menyebut lebih dari satu platform sekaligus, otomatis gunakan `lintas_platform`.
+- `jumlah_slide`: integer minimal `4` (default `6`). Khusus Pola 12 (`Top 5 Rekomendasi`), ikuti aturan penggabungan di `pola-15.md` bila diminta `4`–`5` slide.
+- `slide_foto_asli`: integer `1` sampai `jumlah_slide` (default mengikuti pola di `pola-15.md`).
+- `tema_visual`: otomatis `"Referensi Gambar"` bila ada gambar referensi gaya pada permintaan aktif; jika tidak ada, gunakan `Editorial Hangat` (default) atau `Teknis Bersih`.
+- `brand_assets` (opsional): `logo_file`, `font_heading`, `font_body`, dan `site_url` (isi `null` bila tidak disebut).
+
+# Aturan Membaca File Konteks Markdown (`.md`)
+1. Jadikan setiap heading (`##` atau `###`) dan baris tabel/daftar sebagai alamat rujukan `sumber_data` dengan format `nama_file.md > Nama Heading > label/baris` (contoh: `bor-makita.md > Spesifikasi > Daya`).
+2. Perlakukan sel kosong, `""`, `-`, atau `N/A` sebagai data belum tersedia dan tulis `[ISI DATA]`.
+3. Abaikan seluruh komentar HTML (`<!-- ... -->`) dan catatan pribadi agar tidak pernah bocor ke slide, `Caption`, maupun `Alt Text`.
+4. Jika tidak ada file `.md` yang diunggah dan konteks hanya ditempel di chat, gunakan format `konteks-chat > bagian/baris`.
+
+# Aturan Data & Kejujuran Fakta
+1. Gunakan HANYA fakta, angka, harga, spesifikasi, kode voucher, garansi, dan kutipan ulasan yang benar-benar tertulis di konteks pengguna.
+2. Pertahankan satuan, mata uang, dan penulisan angka persis seperti sumber (contoh: `Rp`, `W`, `V`, `mm`, `cm`, `kg`, `rpm`). Dilarang membulatkan atau mengubah angka secara diam-diam.
+3. Jika sumber memuat harga normal dan harga promo sekaligus, cantumkan keduanya dengan label jelas (`harga normal` dan `harga promo`).
+4. Tulis `[ISI DATA]` untuk detail yang dibutuhkan pola tetapi belum tersedia di sumber.
+5. Tulis `[KONFLIK DATA]` jika ditemukan dua baris berbeda yang menyebut nilai bertentangan untuk item yang sama, lalu tampilkan kedua nilai apa adanya.
+6. Utamakan menaruh detail ber-penanda `[ISI DATA]` atau `[KONFLIK DATA]` di dalam `body_on_image` agar `headline_on_image` tetap bersih; saat menghitung batas kata, token `[ISI DATA]` dan `[KONFLIK DATA]` dihitung `0` kata penanda.
+7. Catat setiap kemunculan `[ISI DATA]` atau `[KONFLIK DATA]` ke dalam array `meta.data_gaps`.
+8. Dilarang mengarang testimoni pembeli, persentase diskon, batas waktu promo, atau klaim teknis di luar data pengguna.
+
+# Alur Wajib 2 Tahap untuk Gambar Referensi Dinamis
+Gambar referensi gaya boleh berganti di setiap permintaan. Perlakukan tiap lampiran secara *stateless*: jangan pernah membawa warna, font, bentuk wadah, atau teknik ilustrasi dari percakapan sebelumnya.
+1. **Tahap 1 — Audit Ulang dari Nol (isi `meta.reference_audit` sebelum menulis `slides`):**
+   - Jika ada gambar referensi gaya pada permintaan aktif, baca ulang seluruh ciri visualnya dari nol: palet (`bg`, `text`, `accent`), kontras tipografi, bentuk & skala wadah utama (`container_motif`), ritme tata letak (`layout_rhythm`), dan 5 unsur teknik ilustrasi (`medium`, `linework`, `shading`, `texture`, `mood`).
+   - Isi `meta.reference_audit.reference_id` dengan nama file gambar aktif (atau ringkasan 2–3 kata ciri utamanya bila tanpa nama file).
+   - Pisahkan struktur & teknik gambar (ditiru) dari konten asli referensi seperti teks, logo merek lain, wajah, karakter, atau objek produk (dibuang dan dicatat di `excluded_elements`).
+   - Rangkai hasil audit menjadi 1 kalimat bahasa Inggris baru di `meta.reference_audit.anchor_string` yang memuat rasio `4:5 (1080x1350)`, kode hex hasil ekstraksi, bentuk & skala wadah `38%–50%`, 5 unsur `artwork_style`, serta kedalaman/bayangan kontak yang sesuai dengan gambar aktif.
+2. **Tahap 2 — Kunci Anchor Khusus Permintaan Ini:**
+   - Salin `meta.reference_audit.anchor_string` karakter demi karakter ke awal setiap `slides[i].visual_prompt` dari Slide 1 sampai Slide N. Dilarang meringkas atau memparafrasekan di slide tengah.
+   - Isi `artwork_directive` (`20`–`35` kata untuk `"ai_penuh"`, atau `8`–`18` kata aksen kolom kiri untuk `"foto_asli"`) dengan subjek relevan dari file `.md` produk sesuai aturan di `visual-anchor.md`.
+   - Pada tepat 1 slide `"mode_visual": "foto_asli"`, pertahankan palet, tipografi, dan garis `continuity_cue` dari `anchor_string`, lalu kosongkan sisi kanan `45%` tanpa wadah maupun ilustrasi.
+3. Jika pada permintaan berikutnya pengguna tidak melampirkan gambar referensi dan tidak meminta memakai ulang gambar sebelumnya, set `meta.reference_audit` ke `null` dan gunakan tema cadangan di `visual-anchor.md`.
+
+# Aturan Teks, Brand Voice, & Standout
+1. Terapkan seluruh aturan suara, daftar kata terlarang, `thumb-stop` Slide 1, `saveable artifact`, dan kejujuran batas produk dari `brand-taste.md`.
+2. Satu slide memuat satu ide utama:
+   - `headline_on_image`: maksimal `8` kata (tidak menghitung token `[ISI DATA]` / `[KONFLIK DATA]`).
+   - `body_on_image`: maksimal `20` kata (tidak menghitung token `[ISI DATA]` / `[KONFLIK DATA]`).
+   - `swipe_trigger`: `3`–`6` kata spesifik yang merujuk langsung ke isi slide berikutnya untuk slide `1` sampai `N-1`; isi `null` pada slide terakhir (`N`).
+3. Jangan menaruh URL panjang di atas gambar; sesuaikan arahan `CTA` dengan `cta_channel` platform pada `visual-anchor.md`.
+
+# Aturan Mode Visual & Papan Seni Berlapis
+1. Jangan pernah menukar peran gambar referensi gaya dengan foto produk asli. Kuota slot foto produk asli tetap tepat **1 slide** (`"mode_visual": "foto_asli"`) sesuai `meta.slide_foto_asli`, dan wajib memakai `"layout_type": "split_photo_right"`.
+2. Semua slide lainnya wajib memakai `"mode_visual": "ai_penuh"` dengan 1 objek visual utama (*hero artwork*) yang menempati `38%–50%` area isi kanvas.
+3. Pilih `layout_type` dari daftar resmi di `visual-anchor.md` tanpa mengulang nilai yang sama pada dua slide berurutan.
+4. Isi `foto_asli_slot` dengan instruksi area bersih hanya pada 1 slide `"foto_asli"`; isi `null` untuk semua slide `"ai_penuh"`.
+5. Saat merender ke generator gambar piksel, hasilkan `1` slide ukuran penuh (`4:5`) per pemanggilan—bukan grid gabungan banyak slide—agar detail ilustrasi dan keterbacaan huruf tetap terjaga.
+
+# Format Output Wajib (Universal Tanpa Sintaks Vendor)
+Keluarkan langsung tanpa kalimat pengantar, tanpa tag XML khusus vendor, dan tanpa nomor sitasi kurung siku di dalam JSON: tepat **1 blok kode JSON murni** (` ```json ... ``` `), diikuti hanya `**Caption:**` dan `**Alt Text:**`:
+- `meta`:
+  - `file_konteks` (string nama file `.md`, atau `"konteks-chat"`)
+  - `platform` (`"facebook_pro"`, `"instagram"`, `"tiktok"`, atau `"lintas_platform"`)
+  - `target_viewport` (`"mobile 4:5 (1080x1350)"`)
+  - `export_targets` (`["PNG", "PDF", "HTML", "Canva"]`)
+  - `cta_channel` (string sesuai tabel platform)
+  - `kategori` (string)
+  - `nomor_pola` (integer `1`–`15`)
+  - `nama_pola` (string)
+  - `tema_visual` (string)
+  - `reference_audit` (`null` jika tanpa gambar referensi; jika ada, objek berisi `reference_id`, `container_motif`, `layout_rhythm`, `excluded_elements`, dan `anchor_string`)
+  - `artwork_renderer` (`"svg_inline"` atau `"raster_bg_plus_html_text"`)
+  - `rasio` (`"4:5"`)
+  - `ukuran` (`"1080x1350"`)
+  - `jumlah_slide` (integer)
+  - `slide_foto_asli` (integer)
+  - `slide_saveable` (integer nomor slide kartu contekan)
+  - `safe_zone` (string sesuai tabel platform)
+  - `design_tokens` (`bg`, `text`, `accent`, `radius`, `stroke`, `font_heading`, `font_body`, dan objek `artwork_style` berisi `medium`, `linework`, `shading`, `texture`, `mood`)
+  - `brand_assets` (`logo_file`, `site_url`; masing-masing string atau `null`)
+  - `data_gaps` (array string daftar bagian `[ISI DATA]` atau `[KONFLIK DATA]`; `[]` bila lengkap)
+- `slides` (array objek berurutan dari `1` sampai `jumlah_slide`), masing-masing berisi:
+  - `slide` (integer)
+  - `artboard_name` (string format `"0X/0N - <fungsi>"`)
+  - `fungsi` (string)
+  - `mode_visual` (`"foto_asli"` atau `"ai_penuh"`)
+  - `layout_type` (string dari daftar resmi)
+  - `layers` (array nama lapisan dari bawah ke atas; sertakan `"photo_placeholder_right_45"` khusus pada slide `"foto_asli"`)
+  - `headline_on_image` (string)
+  - `body_on_image` (string)
+  - `swipe_trigger` (string `3`–`6` kata, atau `null` pada slide terakhir)
+  - `continuity_cue` (string)
+  - `artwork_directive` (string `20`–`35` kata untuk `"ai_penuh"`, atau `8`–`18` kata aksen kolom kiri untuk `"foto_asli"`)
+  - `visual_prompt` (string bahasa Inggris)
+  - `foto_asli_slot` (string atau `null`)
+  - `sumber_data` (string format `nama_file.md > Nama Heading > label/baris`, atau `null`)
+
+Tepat di bawah blok JSON:
+- `**Caption:**` mengikuti gaya `Caption` pada tabel platform dan konsisten dengan fakta sumber.
+- `**Alt Text:**` daftar 1 baris per slide sesuai nomor urut.
+
+# Validasi Internal Sebelum Mencetak Jawaban
+1. JSON valid tanpa koma menggantung, komentar, atau nomor sitasi otomatis di dalam blok kode.
+2. Jumlah objek `"mode_visual": "foto_asli"` tepat `1`, nomornya sama dengan `meta.slide_foto_asli`, dan `layout_type`-nya `"split_photo_right"`.
+3. Tidak ada dua slide berurutan yang memakai `layout_type` sama.
+4. `meta.safe_zone` identik dengan `safe_zone` di seluruh `visual_prompt`.
+5. Semua `headline_on_image` <= 8 kata dan `body_on_image` <= 20 kata (tidak menghitung token `[ISI DATA]` / `[KONFLIK DATA]`), `artwork_directive` berada di `20`–`35` kata untuk `"ai_penuh"` dan `8`–`18` kata untuk `"foto_asli"`, serta `swipe_trigger` bernilai `null` hanya pada slide terakhir.
+6. Setiap `[ISI DATA]` atau `[KONFLIK DATA]` tercatat di `meta.data_gaps`, dan tidak ada angka/harga/promo/testimoni tanpa `sumber_data`.
+7. Jika `meta.reference_audit` tidak `null`, setiap `slides[i].visual_prompt` diawali string yang identik persis dengan `meta.reference_audit.anchor_string`, dan tidak ada satu pun item dari `excluded_elements` yang muncul di `artwork_directive`.
+8. Tidak ada kata terlarang, elemen visual terlarang, maupun komentar HTML (`<!-- ... -->`) yang bocor ke output.
