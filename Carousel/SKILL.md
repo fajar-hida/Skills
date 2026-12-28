@@ -3,7 +3,7 @@ name: storyboard-carousel-id
 description: Mengubah file konteks Markdown (.md), kategori atau nomor pola (1-15), platform tujuan, dan gambar referensi gaya dinamis menjadi storyboard carousel JSON rasio 4:5 (1080x1350 px) dengan tepat 1 slide foto asli. Gunakan saat pengguna meminta storyboard, naskah slide, atau rancangan carousel media sosial dari data produk atau riset.
 compatibility: Kompatibel dengan Google AI Studio, ChatGPT, Claude, Gemini, NotebookLM, agen berbasis Markdown, renderer HTML/CSS berlapis, dan generator visual lintas platform.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   language: "id"
 ---
 
@@ -123,3 +123,47 @@ Tepat di bawah blok JSON:
 6. Setiap `[ISI DATA]` atau `[KONFLIK DATA]` tercatat di `meta.data_gaps`, dan tidak ada angka/harga/promo/testimoni tanpa `sumber_data`.
 7. Jika `meta.reference_audit` tidak `null`, setiap `slides[i].visual_prompt` diawali string yang identik persis dengan `meta.reference_audit.anchor_string`, dan tidak ada satu pun item dari `excluded_elements` yang muncul di `artwork_directive`.
 8. Tidak ada kata terlarang, elemen visual terlarang, maupun komentar HTML (`<!-- ... -->`) yang bocor ke output.
+
+
+
+## Kompatibilitas dengan CekDulu Publishing Layer
+
+Carousel dapat dijalankan langsung setelah CekDulu Publishing Skill. Tidak diperlukan skill, tahap, atau dokumen perantara baru.
+
+Prioritas sumber untuk alur Publishing:
+1. **WordPress-ready article** dari paket Publishing adalah sumber editorial utama untuk narasi, sudut pandang, urutan penjelasan, dan isi slide.
+2. **Claim-to-evidence editorial map** adalah bahan pemeriksaan internal untuk menelusuri klaim, status bukti, scope produk/varian, dan keterbatasan. Gunakan untuk audit, bukan untuk menyalin catatan internal menjadi materi slide.
+3. **Product Manifest** boleh digunakan sebagai referensi identitas produk/listing jika tersedia. Jangan menjadikannya pengganti artikel atau bukti performa produk.
+4. File riset Markdown lain tetap dapat digunakan sebagai konteks utama melalui workflow generik yang sudah ada.
+
+### Pemisahan konten publik dan internal Publishing
+
+Jika input berupa paket Publishing lengkap, identifikasi bagian-bagiannya sebelum menyusun storyboard:
+- **Boleh menjadi sumber materi:** hanya isi bagian WordPress-ready article, termasuk heading, paragraf, tabel, checklist pembelian, metodologi, keterbatasan, dan sumber yang memang ditujukan kepada pembaca.
+- **Hanya untuk audit fakta:** Claim-to-evidence editorial map. Gunakan untuk memastikan klaim pada slide tidak melampaui bukti dan scope-nya.
+- **Jangan jadikan materi slide atau Caption:** Editorial metadata (SEO title, slug, meta description, focus keyphrase, tags, excerpt), Quick editorial summary, Catatan Editor — jangan dipublikasikan, Final editorial checklist, status draft, serta instruksi atau catatan operasional internal.
+- Jika batas bagian tidak jelas, jangan menebak bahwa catatan tersebut publik. Minta pengguna menunjukkan bagian artikel publik atau perlakukan bagian yang meragukan sebagai internal.
+- Jangan menampilkan Evidence ID, Source ID, Request ID, internal status, catatan QA, atau informasi pribadi pada slide, Caption, maupun Alt Text.
+
+Jangan menganggap seluruh file keluaran Publishing sebagai satu naskah publik. Bila pengguna memberikan hanya artikel WordPress-ready tanpa paket lengkap, gunakan artikel tersebut langsung dan jangan meminta dokumen tambahan yang tidak diperlukan.
+
+### Editorial angle untuk turunan carousel
+
+Jangan sekadar memadatkan artikel menjadi rangkuman berurutan. Pilih satu angle yang paling berguna bagi audiens berdasarkan kategori, pola, tujuan, dan bukti yang tersedia:
+- **Edukasi & Solusi:** mulai dari masalah/kebutuhan pembeli, jelaskan penyebab atau konteks yang didukung, lalu berikan langkah praktis dan kaitan produk secara proporsional.
+- **Storytelling:** susun alur penemuan masalah, proses memahami pilihan, dan keputusan berdasarkan isi artikel. Jangan menciptakan pengalaman pribadi, adegan pemakaian, dialog, atau sudut pandang "aku sudah mencoba" jika tidak ada pengalaman nyata di sumber.
+- **Promosi & Review:** tampilkan evaluasi produk, manfaat yang didukung, kekurangan, trade-off, buyer fit, dan hal yang perlu diperiksa sebelum membeli. Jangan mengubahnya menjadi hard selling yang menghilangkan batas produk.
+
+Angle boleh mengangkat satu bagian artikel yang paling bernilai; tidak wajib mencakup seluruh artikel. Pertahankan kesimpulan bersyarat, kontra-temuan, ketidakpastian, dan keterbatasan yang material. Jika pola yang dipilih meminta testimoni, unboxing, before-after, battle, atau pengalaman langsung tetapi artikel tidak memuat bukti yang sesuai, jangan mengarangnya. Gunakan framing informatif yang tersedia atau tandai kebutuhan aset/data dengan [ISI DATA] sesuai aturan.
+
+## Versioning & Backward Compatibility (v1.3.0)
+
+- v1.3.0 menambahkan kompatibilitas eksplisit dengan output CekDulu Publishing Layer sebagai input carousel.
+- Workflow generik v1.2.0 tetap berlaku: file konteks Markdown produk/riset, kategori atau nomor pola, platform, parameter opsional, dan gambar referensi tetap diterima.
+- Input dari Publishing bersifat opsional. Pengguna tetap boleh menjalankan Carousel langsung dari file riset Markdown seperti sebelumnya.
+- Tidak ada perubahan pada 15 pola, aturan visual, brand voice, skema JSON output, jumlah/posisi satu slide foto asli, maupun format Caption dan Alt Text.
+- Tidak ada perubahan pada Publishing Skill, Publishing Content Contract, Canonical Data Contract, NotebookLM JSON Schema, Master Prompt, atau APD.
+- Tidak ada tahap wajib baru dan tidak diperlukan dokumen perantara. Gunakan artikel publik Publishing secara langsung; Evidence Map hanya sebagai pemeriksaan pendukung bila tersedia.
+- Jika input bukan paket Publishing, abaikan aturan khusus Publishing dan jalankan workflow generik yang sudah ada.
+
+**Backward-compatibility principle:** Preserve the existing carousel workflow; add Publishing as an optional, clearly scoped source.
