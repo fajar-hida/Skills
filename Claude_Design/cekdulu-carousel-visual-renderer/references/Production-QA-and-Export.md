@@ -1,0 +1,92 @@
+# Production QA and Export — CekDulu Carousel Renderer
+
+## Tujuan
+
+Checklist ini dipakai setelah artboard disusun pada canvas. Tujuannya memastikan carousel dapat dibaca, konsisten, lengkap, dan tidak menyamarkan kekurangan aset atau data.
+
+## QA Konten
+
+- Jumlah artboard sama dengan jumlah slide di JSON.
+- Urutan artboard benar.
+- Headline, body, dan swipe trigger sama persis dengan storyboard.
+- Tidak ada angka, harga, klaim, diskon, rating, testimoni, atau kutipan baru.
+- Penanda [ISI DATA] dan [KONFLIK DATA] tidak dihapus diam-diam.
+- CTA mengikuti storyboard dan platform.
+- Caption dan Alt Text tetap menjadi materi publikasi pendamping, bukan teks otomatis di slide.
+
+## QA Visual
+
+- Semua artboard menggunakan ukuran dan rasio yang sama.
+- Safe zone benar untuk platform.
+- Tidak ada teks terpotong, bertumpuk, atau terlalu kecil.
+- Warna teks dan latar memiliki kontras yang cukup.
+- Font heading dan body konsisten.
+- Padding, radius, stroke, dan grid konsisten.
+- Tidak ada layout_type sama pada dua slide berurutan.
+- Hero artwork slide ai_penuh berada pada kisaran 38%–50% area isi.
+- Ruang kosong dan komposisi tidak terlalu padat.
+- Tidak ada elemen visual terlarang.
+- Ilustrasi tidak mengandung teks yang salah atau pseudo-text.
+- Foto asli tidak terdistorsi dan tidak tertukar dengan gambar generatif.
+
+## QA Slide Foto Asli
+
+- Hanya ada satu slide dengan mode_visual foto_asli.
+- Slide tersebut sama dengan meta.slide_foto_asli.
+- Layout-nya split_photo_right.
+- Foto yang digunakan benar-benar file asli yang diberikan pengguna.
+- Bila foto tidak ada, slot diberi placeholder yang jelas dan status “belum final”.
+- Jangan membuat seolah-olah slot foto asli sudah terpenuhi dengan image generatif.
+
+## QA Privasi dan Materi Internal
+
+Pastikan elemen berikut tidak muncul pada artwork publik:
+
+- Evidence ID
+- Source ID
+- Request ID
+- internal status
+- catatan QA
+- catatan editor yang tidak ditujukan untuk publik
+- data pribadi
+- sumber internal atau metadata yang bukan bagian copy publik
+
+Field sumber_data hanya membantu traceability saat QA dan tidak boleh muncul dalam artwork.
+
+## Status QA
+
+Gunakan salah satu status berikut dalam laporan akhir:
+
+- PASS: seluruh pemeriksaan penting terpenuhi.
+- PASS WITH NOTES: desain dapat digunakan tetapi ada substitusi font, aset opsional yang tidak tersedia, atau catatan kecil.
+- BLOCKED: terdapat konflik struktural atau masalah besar yang menghalangi produksi final.
+- NOT FINAL — ORIGINAL PHOTO MISSING: artboard dapat dilihat, tetapi slot foto asli masih placeholder.
+
+Jangan menyebut PASS bila slide foto asli masih placeholder atau terdapat masalah yang memengaruhi kebenaran/keterbacaan.
+
+## Siapkan Ekspor
+
+1. Pastikan semua artboard selesai dan diberi nama sesuai artboard_name.
+2. Periksa kembali urutan dan status QA.
+3. Gunakan Share lalu Export pada antarmuka Design.
+4. Pilih PNG untuk materi gambar dan PDF untuk pemeriksaan/paket dokumen.
+5. Periksa apakah ekspor menghasilkan semua artboard. Jika hanya satu artboard yang terpilih, ekspor artboard yang tersisa sesuai kontrol yang tersedia.
+6. Periksa hasil ekspor pada ukuran aktual, terutama teks kecil, margin, crop, dan foto asli.
+7. Simpan Caption dan Alt Text sebagai metadata/copy pendamping, jangan menempelkannya ke gambar kecuali diminta.
+
+Pilihan HTML atau ZIP dapat digunakan bila tersedia dan sesuai kebutuhan, tetapi jangan mengasumsikan bahwa semua target pada meta.export_targets tersedia pada setiap permukaan Claude Design.
+
+## Laporan Akhir
+
+Laporkan secara ringkas:
+
+- jumlah artboard;
+- ukuran dan rasio;
+- nama font yang benar-benar digunakan;
+- aset logo yang digunakan;
+- status slot foto asli;
+- status QA;
+- masalah yang belum selesai;
+- langkah ekspor yang masih harus dilakukan pengguna, bila ada.
+
+Jangan mengklaim PNG/PDF sudah diekspor atau tersedia untuk diunduh sebelum file hasil ekspor benar-benar muncul.
