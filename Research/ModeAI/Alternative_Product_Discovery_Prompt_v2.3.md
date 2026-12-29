@@ -79,6 +79,8 @@ Tempelkan brief asli yang diterima dari pengguna. Pertahankan Request ID persis 
 
 Pemetaan real WA Brief: Request ID adalah ID permintaan; Product URL adalah listing utama; Purchase Goal adalah use case; Problem to Solve / Avoid adalah konteks masalah, bukan bukti defect; Budget adalah batas pembeli; Main Priority adalah kriteria; Main Concerns adalah area pemeriksaan; Willing to consider alternatives adalah izin buyer; Additional Information adalah konteks tambahan.
 
+Untuk WA Brief nyata yang berasal dari mode `PRODUCT_DISCOVERY`, Product URL asli tetap null. APD boleh menerima konteks ini hanya setelah ada **selected-main-product reference** terpisah dari hasil BNBPD yang mencatat kandidat terpilih (`candidate_id`), `selection_status: SELECTED`, dan URL/listing terpilih. Reference tersebut harus cocok dengan Product Manifest dan identitas produk pada dossier Master Prompt 4.2. Jangan mengubah atau menulis ulang WA Brief asli untuk memasukkan URL terpilih. Nilai izin alternatif tetap diambil dari WA Brief asli; bila `NO` atau `UNKNOWN`, APD tidak dijalankan.
+
 #### Jalur B — Field Reality Synthetic Persona Payload
 Gunakan satu persona dari FIELD REALITY & BUYER NEEDS RESEARCH — PACKAGE B: CEKDULU MULTIMODE INPUT PACKAGE. Tempelkan seluruh record persona, termasuk persona_id, persona_status, evidence_basis, wa_brief, field_provenance, dan synthetic notice. Jangan menyalin wa_brief saja tanpa wrapper/provenance.
 
@@ -192,6 +194,11 @@ Output Master Prompt 4.2 merupakan baseline bukti untuk alasan pencarian dan per
 Jangan mencampur otorisasi pelanggan nyata dengan izin operator untuk menjalankan simulasi.
 
 ### A. Jalur WA Brief pelanggan nyata
+Sebelum menilai izin, tentukan asal mode intake:
+
+- **Product Research:** Product URL WA Brief harus cocok persis dengan Product Manifest.
+- **Product Discovery setelah seleksi:** Product URL WA Brief tetap null. Wajib ada selected-main-product reference dari BNBPD yang menghubungkan kandidat berstatus SELECTED ke Product Manifest. Product Manifest dan Master Prompt 4.2 dossier harus mengidentifikasi listing/varian yang sama. Tanpa selection reference atau jika identity mismatch, hentikan dengan `INPUT_IDENTITY_CONFLICT`.
+
 Nilai Willing to consider alternatives pada WA Brief:
 - YES → lanjut ke pemeriksaan relevansi.
 - NO → NOT_AUTHORIZED_BY_BUYER; jangan mencari atau merekomendasikan alternatif.
@@ -468,7 +475,7 @@ Jangan membuat upstream source_id/evidence_id palsu. Pertahankan ID dari riset u
 
 ## 7.1 CANONICAL DATA CONTRACT ALIGNMENT — WAJIB
 
-Bagian ini mengikuti Canonical Data Contract (CDC) v1.3 dan mengungguli istilah/format lama yang bertentangan di bagian lain prompt ini. NotebookLM JSON Schema v1.2 tetap terpisah dan tidak berubah.
+Bagian ini mengikuti Canonical Data Contract (CDC) v1.4 dan mengungguli istilah/format lama yang bertentangan di bagian lain prompt ini. NotebookLM JSON Schema v1.2 tetap terpisah dan tidak berubah.
 
 ### A. Identifier dan scope
 - request_id: dari WA Brief pelanggan nyata; untuk Synthetic Persona wajib null.
@@ -790,3 +797,34 @@ Versi 2.3 menambahkan adapter untuk menerima satu persona dari Field Reality Pac
 Versi ini memisahkan buyer permission dari otorisasi operator: willing_to_consider_alternatives pada payload sintetis tidak memberikan persetujuan buyer. Simulated Alternative Product Discovery hanya boleh dijalankan dengan instruksi operator terpisah SIMULATION_DISCOVERY_AUTHORIZATION: YES; canonical discovery_gate_result tetap PERMISSION_UNKNOWN, sedangkan hasil eksekusi simulasi dicatat pada simulation_execution_gate.
 
 Versi ini mengacu pada Canonical Data Contract v1.3 dan tidak mengubah NotebookLM JSON Schema v1.2. Product Discovery payload diarahkan ke Buyer-Need-Based Product Discovery; APD hanya menerima persona Product Research yang product_url-nya cocok dengan Product Manifest.
+
+## 12. ROUTE ALIGNMENT — PRODUCT DISCOVERY SELECTED-MAIN-PRODUCT ADAPTER
+
+APD v2.3 supports a real-buyer Product Discovery request only after the discovery flow has selected one main product. This adapter preserves the original buyer intent and does not turn the discovery request into a Product Research intake.
+
+### 12.1 Required real Product Discovery handoff
+
+Input A must contain:
+- the original real WA Brief with `mode: PRODUCT_DISCOVERY`, original `request_id`, `product_url: null`, original `product_or_category`, buyer preferences and original `willing_to_consider_alternatives`;
+- the BNBPD Discovery Dossier, including the selected candidate record;
+- a separate selection reference with `candidate_id`, `selection_status: SELECTED`, selected listing URL, and a traceable selection event.
+
+Input B Product Manifest must identify the exact selected listing. Input C Master Prompt 4.2 dossier must research that same listing and variant.
+
+### 12.2 Identity and permission rules
+
+1. Never rewrite the original WA Brief or populate its Product URL after selection. The selected product anchor belongs to the selection reference and Product Manifest.
+2. The selection reference is a product-target pointer, not a second buyer brief and not evidence of product quality.
+3. The original buyer's `willing_to_consider_alternatives` remains the sole real-buyer permission source.
+4. `YES` permits the APD gate to evaluate relevance. It does not automatically mean discovery is needed.
+5. `NO` yields `NOT_AUTHORIZED_BY_BUYER`; `UNKNOWN` or missing permission yields `PERMISSION_UNKNOWN`.
+6. If selection record, Manifest, and Master Prompt dossier disagree on product/listing/variant, stop before searching and report `INPUT_IDENTITY_CONFLICT`.
+7. Reconcile budget and hard constraints before discovery. If values conflict across the original WA Brief, BNBPD requirements, selection notes, or later operator messages, preserve all original values, flag `INPUT_BUDGET_CONFLICT`, and do not relax the strictest stated ceiling without explicit clarification.
+
+### 12.3 Synthetic Product Discovery boundary
+
+A Field Reality Package B persona with `mode: Product Discovery` is not a valid direct APD buyer-context input. Route it to BNBPD's synthetic adapter. After candidate selection and main-product research, APD simulation still requires a separately validated Product Research-mode synthetic context whose `product_url` matches the selected Product Manifest and a separate `SIMULATION_DISCOVERY_AUTHORIZATION: YES`. Never mutate the original Product Discovery persona to satisfy APD.
+
+### 12.4 Non-automatic status
+
+APD remains conditional after Master Prompt 4.2. A selected main product does not itself imply that alternatives are needed. If the APD gate is not met, record the correct gate outcome and do not perform searches.
