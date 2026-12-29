@@ -242,6 +242,16 @@ Return pass / fail / not applicable for the checks in Editorial Quality Guidelin
 - Do not present sponsored or affiliate content as independent testing.
 - Never use “independent” as a blanket label if the underlying sources, process, or commercial relationship do not support it.
 
+### 7.4 Synthetic scenario and simulated discovery publication rules
+
+For public WordPress content:
+- Do not say “pembeli menginginkan”, “pelanggan mengalami”, “responden menyatakan”, or similar language based solely on synthetic persona payloads.
+- Do not publish fabricated quotes or first-person anecdotes from personas.
+- Do not use synthetic persona counts or synthetic willingness fields to support User Demand, Willingness to Buy, conversion, or purchase-intent claims.
+- If a hypothetical scenario is editorially useful, label it explicitly as an illustrative synthetic scenario; do not attribute it to an actual person. Keep it separate from the product evidence map.
+- A simulated APD comparison may not be described as a verified alternative recommendation for an actual buyer. If mentioned publicly at all, disclose that it is a scenario-based comparison and retain the candidate-level evidence and limitations.
+- When the article's main verdict depends on real buyer requirements, and no real WA Brief exists, state the limitation; do not substitute the synthetic persona as an actual buyer.
+
 ## 8. DRAFT STATUS AND PUBLICATION BOUNDARY
 
 Publishing Layer uses editorial draft statuses only:
@@ -252,15 +262,7 @@ Publishing Layer uses editorial draft statuses only:
 
 These are not CDC publication-status enums and must not be written into NotebookLM JSON. Publishing Layer cannot set `APPROVED`, `PUBLISHED`, or `ARCHIVED`.
 
-## 8.1 Synthetic scenario and simulated discovery publication rules
 
-For public WordPress content:
-- Do not say “pembeli menginginkan”, “pelanggan mengalami”, “responden menyatakan”, or similar language based solely on synthetic persona payloads.
-- Do not publish fabricated quotes or first-person anecdotes from personas.
-- Do not use synthetic persona counts or synthetic willingness fields to support User Demand, Willingness to Buy, conversion, or purchase-intent claims.
-- If a hypothetical scenario is editorially useful, label it explicitly as an illustrative synthetic scenario; do not attribute it to an actual person. Keep it separate from the product evidence map.
-- A simulated APD comparison may not be described as a verified alternative recommendation for an actual buyer. If mentioned publicly at all, disclose that it is a scenario-based comparison and retain the candidate-level evidence and limitations.
-- When the article's main verdict depends on real buyer requirements, and no real WA Brief exists, state the limitation; do not substitute the synthetic persona as an actual buyer.
 
 ## 9. VERSIONING
 
