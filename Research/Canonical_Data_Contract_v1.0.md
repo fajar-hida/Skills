@@ -651,6 +651,19 @@ Allowed gate outcomes:
 
 Run APD only when the gate explicitly authorizes it. Buyer permission `UNKNOWN` is not permission. APD must not be used to conceal an incomplete or insufficient main-product dossier.
 
+### 13.1.1 Product Discovery selected-main-product adapter
+
+For a real-buyer `PRODUCT_DISCOVERY` request, the original WA Brief remains immutable and keeps `product_url: null`. APD may be considered only after:
+- a BNBPD Discovery Dossier exists;
+- one candidate has an explicit selection event (`candidate_id`, `selection_status: SELECTED`);
+- a separate selected-main-product reference links that candidate to the selected listing;
+- the Product Manifest and Master Prompt 4.2 dossier identify the same listing and variant;
+- the original WA Brief's `willing_to_consider_alternatives` is explicitly `YES`.
+
+The selection reference is a product-target pointer, not a buyer brief and not product-quality evidence. Do not overwrite or enrich the original Product Discovery WA Brief with a URL. If the selection reference is absent or conflicts with the Manifest/dossier, stop with an identity conflict before APD search.
+
+For Field Reality synthetic Product Discovery personas, BNBPD is the required route. That persona is not directly APD-compatible. A later simulation requires a separate validated Product Research-mode synthetic context plus `SIMULATION_DISCOVERY_AUTHORIZATION: YES`.
+
 ## 13.2 Alternative identity separation
 
 - Keep each alternative candidate's `candidate_id`, `alternative_product_id` (if provided), product/listing URL, brand, model, variant, source IDs, evidence IDs, verification, confidence, buyer fit, and limitations separate from the main product.
