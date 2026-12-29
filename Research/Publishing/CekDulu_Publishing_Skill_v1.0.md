@@ -4,7 +4,7 @@
 **Role:** Evidence-based editorial publishing layer  
 **Language:** Bahasa Indonesia  
 **Output target:** Human-readable, WordPress-ready product review and consumer decision article  
-**Upstream:** NotebookLM Synthesis Prompt v1.5 / JSON Schema v1.2, Master Prompt 4.1, Canonical Data Contract v1.3  
+**Upstream:** NotebookLM Synthesis Prompt v1.5 / JSON Schema v1.2, Master Prompt 4.2, Canonical Data Contract v1.3  
 **Status:** Draft-generation skill; human editorial approval is mandatory
 
 ---
@@ -27,10 +27,10 @@ Posisikan CekDulu sebagai **reference hub untuk mencari review, memahami masalah
 
 Publishing Layer adalah tahap downstream setelah riset dan sintesis:
 
-`WA Brief + Product Manifest → Field Reality (opsional) → Master Prompt 4.1 → APD (jika diizinkan) → NotebookLM Synthesis JSON → CekDulu Publishing Layer → Human Editorial Review → WordPress`
+`Route-aware intake → [Product Profiler / BNBPD / Field Reality sesuai jalur] → Master Prompt 4.2 → APD v2.3 (hanya jika gate mengizinkan) → NotebookLM Synthesis JSON → CekDulu Publishing Layer → Human Editorial Review → WordPress`
 
 Batas tanggung jawab:
-- **Master Prompt 4.1:** melakukan riset dan verifikasi independen produk utama.
+- **Master Prompt 4.2:** melakukan riset dan verifikasi independen produk utama.
 - **NotebookLM Synthesis:** merekonsiliasi artefak menjadi JSON terstruktur sesuai schema v1.2; bukan copywriter.
 - **Publishing Layer:** menyampaikan temuan yang sudah tersedia dalam bentuk editorial yang dapat dibaca manusia. Tidak melakukan riset baru, tidak mengubah fakta, dan tidak menambah bukti.
 - **Human Editor:** memeriksa klaim, sumber, identitas, konteks, tautan, disclosure, dan kelayakan publikasi; hanya editor yang berwenang menyetujui publikasi.
@@ -47,7 +47,7 @@ Publishing Layer tidak menggantikan, mengubah, atau menulis ulang JSON kanonis. 
    - Baca nilai `synthesis_prompt_version` dari JSON aktual; jangan mengasumsikan versinya dari nama file atau metadata dokumen lain.
    - Periksa `research_metadata.publication_status`, `product_identity`, `listing_snapshot`, `sources`, `evidence`, `findings`, `product_value_problem_solving_intelligence`, `solutions`, `recommendation`, `conflicts`, `open_questions`, dan `affiliate`.
 
-2. **Master Prompt 4.1 Research Dossier**
+2. **Master Prompt 4.2 Research Dossier**
    - Gunakan dossier lengkap atau enam logical handoff documents: Product Identity, Source Registry, Evidence Ledger, Research Findings, Buyer Decision Profile, Research Metadata & Pipeline Handoff.
    - Diperlukan untuk memperkaya artikel yang mendalam dan mengonfirmasi konteks yang tidak dapat ditampilkan penuh dalam JSON.
    - Jangan menganggap ringkasan NotebookLM sebagai sumber independen baru.
@@ -58,7 +58,7 @@ Publishing Layer tidak menggantikan, mengubah, atau menulis ulang JSON kanonis. 
 - SidePanel review export, NotebookLM Raw Text, Provenance Register, Audit and Handoff Status, Coverage and Limitations, Handoff Note.
 - SidePanel review audit.
 - Field Reality dossier, local evidence register, dan market-demand assessment.
-- Alternative Product Discovery v2.2 lengkap jika decision gate mengizinkan dan modul benar-benar dijalankan.
+- Alternative Product Discovery v2.3 lengkap jika decision gate mengizinkan dan modul benar-benar dijalankan.
 - Manual, datasheet produsen, regulatory source, atau dokumen pendukung yang digunakan dalam riset.
 - Informasi affiliate yang telah diverifikasi dan disetujui untuk ditampilkan.
 
@@ -311,3 +311,50 @@ Draft status ini adalah status editorial internal, bukan enum publication_status
 - Output Publishing Layer adalah draft editorial; publikasi WordPress tetap memerlukan persetujuan manusia.
 
 **Final operating principle:** Turn evidence into understanding. Never turn uncertainty into certainty.
+
+## 9. ROUTE-AWARE HANDOFF, DISCOVERY & SYNTHETIC-SCENARIO GUARDRAILS
+
+### 9.1 Publishing eligibility by route
+
+Publishing accepts a completed NotebookLM Synthesis JSON for one verified main product/listing. The upstream route changes how the buyer context and supporting artifacts are interpreted; it does not lower the identity/evidence requirements.
+
+| Upstream route | Minimum publishable product-review basis | Editorial restriction |
+|---|---|---|
+| Real Product Research | Original WA Brief + matching Product Manifest + Master Prompt 4.2 dossier + valid NotebookLM JSON | Preserve buyer context and original permission |
+| Real Product Discovery | BNBPD dossier + explicit selected-candidate event + Product Manifest for selected listing + Master Prompt 4.2 dossier + valid NotebookLM JSON | Do not publish BNBPD candidate leads as product-tested recommendations |
+| Field Reality synthetic Product Research | Product Manifest + one valid Package B persona + Master Prompt 4.2 synthetic dossier + valid NotebookLM JSON | Synthetic scenario is an analysis lens, never a customer story or testimonial |
+| Field Reality synthetic Product Discovery | BNBPD synthetic discovery dossier + selection event + new Manifest for selected listing + Master Prompt 4.2 synthetic dossier + valid NotebookLM JSON | Do not imply real buyer demand, consent, willingness to buy, or product testing |
+
+### 9.2 Discovery dossier is not a product review
+
+A Buyer-Need-Based Product Discovery dossier alone is not sufficient for a product-specific review page. A candidate must be explicitly selected, resolved to a concrete listing, verified through Product Profiler / SidePanel Skill 01, and researched by Master Prompt 4.2 before it can be written as the main product.
+
+A category-level educational article may be drafted only when its scope is clearly category/need guidance and its claims are supported by the discovery dossier. Do not imply that candidate leads were independently tested or fully evaluated.
+
+### 9.3 Synthetic persona safeguards
+
+1. Never portray a Field Reality persona as a real customer, interview participant, reviewer, testimonial, buyer quote, or actual CekDulu request.
+2. Never present synthetic `willing_to_consider_alternatives`, Meta Score, User Demand Score, or Willingness to Buy Score as an actual individual's consent, purchase intent, or observed conversion likelihood.
+3. Preserve scenario labels and limitations in editor notes. Do not publish invented first-person narratives.
+4. Product Research and Product Discovery personas retain their original mode. Do not rewrite the synthetic payload to satisfy a downstream module.
+5. Synthetic scenario fit is not a real buyer-fit verdict or customer-specific recommendation.
+
+### 9.4 APD is optional and remains a separate sidecar
+
+- If APD v2.3 was not authorized, not needed, not run, or blocked, do not invent an alternative or write that alternatives were evaluated.
+- Keep alternative identities, evidence, and comparisons separate from the main product.
+- For real buyers, only the original WA Brief permission can authorize APD; `NO` or `UNKNOWN` blocks it.
+- For simulations, require the explicit operator authorization specified by APD v2.3; synthetic persona fields never substitute for it.
+- Affiliate opportunity is not evidence of product fit and must not influence editorial ranking.
+
+### 9.5 Pre-publication route audit
+
+Before drafting or approving:
+- confirm route and context mode;
+- confirm Product Discovery selection reference where applicable;
+- reconcile selected candidate, Product Manifest, and Master Prompt dossier;
+- inspect APD gate and sidecar availability;
+- confirm real-buyer vs synthetic provenance;
+- preserve unknowns, counter-evidence, limitations, and scope;
+- verify that any claimed stage was actually completed;
+- keep human editorial approval as a separate final action.
