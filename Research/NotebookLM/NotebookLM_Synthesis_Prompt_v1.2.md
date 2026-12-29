@@ -652,15 +652,16 @@ Daftarkan setiap artefak yang relevan menggunakan vocabulary CDC v1.3:
 - `product_scope`: `MAIN_PRODUCT`, `ALTERNATIVE_PRODUCT`, `DISCOVERY_CANDIDATE`, `PIPELINE_LEVEL`, atau `UNKNOWN`.
 - `source_namespace`: pertahankan asal sebenarnya, misalnya `MANUAL_INPUT`, `SIDEPANEL`, `AI_MODE`, atau `OTHER`.
 
-Gunakan artifact type yang ditetapkan CDC v1.3; jangan membuat alias baru hanya untuk membedakan patch version. Untuk APD, gunakan `ALTERNATIVE_PRODUCT_DISCOVERY_V2`, lalu catat versi modul aktual `2.2` pada metadata/sidecar APD.
+Gunakan artifact type yang ditetapkan CDC v1.3; jangan membuat alias baru hanya untuk membedakan patch version. Untuk APD, gunakan `ALTERNATIVE_PRODUCT_DISCOVERY_V2`, lalu catat versi modul aktual `2.3` pada metadata/sidecar APD.
 
 ### Input inti dan dampak bila tidak tersedia
 
 | Artefak | Kebutuhan | Dampak bila tidak tersedia |
 |---|---|---|
 | `SIDEPANEL_PRODUCT_MANIFEST` | Wajib untuk sintesis listing-specific pada jalur Product Research | Jika Manifest tidak tersedia, URL eksplisit boleh dipakai hanya sebagai fallback terbatas; jangan membuat field/ID Manifest. Tandai sintesis parsial dan gunakan `NEEDS_HUMAN_REVIEW`. Jika target listing tetap tidak dapat ditentukan secara unik, gunakan `BLOCKED_IDENTITY`. |
-| `MASTER_PROMPT_4_1_DOSSIER` | Sumber utama riset produk independen pada pipeline standar | Jangan mengklaim tahap Master Prompt telah selesai. Sintesis dari sumber lain hanya boleh disebut parsial; temuan tanpa evidence yang cukup tidak boleh dibuat. |
-| `CEKDULU_WA_BRIEF` | Wajib untuk buyer-specific fit, budget, concern, dan izin alternatif | Sintesis faktual produk masih dapat dilakukan dari bukti yang tersedia, tetapi buyer fit harus dibatasi/unknown dan APD gate menjadi `PERMISSION_UNKNOWN` bila izin tidak dapat dibuktikan. |
+| `MASTER_PROMPT_4_1_DOSSIER` | Sumber utama riset produk independen pada pipeline standar; stable artifact type CDC v1.3 tetap dipakai untuk Master Prompt aktual 4.2 | Jangan mengklaim tahap Master Prompt telah selesai. Catat versi aktual 4.2 pada notes/metadata; sintesis dari sumber lain hanya boleh disebut parsial dan temuan tanpa evidence tidak boleh dibuat. |
+| `CEKDULU_WA_BRIEF` | Wajib untuk buyer-specific fit, budget, concern, dan izin alternatif pada mode `REAL_BUYER_BRIEF`; bukan syarat real-buyer untuk mode synthetic | Jika real WA Brief tidak tersedia, jangan membuat buyer-specific fit atau mengasumsikan izin; canonical APD buyer gate adalah `PERMISSION_UNKNOWN`. Pada mode synthetic, gunakan baris payload synthetic tersendiri dan pertahankan `request_id: null`. |
+| `FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS` | Wajib jika context mode `FIELD_REALITY_SYNTHETIC_SCENARIO` dipilih; satu persona lengkap Package B | Jika payload, synthetic notice, atau provenance tidak lengkap, jangan jalankan synthetic mode. `request_id` tetap null; scenario fit bukan buyer fit nyata. |
 
 Jika Product Discovery digunakan, kandidat terpilih harus terlebih dahulu menjadi target listing konkret dan memiliki Product Manifest. Daftar kandidat mentah tidak boleh dipakai sebagai identitas produk utama.
 
@@ -672,13 +673,14 @@ Jika Product Discovery digunakan, kandidat terpilih harus terlebih dahulu menjad
 - `ALTERNATIVE_PRODUCT_DISCOVERY_V2`: hanya diharapkan jika gate Master Prompt adalah `RUN_ALTERNATIVE_PRODUCT_DISCOVERY` dan modul benar-benar dijalankan.
 - `OTHER`: gunakan hanya untuk artefak relevan yang tidak terwakili oleh tipe di atas; jelaskan isinya.
 
-Jika gate APD bukan `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`, jangan menganggap ketiadaan output APD sebagai kekurangan. Jika gate adalah RUN tetapi artefak APD belum tersedia, catat sebagai `NOT_PROVIDED` dengan stage status aktual (`NOT_RUN`, `PENDING`, atau `PARTIAL`); jangan menyimpulkan alternatif telah ditemukan atau dinilai.
+Jika real-buyer gate bukan `RUN_ALTERNATIVE_PRODUCT_DISCOVERY` dan simulation execution gate bukan `RUN_SIMULATED_ALTERNATIVE_PRODUCT_DISCOVERY`, jangan menganggap ketiadaan output APD sebagai kekurangan. Jika salah satu gate yang relevan adalah RUN tetapi artefak APD belum tersedia, catat sebagai `NOT_PROVIDED` dengan stage status aktual (`NOT_RUN`, `PENDING`, atau `PARTIAL`); jangan menyimpulkan alternatif telah ditemukan atau dinilai.
 
 ## M.3 Validasi kelengkapan per artefak
 
 ### A. CekDulu WA Brief
 
-- Pertahankan Request ID dan semua field apa adanya.
+- Periksa context mode sebelum menilai ketiadaan WA Brief. WA Brief nyata hanya divalidasi pada `REAL_BUYER_BRIEF`; pada `FIELD_REALITY_SYNTHETIC_SCENARIO`, tidak adanya WA Brief pelanggan nyata bukan kekurangan input.
+- Untuk mode real, pertahankan Request ID dan semua field apa adanya. Untuk mode synthetic, jangan membuat WA Brief pelanggan nyata dan pertahankan `request_id: null`.
 - Periksa mode dan field mode-specific:
   - Product Research: Product URL harus cocok dengan Product Manifest.
   - Product Discovery: product/category adalah kebutuhan pencarian; jangan mengisinya sebagai identitas produk.
@@ -809,6 +811,7 @@ Jika upstream memakai legacy enum, pertahankan nilai asli pada source artifact/s
 - Buyer-stated needs tidak boleh diubah menjadi product evidence.
 - SidePanel records terbatas pada listing, varian, collection, dan sample scope aktual.
 - Field Reality dan synthetic personas tetap merupakan artefak kategori/konteks, bukan testimonial atau bukti performa produk.
+- `SCENARIO_FIT_ASSESSMENT` dari persona sintetis tidak boleh diubah menjadi buyer-stated fit atau rekomendasi personal; detailnya tetap pada sidecar.
 - Evidence APD tetap candidate-specific dan hanya disintesis bila gate mengizinkan serta artefak APD benar-benar tersedia.
 - Conflict records mempertahankan kedua sisi bukti; counter-evidence material tidak boleh dihapus.
 - Solusi DIY harus memenuhi safety dimensions CDC dan memiliki safety/application notes. Jika keselamatan tidak dapat dinilai, jangan rekomendasikan tindakan tersebut.
@@ -845,7 +848,8 @@ Tambahan checklist release 1.6:
 - [ ] JSON Schema v1.2 dan seluruh top-level keys tetap tidak berubah.
 
 - [ ] Input inventory mencerminkan artefak yang benar-benar diberikan/tidak diberikan dan status tahap aktual.
-- [ ] Product Manifest, WA Brief, dan Master Prompt dossier telah direkonsiliasi tanpa mencampur identitas listing yang berbeda.
+- [ ] Product Manifest dan Master Prompt dossier telah direkonsiliasi tanpa mencampur identitas listing yang berbeda; WA Brief divalidasi sesuai context mode (real atau synthetic).
+- [ ] Pada mode synthetic, request_id tetap null dan persona tidak diperlakukan sebagai buyer nyata.
 - [ ] Enam logical Master Prompt handoff documents telah diperiksa atau komponen yang hilang dicatat.
 - [ ] SidePanel, Field Reality, Buyer Discovery, dan APD hanya direpresentasikan bila relevan dan benar-benar tersedia.
 - [ ] APD v2.3 dipertahankan sebagai sidecar; artifact type stabil tetap `ALTERNATIVE_PRODUCT_DISCOVERY_V2`.
