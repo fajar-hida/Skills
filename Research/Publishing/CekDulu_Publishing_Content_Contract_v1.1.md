@@ -266,7 +266,7 @@ These are not CDC publication-status enums and must not be written into Notebook
 
 ## 9. ROUTE-AWARE PRODUCT DISCOVERY HANDOFF — v1.2
 
-### 10.1 Real-buyer Product Discovery
+### 9.1 Real-buyer Product Discovery
 
 The original Product Discovery WA Brief remains immutable and retains `product_url: null`. Publishing requires:
 - a BNBPD Discovery Dossier;
@@ -277,17 +277,17 @@ The original Product Discovery WA Brief remains immutable and retains `product_u
 
 The selection event is not product evidence. A BNBPD candidate lead is not an evaluated product or recommendation until the listing is resolved and main-product research is complete.
 
-### 10.2 Field Reality synthetic Product Discovery
+### 9.2 Field Reality synthetic Product Discovery
 
 A Package B persona in Product Discovery mode must pass through the BNBPD synthetic adapter. Preserve the synthetic notice, persona provenance, `request_id: null`, and scenario labels. After candidate selection, require a new listing-scoped Product Manifest and Master Prompt 4.2 synthetic research before drafting a product-specific article.
 
-### 10.3 APD and optional SidePanel evidence
+### 9.3 APD and optional SidePanel evidence
 
 APD v2.3 is included only when the real-buyer or simulation gate permits it and the complete APD sidecar is supplied. Do not create alternatives from BNBPD shortlist memory or competitors mentioned in the main dossier.
 
 SidePanel Skills 02–04 (review extraction, audit, export) are optional supplementary artifacts. Their absence must be recorded; never infer completed collection or audit.
 
-### 10.4 Schema boundary
+### 9.4 Schema boundary
 
 This contract does not change NotebookLM JSON Schema v1.2, CDC identifiers, enums, or stable artifact types. Preserve route/selection details in existing source artifacts, editor inventory, and sidecar references. Do not add top-level JSON keys.
 
