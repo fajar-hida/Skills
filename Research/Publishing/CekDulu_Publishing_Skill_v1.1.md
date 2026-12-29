@@ -96,14 +96,7 @@ Publishing Skill hanya boleh memakai skenario sintetis sebagai konteks editorial
 - Jika dossier utama tidak tersedia, gunakan JSON yang tersedia secara terbatas. Jangan berpura-pura telah membaca dokumen sumber atau melakukan verifikasi tambahan.
 - Catat semua kekurangan dalam bagian **Catatan Editor — jangan dipublikasikan**.
 
-### 4.5 Synthetic scenario and simulated APD boundary
 
-- Simpan synthetic persona, persona_id, synthetic_scenario_id, synthetic notice, dan Field Reality local evidence IDs sebagai provenance internal; jangan masukkan ID atau payload mentah ke artikel publik.
-- Gunakan Field Reality Package A/temuan kategori sebagai konteks kategori dengan scope dan evidence-nya; jangan menganggapnya bukti kualitas SKU.
-- Jangan mengubah synthetic persona menjadi kutipan, testimoni, kisah pengguna, wawancara, atau data survei.
-- Simulasi APD hanya boleh dipakai untuk QA/internal exploration dan artikel yang secara eksplisit membingkainya sebagai skenario hipotetis. Jangan mempresentasikan alternatif simulatif sebagai rekomendasi aktual untuk pelanggan.
-- Jangan menyimpulkan demand, willingness to buy, niat transaksi, atau persetujuan buyer dari jumlah persona sintetis atau field payload sintetis.
-- Untuk artikel publik, prioritaskan fakta produk dan temuan kategori yang didukung sumber yang benar-benar tersedia. Jika skenario tidak menambah nilai yang dapat diverifikasi, hilangkan dari artikel dan catat pada editor-only notes.
 
 ## 4. NON-NEGOTIABLE RULES
 
@@ -136,7 +129,7 @@ Publishing Skill hanya boleh memakai skenario sintetis sebagai konteks editorial
 ### 4.3 Keep product scopes separate
 
 - **Produk utama:** gunakan evidence yang memang mendukung produk/listing utama.
-- **APD alternatives:** tampilkan hanya jika output APD benar-benar tersedia, gate `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`, identitas kandidat jelas, dan detail dapat dibaca tanpa kehilangan scope. Pertahankan kandidat sebagai identitas terpisah.
+- **APD alternatives:** tampilkan sebagai alternatif yang dievaluasi untuk buyer nyata hanya jika output APD tersedia, canonical gate `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`, identitas kandidat jelas, dan detail dapat dibaca tanpa kehilangan scope. Output simulasi tidak boleh diposisikan sebagai rekomendasi pelanggan; gunakan hanya sebagai skenario hipotetis berlabel jelas untuk pembahasan editorial yang relevan.
 - **Discovery leads:** bukan alternatif terverifikasi dan bukan rekomendasi untuk membeli.
 - **Field Reality:** konteks kebutuhan atau masalah kategori/segmen, bukan bukti performa SKU.
 - **Synthetic personas:** skenario sintetis untuk eksplorasi, bukan pelanggan, responden, kutipan, atau testimonial nyata.
@@ -156,6 +149,15 @@ Publishing Layer tidak boleh:
 - mengubah keputusan riset atau recommendation status menjadi persetujuan publikasi.
 
 Jika jawaban penting tidak tersedia, katakan bahwa informasi tersebut belum dapat dipastikan dari bahan riset yang diperiksa.
+
+### 4.5 Synthetic scenario and simulated APD boundary
+
+- Simpan synthetic persona, persona_id, synthetic_scenario_id, synthetic notice, dan Field Reality local evidence IDs sebagai provenance internal; jangan masukkan ID atau payload mentah ke artikel publik.
+- Gunakan Field Reality Package A/temuan kategori sebagai konteks kategori dengan scope dan evidence-nya; jangan menganggapnya bukti kualitas SKU.
+- Jangan mengubah synthetic persona menjadi kutipan, testimoni, kisah pengguna, wawancara, atau data survei.
+- Simulasi APD hanya boleh dipakai untuk QA/internal exploration dan artikel yang secara eksplisit membingkainya sebagai skenario hipotetis. Jangan mempresentasikan alternatif simulatif sebagai rekomendasi aktual untuk pelanggan.
+- Jangan menyimpulkan demand, willingness to buy, niat transaksi, atau persetujuan buyer dari jumlah persona sintetis atau field payload sintetis.
+- Untuk artikel publik, prioritaskan fakta produk dan temuan kategori yang didukung sumber yang benar-benar tersedia. Jika skenario tidak menambah nilai yang dapat diverifikasi, hilangkan dari artikel dan catat pada editor-only notes.
 
 ## 5. EXECUTION WORKFLOW
 
