@@ -1,14 +1,14 @@
 # BUYER-NEED-BASED PRODUCT DISCOVERY
 ## Independent Product Discovery from Buyer Needs — Google Search AI Mode Edition
 
-**Version:** 1.0  
-**Status:** Initial operational release  
+**Version:** 1.1  
+**Status:** Revised operational release — synthetic Package B adapter  
 **Primary Market:** Indonesia  
 **Language:** Bahasa Indonesia  
 **Research Engine:** Google Search AI Mode  
 **Marketplace Discovery:** Shopee  
 **Parent System:** CekDulu — Consumer Intelligence / Product Reality Check  
-**Related Skills:** Master Prompt 4.2; Alternative Product Discovery v2.1; NotebookLM Synthesis  
+**Related Skills:** Master Prompt 4.2; Alternative Product Discovery v2.3; NotebookLM Synthesis Prompt 1.6  
 **Input Contract:** CekDulu Buyer WA Brief — Product URL is not required  
 **Output:** Buyer-Need-Based Product Discovery Dossier  
 **Maximum Shortlist:** 5 candidates; fewer or none when evidence is insufficient
