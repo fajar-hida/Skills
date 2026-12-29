@@ -544,6 +544,8 @@ Tulis seluruh hasil dalam Bahasa Indonesia dengan struktur dan urutan berikut. J
 - `simulation_execution_gate`: RUN_SIMULATED_ALTERNATIVE_PRODUCT_DISCOVERY / NO_SIMULATION_DISCOVERY_NEEDED / SIMULATION_NOT_AUTHORIZED_BY_OPERATOR / SIMULATION_AUTHORIZATION_UNKNOWN / INSUFFICIENT_MAIN_RESEARCH / NOT_APPLICABLE
 - `overall_status`: COMPLETED / PARTIAL / INSUFFICIENT_INPUT / NO_QUALIFIED_ALTERNATIVE / NOT_AUTHORIZED_BY_BUYER / NO_DISCOVERY_NEEDED
 
+**Output labeling rule:** bila context_mode = FIELD_REALITY_SYNTHETIC_SCENARIO, beri label SIMULATED SCENARIO pada seluruh tabel/perbandingan/fit assessment; gunakan SCENARIO_FIT, bukan klaim BUYER_STATED atau rekomendasi personal. Pertahankan persona_id, synthetic_scenario_id, persona_status, synthetic notice, field provenance, dan FR-EV local references dalam output.
+
 ### B. INPUT INTEGRITY & BUYER REQUIREMENT BASELINE
 
 - WA Brief reference dan Request ID.
@@ -555,14 +557,14 @@ Tulis seluruh hasil dalam Bahasa Indonesia dengan struktur dan urutan berikut. J
 - Main Priority.
 - Main Concerns.
 - Additional Information.
-- Buyer-stated requirements (real WA Brief only).
-- Synthetic scenario-supported requirements (persona mode only).
+- Buyer-stated requirements (real WA Brief only; kosong/not applicable untuk synthetic mode).
+- Synthetic scenario-supported requirements (persona mode only; jangan beri label buyer-stated).
 - Evidence-backed needs.
 - Inferred needs.
 - Unknown requirements.
 - Input conflicts dan unresolved fields.
 
-Bagian ini adalah ringkasan input, bukan riset ulang produk utama.
+Bagian ini adalah ringkasan input, bukan riset ulang produk utama. Pada mode synthetic, tampilkan synthetic notice, persona_id, synthetic_scenario_id, status persona, provenance, unknowns, confidence, dan batasan. Jangan menyajikan kebutuhan sebagai pernyataan buyer nyata.
 
 ### C. DISCOVERY RATIONALE & GATE RESULT
 
