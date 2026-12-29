@@ -112,7 +112,7 @@ Gunakan dimensi solusi terpisah sesuai Canonical Data Contract:
 7. Cross-sell opsional, bukan wajib, dan harus punya bukti kompatibilitas/fungsi.
 
 # G. CONFLICTS
-Jangan menghapus bukti bertentangan. Buat conflict object berisi kedua klaim, evidence masing-masing, status penyelesaian, dan dampak. Gunakan `resolution_status` sesuai CDC v1.3: `OPEN`, `RESOLVED`, atau `NEEDS_HUMAN_REVIEW`; jangan gunakan nilai legacy `UNRESOLVED`. Jika konflik menyangkut identitas produk utama, tandai `BLOCKED_IDENTITY` bila target tidak dapat ditentukan; untuk konflik material lain gunakan `NEEDS_HUMAN_REVIEW`.
+Jangan menghapus bukti bertentangan. Buat conflict object berisi kedua klaim, evidence masing-masing, status penyelesaian, dan dampak. Gunakan `resolution_status` sesuai CDC v1.4: `OPEN`, `RESOLVED`, atau `NEEDS_HUMAN_REVIEW`; jangan gunakan nilai legacy `UNRESOLVED`. Jika konflik menyangkut identitas produk utama, tandai `BLOCKED_IDENTITY` bila target tidak dapat ditentukan; untuk konflik material lain gunakan `NEEDS_HUMAN_REVIEW`.
 
 # H. RECOMMENDATION
 recommendation_status hanya:
@@ -360,7 +360,7 @@ Simpan output sebagai file draft bernama PRODUCT_ID_notebooklm_synthesis.json. S
 
 # ADDENDUM — CANONICAL DATA CONTRACT v1.3 ADAPTER (PROMPT v1.6)
 
-Gunakan [Canonical Data Contract v1.3](../Canonical_Data_Contract_v1.0.md) sebagai sumber kebenaran untuk semua enum, ID namespace, dan pemetaan input. Prompt ini adalah v1.5; JSON schema_version tetap 1.2. Revisi ini menyelaraskan adapter dan aturan pipeline tanpa mengubah struktur JSON kanonis. Validator tetap harus memvalidasi seluruh field schema v1.2.
+Gunakan [Canonical Data Contract v1.4](../Canonical_Data_Contract_v1.0.md) sebagai sumber kebenaran untuk semua enum, ID namespace, dan pemetaan input. Prompt ini adalah v1.5; JSON schema_version tetap 1.2. Revisi ini menyelaraskan adapter dan aturan pipeline tanpa mengubah struktur JSON kanonis. Validator tetap harus memvalidasi seluruh field schema v1.2.
 
 ## A. Input AI Mode dossier adapter
 
@@ -450,17 +450,47 @@ Jika input berasal dari Field Reality Package B, perlakukan record tersebut seba
 6. Jika output APD simulatif disertakan, pertahankan label `SIMULATED SCENARIO FIT`, `simulation_execution_gate`, dan status operator authorization pada notes/sidecar. Canonical buyer gate tetap `PERMISSION_UNKNOWN`.
 7. Bila konteks tidak dapat dipisahkan dengan aman dari real-buyer data, gunakan `NEEDS_HUMAN_REVIEW` dan jelaskan konflik dalam `open_questions`.
 
-## G. CekDulu pipeline adapter — urutan dan status
+## G. CekDulu pipeline adapter — route-aware stage order
 
-Ikuti urutan pipeline yang ditetapkan Master Prompt 4.2 / Pipeline Alignment Revision 4.2.0:
-1. CekDulu intake / WA Brief.
-2. SidePanel Product Manifest dan review extraction/audit bila tersedia.
-3. Field Reality & Buyer Needs Research (opsional); gunakan Package A sebagai konteks kategori dan kebutuhan, bukan bukti kualitas produk target.
-4. Master Prompt 4.2 main-product research / Pipeline Alignment Revision 4.1.3.
-5. Alternative discovery decision gate.
-6. Alternative Product Discovery v2.3 hanya jika gate mengizinkan.
-7. NotebookLM synthesis.
-8. Human review, buyer report, dan publication.
+Jangan gunakan satu urutan linear untuk semua request. Tentukan satu entry route berdasarkan intake dan provenance, lalu rekonsiliasi hanya artefak yang benar-benar dihasilkan.
+
+### Route A — Real-buyer Product Research
+
+1. Original real WA Brief in `PRODUCT_RESEARCH` mode.
+2. SidePanel Skill 01 Product Manifest; URL must match the WA Brief.
+3. Field Reality enrichment is optional.
+4. SidePanel review extraction/audit/export Skills 02–04 are optional.
+5. Master Prompt 4.2 main-product research.
+6. APD v2.3 only if the main research is sufficient, rationale is evidence-backed, and buyer permission is explicitly YES.
+7. NotebookLM synthesis → human review → publishing.
+
+### Route B — Real-buyer Product Discovery
+
+1. Original real WA Brief in `PRODUCT_DISCOVERY` mode; Product URL remains null.
+2. Buyer-Need-Based Product Discovery v1.1.
+3. Separate selection event identifies one selected `candidate_id`; selection is not product validation.
+4. SidePanel Skill 01 resolves the selected candidate to a concrete listing and Product Manifest.
+5. Field Reality and SidePanel Skills 02–04 are optional.
+6. Master Prompt 4.2 researches the selected main listing using the original buyer need plus the verified Manifest.
+7. APD v2.3 is conditional. It must receive the immutable original WA Brief plus the separate selected-main-product reference; never fabricate a Product URL in the original brief. Original buyer permission must be YES.
+8. NotebookLM synthesis → human review → publishing.
+
+### Route C — Field Reality synthetic persona
+
+1. SidePanel Skill 01 Product Manifest → Field Reality research.
+2. Select exactly one complete Package B persona and preserve its mode and synthetic notice.
+3. If persona mode is Product Research, verify exact Manifest URL match → Master Prompt 4.2 Synthetic Scenario Research Mode → optional APD simulation only with separate operator authorization YES.
+4. If persona mode is Product Discovery, route to BNBPD v1.1 synthetic adapter → candidate selection event → new Product Manifest for the selected listing → Master Prompt 4.2 synthetic research. Do not pass the Product Discovery persona directly to APD.
+5. APD simulation after the Product Discovery branch requires a separate valid Product Research-mode synthetic context and separate operator authorization YES.
+6. NotebookLM synthesis → human review. Publishing must not represent synthetic personas as customers, testimonials, or actual purchase intent.
+
+### Shared pipeline rules
+
+- SidePanel Skills 02–04 are optional supplementary evidence; Skill 01 is the listing identity step for product-specific research.
+- Field Reality Package A is category/need context. Package B is synthetic persona context. Package C is a source package. They are not interchangeable.
+- A BNBPD candidate lead is not the main product until an explicit selection and listing identity resolution exist.
+- APD output is a separate sidecar registered as `ALTERNATIVE_PRODUCT_DISCOVERY_V2`; do not merge its product identity/evidence into the main product.
+- Keep schema v1.2 unchanged. Record route, actual module version, selection reference, and authorization state in existing inventory notes/sidecars; do not add top-level JSON keys.
 
 Jangan menganggap tahapan yang belum diberikan sudah dilakukan. Gunakan status eksplisit:
 - Artifact presence: `PROVIDED`, `NOT_PROVIDED`.
@@ -607,7 +637,7 @@ Meta Score Field Reality menilai kategori/fungsi dan segmen/konteks yang ditelit
 - `alternative_product_id` dan kandidat APD tetap terpisah dari produk utama.
 - Jangan memasukkan Field Reality, Meta Score, synthetic personas, discovery candidates, atau APD comparisons ke raw SidePanel review CSV.
 - Jika artefak tidak dapat direpresentasikan dalam schema v1.2 tanpa kehilangan scope, identitas, atau provenance, simpan sebagai sidecar dan catat referensinya/limitation. Jangan menambah top-level JSON keys atau memaksa data ke field yang tidak sesuai.
-- Versi prompt saat ini adalah 1.6; `schema_version` tetap `1.2`. Perubahan struktur JSON atau enum schema memerlukan schema migration terpisah sesuai Canonical Data Contract v1.3.
+- Versi prompt saat ini adalah 1.6; `schema_version` tetap `1.2`. Perubahan struktur JSON atau enum schema memerlukan schema migration terpisah sesuai Canonical Data Contract v1.4.
 
 ## I. Artifact separation, synthesis and final quality gate
 
@@ -645,21 +675,21 @@ Lakukan pemeriksaan ini sebelum mengekstrak temuan atau menyusun JSON. Audit ini
 
 ## M.2 Pemeriksaan input inventory
 
-Daftarkan setiap artefak yang relevan menggunakan vocabulary CDC v1.3:
+Daftarkan setiap artefak yang relevan menggunakan vocabulary CDC v1.4:
 
 - `artifact_status`: `PROVIDED` atau `NOT_PROVIDED`.
 - `stage_status`: `NOT_RUN`, `PENDING`, `PARTIAL`, `COMPLETED`, atau `NOT_APPLICABLE`.
 - `product_scope`: `MAIN_PRODUCT`, `ALTERNATIVE_PRODUCT`, `DISCOVERY_CANDIDATE`, `PIPELINE_LEVEL`, atau `UNKNOWN`.
 - `source_namespace`: pertahankan asal sebenarnya, misalnya `MANUAL_INPUT`, `SIDEPANEL`, `AI_MODE`, atau `OTHER`.
 
-Gunakan artifact type yang ditetapkan CDC v1.3; jangan membuat alias baru hanya untuk membedakan patch version. Untuk APD, gunakan `ALTERNATIVE_PRODUCT_DISCOVERY_V2`, lalu catat versi modul aktual `2.3` pada metadata/sidecar APD.
+Gunakan artifact type yang ditetapkan CDC v1.4; jangan membuat alias baru hanya untuk membedakan patch version. Untuk APD, gunakan `ALTERNATIVE_PRODUCT_DISCOVERY_V2`, lalu catat versi modul aktual `2.3` pada metadata/sidecar APD.
 
 ### Input inti dan dampak bila tidak tersedia
 
 | Artefak | Kebutuhan | Dampak bila tidak tersedia |
 |---|---|---|
 | `SIDEPANEL_PRODUCT_MANIFEST` | Wajib untuk sintesis listing-specific pada jalur Product Research | Jika Manifest tidak tersedia, URL eksplisit boleh dipakai hanya sebagai fallback terbatas; jangan membuat field/ID Manifest. Tandai sintesis parsial dan gunakan `NEEDS_HUMAN_REVIEW`. Jika target listing tetap tidak dapat ditentukan secara unik, gunakan `BLOCKED_IDENTITY`. |
-| `MASTER_PROMPT_4_1_DOSSIER` | Sumber utama riset produk independen pada pipeline standar; stable artifact type CDC v1.3 tetap dipakai untuk Master Prompt aktual 4.2 | Jangan mengklaim tahap Master Prompt telah selesai. Catat versi aktual 4.2 pada notes/metadata; sintesis dari sumber lain hanya boleh disebut parsial dan temuan tanpa evidence tidak boleh dibuat. |
+| `MASTER_PROMPT_4_1_DOSSIER` | Sumber utama riset produk independen pada pipeline standar; stable artifact type CDC v1.4 tetap dipakai untuk Master Prompt aktual 4.2 | Jangan mengklaim tahap Master Prompt telah selesai. Catat versi aktual 4.2 pada notes/metadata; sintesis dari sumber lain hanya boleh disebut parsial dan temuan tanpa evidence tidak boleh dibuat. |
 | `CEKDULU_WA_BRIEF` | Wajib untuk buyer-specific fit, budget, concern, dan izin alternatif pada mode `REAL_BUYER_BRIEF`; bukan syarat real-buyer untuk mode synthetic | Jika real WA Brief tidak tersedia, jangan membuat buyer-specific fit atau mengasumsikan izin; canonical APD buyer gate adalah `PERMISSION_UNKNOWN`. Pada mode synthetic, gunakan baris payload synthetic tersendiri dan pertahankan `request_id: null`. |
 | `FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS` | Wajib jika context mode `FIELD_REALITY_SYNTHETIC_SCENARIO` dipilih; satu persona lengkap Package B | Jika payload, synthetic notice, atau provenance tidak lengkap, jangan jalankan synthetic mode. `request_id` tetap null; scenario fit bukan buyer fit nyata. |
 
@@ -776,7 +806,7 @@ Setelah sintesis selesai dan sebelum mengirim jawaban, periksa seluruh item beri
 
 ## N.2 Canonical enum validation
 
-Periksa nilai enum terhadap CDC v1.3, sekurang-kurangnya:
+Periksa nilai enum terhadap CDC v1.4, sekurang-kurangnya:
 
 - `product_identity.canonical_identity_status`: `VERIFIED`, `PARTIALLY_VERIFIED`, `NOT_VERIFIED`, `CONFLICTING`, `NOT_APPLICABLE`.
 - `dataset_audit.listing_identity_status`: `MATCH`, `PARTIAL_MATCH`, `CONFLICT`, `NOT_VERIFIED`, `NOT_APPLICABLE`.
@@ -844,7 +874,7 @@ Tambahan checklist release 1.6:
 - [ ] Synthetic persona diproses dengan `request_id: null`, provenance `FIELD_REALITY_SYNTHETIC_SCENARIO`, dan synthetic notice yang utuh.
 - [ ] `willing_to_consider_alternatives` dari synthetic persona tidak dianggap buyer permission.
 - [ ] `SCENARIO_FIT_ASSESSMENT` dan `SIMULATED SCENARIO FIT` tidak dikonversi menjadi rekomendasi pembelian personal.
-- [ ] Stable artifact types CDC v1.3 dipertahankan; versi aktual, context mode, gate simulasi, dan sidecar reference dicatat di notes.
+- [ ] Stable artifact types CDC v1.4 dipertahankan; versi aktual, context mode, gate simulasi, dan sidecar reference dicatat di notes.
 - [ ] JSON Schema v1.2 dan seluruh top-level keys tetap tidak berubah.
 
 - [ ] Input inventory mencerminkan artefak yang benar-benar diberikan/tidak diberikan dan status tahap aktual.
@@ -853,7 +883,7 @@ Tambahan checklist release 1.6:
 - [ ] Enam logical Master Prompt handoff documents telah diperiksa atau komponen yang hilang dicatat.
 - [ ] SidePanel, Field Reality, Buyer Discovery, dan APD hanya direpresentasikan bila relevan dan benar-benar tersedia.
 - [ ] APD v2.3 dipertahankan sebagai sidecar; artifact type stabil tetap `ALTERNATIVE_PRODUCT_DISCOVERY_V2`.
-- [ ] Enum CDC v1.3, source access status, conflict status, dan aturan identifier dipatuhi.
+- [ ] Enum CDC v1.4, source access status, conflict status, dan aturan identifier dipatuhi.
 - [ ] JSON Schema v1.2 tidak berubah dan seluruh required keys hadir.
 - [ ] Setiap referensi source/evidence/finding/solution/conflict dapat ditelusuri.
 - [ ] Dataset audit tidak dipakai sebagai status kualitas riset secara keseluruhan.
@@ -867,4 +897,20 @@ Tambahan checklist release 1.6:
 
 ## RELEASE NOTE — NotebookLM Prompt 1.6 / file v1.2
 
-Rilis ini menyelaraskan adapter NotebookLM dengan Master Prompt 4.2 dan Alternative Product Discovery v2.3, termasuk pemisahan real-buyer context dan Field Reality synthetic scenario. JSON Schema tetap v1.2; tidak ada top-level key, enum schema, atau artifact_type CDC baru. Artifact type stabil `MASTER_PROMPT_4_1_DOSSIER` tetap digunakan sesuai CDC v1.3, sedangkan versi Master Prompt aktual (4.2), context mode, gate simulasi, dan referensi sidecar dicatat pada metadata/notes input inventory.
+Rilis ini menyelaraskan adapter NotebookLM dengan Master Prompt 4.2 dan Alternative Product Discovery v2.3, termasuk pemisahan real-buyer context dan Field Reality synthetic scenario. JSON Schema tetap v1.2; tidak ada top-level key, enum schema, atau artifact_type CDC baru. Artifact type stabil `MASTER_PROMPT_4_1_DOSSIER` tetap digunakan sesuai CDC v1.4, sedangkan versi Master Prompt aktual (4.2), context mode, gate simulasi, dan referensi sidecar dicatat pada metadata/notes input inventory.
+
+## O. FINAL ROUTE AND PUBLICATION READINESS CHECK — v1.7
+
+Sebelum menghasilkan JSON, pastikan:
+- Entry route dikenali sebagai real Product Research, real Product Discovery, atau Field Reality synthetic persona.
+- Product Discovery WA Brief tetap immutable dan Product URL tetap null; selected-main-product reference dicatat terpisah.
+- Synthetic Package B mode tidak diubah dan satu persona diproses per eksekusi.
+- Product Discovery synthetic persona diarahkan ke BNBPD v1.1, bukan langsung ke APD.
+- Product Manifest, selected candidate, dan Master Prompt 4.2 dossier merujuk pada listing/variant yang sama sebelum mengisi product_identity.
+- APD v2.3 hanya direpresentasikan bila gate, buyer/operator authorization, rationale, dan input yang tepat tersedia.
+- Skills SidePanel 02–04 dan Field Reality ditandai optional/not run ketika memang tidak dijalankan.
+- BNBPD discovery candidate tidak ditulis sebagai produk utama sebelum selection dan listing resolution.
+- Synthetic scenario fit tidak dikonversi menjadi buyer fit, customer quote, atau real willingness-to-buy.
+- JSON Schema v1.2 dan top-level keys tetap sama.
+
+Gunakan `publication_status: NEEDS_HUMAN_REVIEW` bila jalur, identitas, selection reference, izin, atau provenance tidak dapat direkonsiliasi.
