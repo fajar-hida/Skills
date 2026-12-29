@@ -1645,7 +1645,7 @@ Jangan mengisi field opsional dengan tebakan. Pertahankan istilah asli sumber bi
 
 ## 8.2 Source Type Classification
 
-Untuk field terstruktur source_type, gunakan enum persis dari Canonical Data Contract v1.2:
+Untuk field terstruktur source_type, gunakan enum persis dari Canonical Data Contract v1.3:
 
 - SIDE_PANEL_MANIFEST
 - SIDE_PANEL_REVIEW
@@ -1995,7 +1995,7 @@ Jangan merekomendasikan solusi hanya karena banyak disebut dalam komunitas.
 
 Jangan menggabungkan jenis tindakan, asal rekomendasi, metode implementasi, verifikasi, dan status keselamatan menjadi satu klasifikasi.
 
-Gunakan field berikut sesuai Canonical Data Contract v1.2:
+Gunakan field berikut sesuai Canonical Data Contract v1.3:
 
 **solution_type**
 - MAINTENANCE
@@ -2474,7 +2474,7 @@ Jika AI Mode dan SidePanel memberikan temuan berbeda:
 6. Identifikasi kemungkinan penyebab perbedaan.
 7. Jangan menghapus salah satu temuan tanpa alasan.
 
-Catat status dan resolusi konflik menggunakan enum Canonical Data Contract v1.2: OPEN, RESOLVED, atau NEEDS_HUMAN_REVIEW.
+Catat status dan resolusi konflik menggunakan enum Canonical Data Contract v1.3: OPEN, RESOLVED, atau NEEDS_HUMAN_REVIEW.
 
 ## 15.6 NotebookLM Integration
 
@@ -2608,7 +2608,7 @@ Jangan menulis seluruh laporan dalam satu paragraf panjang. Jangan menghilangkan
 Sebelum dossier diserahkan ke NotebookLM:
 1. Pastikan setiap Source ID dan Evidence ID stabil dalam satu research_run_id.
 2. Pastikan URL dan locator benar-benar ada.
-3. Pastikan source_type dan source_status mengikuti Canonical Data Contract v1.2.
+3. Pastikan source_type dan source_status mengikuti Canonical Data Contract v1.3.
 4. Pastikan buyer context, Product Manifest, Field Reality, dan bukti AI Mode memiliki provenance terpisah.
 5. Pastikan ID lokal Field Reality tidak dikonversi menjadi canonical Evidence ID.
 6. Pastikan semua record produk alternatif ditandai scope-nya secara terpisah.
@@ -2799,7 +2799,7 @@ Sebelum mengeluarkan laporan, lakukan audit berikut.
 - Apakah Source ID dan Evidence ID unik serta saling terhubung?
 - Apakah FIND-AI, ISSUE-AI, SOL-AI, DIY-AI, dan Product Value IDs digunakan sesuai fungsi masing-masing?
 - Apakah namespace FND/SOL/CNF/QST NotebookLM tetap dikhususkan untuk ID sintesis?
-- Apakah source_type, access status, verification status, solution dimensions, dan recommendation mengikuti Canonical Data Contract v1.2?
+- Apakah source_type, access status, verification status, solution dimensions, dan recommendation mengikuti Canonical Data Contract v1.3?
 - Apakah dossier tetap Markdown plus upstream handoff, tanpa membuat JSON kanonis alternatif?
 - Apakah input inventory membedakan dua input inti (WA Brief dan Product Manifest) dari artefak opsional, serta mencatat PROVIDED/NOT_PROVIDED dan stage status?
 - Apakah jalur fallback saat salah satu input inti tidak tersedia ditandai secara eksplisit dan tidak disebut STANDARD CEKDULU MODE?
@@ -3378,7 +3378,7 @@ Gunakan namespace berikut secara konsisten:
 - MAP-AI-### — relasi capability–need–problem–solution.
 - VAL-AI-### — practical value, outcome, atau value gap.
 
-Jangan memetakan unmet need secara otomatis menjadi product defect. Mapping status gunakan DIRECTLY_SUPPORTED / PARTIALLY_SUPPORTED / CLAIM_ONLY / INFERRED / CONTRADICTED / UNKNOWN sesuai Canonical Data Contract v1.2.
+Jangan memetakan unmet need secara otomatis menjadi product defect. Mapping status gunakan DIRECTLY_SUPPORTED / PARTIALLY_SUPPORTED / CLAIM_ONLY / INFERRED / CONTRADICTED / UNKNOWN sesuai Canonical Data Contract v1.3.
 
 #### 14.6.1 Product Capability Inventory
 
@@ -3437,7 +3437,7 @@ Jangan memetakan unmet need secara otomatis menjadi product defect. Mapping stat
 
 ### 16.1 Verdict
 
-Gunakan enum Recommendation dari Canonical Data Contract v1.2:
+Gunakan enum Recommendation dari Canonical Data Contract v1.3:
 - SUITABLE
 - SUITABLE_WITH_CONDITIONS
 - NOT_RECOMMENDED_FOR_STATED_NEED
@@ -3533,7 +3533,7 @@ Buat ringkasan pendek yang tetap faktual, tidak menyesatkan, dan mencantumkan st
 
 Bagian ini berisi record handoff AI Mode yang akan dipakai NotebookLM. Bagian ini bukan JSON final aplikasi dan bukan salinan schema kanonis NotebookLM.
 
-Jangan menghasilkan top-level JSON schema alternatif seperti research_id / technical_profile / alternatives. JSON kanonis hanya dibuat oleh NotebookLM sesuai NotebookLM Synthesis Prompt v1.4 dan Canonical Data Contract v1.2.
+Jangan menghasilkan top-level JSON schema alternatif seperti research_id / technical_profile / alternatives. JSON kanonis hanya dibuat oleh NotebookLM sesuai NotebookLM Synthesis Prompt v1.4 dan Canonical Data Contract v1.3.
 
 Sertakan satu blok YAML terstruktur berikut. Pertahankan field yang diketahui, gunakan null/UNKNOWN untuk nilai yang tidak tersedia, dan jangan mengarang identifier.
 
@@ -3656,7 +3656,7 @@ pipeline_handoff:
 Ketentuan:
 1. Blok di atas adalah struktur handoff untuk sumber AI Mode dan metadata tahap. Ini bukan schema JSON kanonis; NotebookLM akan memetakan data relevan ke field yang sudah ada pada schema v1.2.
 2. Dalam hasil aktual, sources dan evidence hanya berisi record yang benar-benar ada. Gunakan array kosong bila tidak ada record.
-3. Source Type, access status, verification status, solution dimensions, dan recommendation harus mengikuti Canonical Data Contract v1.2.
+3. Source Type, access status, verification status, solution dimensions, dan recommendation harus mengikuti Canonical Data Contract v1.3.
 4. Jangan memasukkan Field Reality FR-EV-### ke evidence array AI Mode; simpan sebagai referensi lokal pada Field Reality artifact.
 5. Jangan memasukkan Meta Score Field Reality ke buyer_value_verdict atau product recommendation.
 6. Jangan mengisi pipeline_handoff dengan status COMPLETED jika tahap terkait belum dilakukan.
@@ -3746,7 +3746,7 @@ Dokumen normatif lintas tahap adalah [Canonical Data Contract](../Canonical_Data
 
 ## 24.3 Canonical source type, access status, and verification
 
-Gunakan source_type dari Canonical Data Contract v1.2 §5.2:
+Gunakan source_type dari Canonical Data Contract v1.3 §5.2:
 SIDE_PANEL_MANIFEST, SIDE_PANEL_REVIEW, SIDE_PANEL_AUDIT, AI_MODE_RESEARCH, MANUFACTURER_DOCUMENT, SELLER_LISTING, INDEPENDENT_REVIEW, COMMUNITY_REPORT, REGULATORY_SOURCE, MANUAL_INPUT, FIELD_REALITY_RESEARCH, BUYER_NEED_DISCOVERY, ALTERNATIVE_PRODUCT_DISCOVERY, OTHER.
 
 Access status:
@@ -3803,7 +3803,7 @@ Jika suatu artefak tidak dapat direpresentasikan tanpa kehilangan scope, identit
 
 # PART 25 — CEKDULU PIPELINE & ALTERNATIVE PRODUCT DISCOVERY HANDOFF
 
-Bagian ini mengatur hubungan Master Prompt 4.2 (Pipeline Alignment Revision 4.1.3) dengan CekDulu, SidePanel, Alternative Product Discovery v2.3, dan NotebookLM. Bagian ini tidak menggantikan Canonical Data Contract v1.2 atau NotebookLM Synthesis Prompt v1.4.
+Bagian ini mengatur hubungan Master Prompt 4.2 (Pipeline Alignment Revision 4.2.0) dengan CekDulu, SidePanel, Alternative Product Discovery v2.3, dan NotebookLM. Bagian ini tidak menggantikan Canonical Data Contract v1.3 atau NotebookLM Synthesis Prompt v1.4.
 
 ## 25.1 Pipeline Position
 
@@ -3812,7 +3812,7 @@ Ikuti urutan operasional berikut. Field Reality merupakan tahap opsional dan tid
 1. **CekDulu intake** — pembeli mengirim WA Brief berisi produk yang sedang dipertimbangkan, tujuan penggunaan, masalah yang ingin diselesaikan/dihindari, budget, prioritas, kekhawatiran, dan izin mempertimbangkan alternatif.
 2. **SidePanel extraction** — untuk STANDARD CEKDULU MODE, operator mengambil Product Manifest sebagai input inti identitas listing. Dataset review Shopee dan hasil auditnya bersifat opsional; keduanya bukan syarat untuk memulai Master Prompt.
 3. **Field Reality & Buyer Needs Research (opsional)** — gunakan Product Manifest dan riset kebutuhan/konteks kategori untuk menghasilkan Package A. Package A masuk ke Master Prompt sebagai konteks buyer-needs dan research questions, bukan bukti kualitas produk target. Jika tidak dijalankan, tandai NOT_PROVIDED/NOT_RUN.
-4. **Master Prompt 4.2 main-product research (Pipeline Alignment Revision 4.1.3)** — berikan dua input inti (WA Brief + Product Manifest) untuk jalur standar. Master Prompt melakukan penemuan bukti eksternal secara independen. Field Reality Package A, SidePanel Review Export, dan Review Audit dapat ditambahkan sebagai konteks/evidence opsional, tetapi tidak wajib.
+4. **Master Prompt 4.2 main-product research (Pipeline Alignment Revision 4.2.0)** — berikan dua input inti (WA Brief + Product Manifest) untuk jalur standar. Master Prompt melakukan penemuan bukti eksternal secara independen. Field Reality Package A, SidePanel Review Export, dan Review Audit dapat ditambahkan sebagai konteks/evidence opsional, tetapi tidak wajib.
 5. **Alternative discovery decision gate** — setelah dossier utama selesai, tentukan apakah pencarian alternatif diizinkan dan memang dibutuhkan.
 6. **Alternative Product Discovery v2.3** — jika gate lolos, jalankan modul terpisah menggunakan WA Brief + Product Manifest produk utama + dossier riset Master Prompt 4.2. Modul ini mencari, memverifikasi, dan mengevaluasi kandidat alternatif secara mandiri. Pastikan Pipeline Alignment Revision pada dossier mengikuti revisi yang tercantum di metadata dossier.
 7. **NotebookLM synthesis** — masukkan dossier utama, SidePanel artifacts, Field Reality Package A (jika ada), dan output Alternative Product Discovery sebagai sumber terpisah. Gunakan NotebookLM Synthesis Prompt v1.4 / JSON Schema v1.2. Pertahankan asal-usul dan batas bukti setiap artefak.
