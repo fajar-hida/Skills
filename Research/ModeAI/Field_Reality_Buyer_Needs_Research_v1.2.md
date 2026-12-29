@@ -1562,7 +1562,7 @@ Bagian ini mewajibkan skill menghasilkan paket yang dapat langsung disalin ke ta
 
 Setiap dossier final wajib memiliki tiga blok terpisah dan berurutan:
 
-1. **PACKAGE A — MASTER PROMPT 4.1 INPUT PACKAGE**  
+1. **PACKAGE A — MASTER PROMPT 4.2 INPUT PACKAGE**  
    Paket mandiri untuk ditempel sebagai konteks/input bersama Product Manifest ke ModeAI Master Prompt 4.2. Paket harus memuat konteks masalah dan kebutuhan, kriteria solusi, bukti pendukung dan pembantah, research gaps, serta instruksi verifikasi produk. Jangan memasukkan kesimpulan kualitas atau rekomendasi pembelian produk target.
 
 2. **PACKAGE B — CEKDULU MULTIMODE INPUT PACKAGE**  
@@ -1604,7 +1604,7 @@ handoff_metadata:
 
 Jika `request_id` tidak tersedia, gunakan `UNKNOWN` dan jangan menciptakan request. Jika Product Manifest tidak benar-benar disertakan, jangan mengklaim paket memiliki snapshot Manifest lengkap; nyatakan bahwa identitas hanya berasal dari metadata yang tersedia.
 
-## 16.3 PACKAGE A — MASTER PROMPT 4.1 INPUT PACKAGE
+## 16.3 PACKAGE A — MASTER PROMPT 4.2 INPUT PACKAGE
 
 Hasilkan satu blok Markdown mandiri dengan struktur berikut. Isi setiap bagian menggunakan temuan yang benar-benar ada di dossier. Jangan menghapus bagian yang kosong; isi dengan status dan alasan.
 
@@ -1902,7 +1902,7 @@ NotebookLM package tidak menggantikan file sumber atau JSON kanonis. Jika Notebo
 ## 16.6 Output order and copy-paste usability
 
 Pada akhir setiap dossier, keluarkan tiga paket dengan urutan tetap:
-1. `PACKAGE A — MASTER PROMPT 4.1 INPUT PACKAGE`
+1. `PACKAGE A — MASTER PROMPT 4.2 INPUT PACKAGE`
 2. `PACKAGE B — CEKDULU MULTIMODE INPUT PACKAGE`
 3. `PACKAGE C — NOTEBOOKLM SOURCE PACKAGE`
 
