@@ -4,7 +4,7 @@
 **Version:** `1.1`  
 **Status:** Normative for Publishing Layer output  
 **Applies to:** CekDulu Publishing Skill, editorial drafts, WordPress reference hub  
-**Upstream data:** Canonical Data Contract v1.3; NotebookLM JSON Schema v1.2
+**Upstream data:** Canonical Data Contract v1.4; NotebookLM JSON Schema v1.2
 
 ---
 
@@ -26,7 +26,7 @@ Dokumen ini adalah kontrak editorial. Ia tidak menggantikan Canonical Data Contr
 
 Urutan otoritas:
 
-1. **Canonical Data Contract v1.3** — otoritas untuk identitas, ID, provenance, enum, evidence, dan interoperabilitas.
+1. **Canonical Data Contract v1.4** — otoritas untuk identitas, ID, provenance, enum, evidence, dan interoperabilitas.
 2. **NotebookLM Synthesis JSON Schema v1.2** — struktur data sintetis yang diterima; tidak boleh diperluas diam-diam.
 3. **Upstream research artifacts** — sumber detail, bukti, dan konteks dengan scope sesuai asalnya.
 4. **Publishing Content Contract v1.1** — kontrak struktur dan bentuk artikel.
@@ -271,3 +271,30 @@ These are not CDC publication-status enums and must not be written into Notebook
 - Future changes to the NotebookLM JSON shape require a separate schema/CDC migration and are outside the authority of this contract.
 
 **Contract principle:** Every important sentence must have a defensible basis, and every important limitation must remain visible.
+
+## 10. ROUTE-AWARE PRODUCT DISCOVERY HANDOFF — v1.2
+
+### 10.1 Real-buyer Product Discovery
+
+The original Product Discovery WA Brief remains immutable and retains `product_url: null`. Publishing requires:
+- a BNBPD Discovery Dossier;
+- a separate selection event identifying the chosen `candidate_id`;
+- a Product Manifest for the concrete selected listing;
+- a Master Prompt 4.2 dossier that matches the selected Manifest;
+- a valid NotebookLM JSON synthesis for that same main product.
+
+The selection event is not product evidence. A BNBPD candidate lead is not an evaluated product or recommendation until the listing is resolved and main-product research is complete.
+
+### 10.2 Field Reality synthetic Product Discovery
+
+A Package B persona in Product Discovery mode must pass through the BNBPD synthetic adapter. Preserve the synthetic notice, persona provenance, `request_id: null`, and scenario labels. After candidate selection, require a new listing-scoped Product Manifest and Master Prompt 4.2 synthetic research before drafting a product-specific article.
+
+### 10.3 APD and optional SidePanel evidence
+
+APD v2.3 is included only when the real-buyer or simulation gate permits it and the complete APD sidecar is supplied. Do not create alternatives from BNBPD shortlist memory or competitors mentioned in the main dossier.
+
+SidePanel Skills 02–04 (review extraction, audit, export) are optional supplementary artifacts. Their absence must be recorded; never infer completed collection or audit.
+
+### 10.4 Schema boundary
+
+This contract does not change NotebookLM JSON Schema v1.2, CDC identifiers, enums, or stable artifact types. Preserve route/selection details in existing source artifacts, editor inventory, and sidecar references. Do not add top-level JSON keys.
