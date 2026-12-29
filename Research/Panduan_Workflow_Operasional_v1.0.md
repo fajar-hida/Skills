@@ -1,3 +1,10 @@
+> [!IMPORTANT]
+> **VERSI ARSIP — JANGAN DIGUNAKAN UNTUK OPERASIONAL SAAT INI.**
+> Panduan ini masih memuat versi lama Master Prompt 4.1.1, APD v2.0, dan NotebookLM Prompt 1.3.
+> Gunakan [Panduan Workflow Operasional v1.1](Panduan_Workflow_Operasional_v1.1.md), yang selaras dengan CDC v1.4 dan workflow tiga jalur.
+>
+> ---
+
 # PANDUAN WORKFLOW OPERASIONAL
 ## CekDulu — Consumer Intelligence & Product Reality Check Pipeline
 
