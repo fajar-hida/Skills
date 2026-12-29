@@ -2,9 +2,9 @@
 ## Shopee Consumer Intelligence Research Pipeline
 
 **Contract ID:** `CDC-SHOPEE-001`  
-**Contract Version:** `1.3`  
+**Contract Version:** `1.4`  
 **Status:** Normative — source of truth for cross-document data exchange  
-**Applies to:** CekDulu intake / WA Brief; Product Discovery and Product Research modes; SidePanel Skills 01–04; Buyer-Need-Based Product Discovery; Field Reality & Buyer Needs Research; Google AI Mode Master Prompt 4.1.x; Alternative Product Discovery v2.2; NotebookLM Synthesis Prompt v1.4 / JSON Schema v1.2; CekDulu Web App, WordPress reference hub, backend, and database.
+**Applies to:** CekDulu intake / WA Brief; Product Discovery and Product Research modes; SidePanel Skills 01–04; Buyer-Need-Based Product Discovery; Field Reality & Buyer Needs Research; Google AI Mode Master Prompt 4.2; Alternative Product Discovery v2.3; NotebookLM Synthesis Prompt v1.6 / JSON Schema v1.2; CekDulu Web App, WordPress reference hub, backend, and database.
 
 ---
 
@@ -307,9 +307,9 @@ NotebookLM may emit only `DRAFT`, `VALIDATION_FAILED`, `NEEDS_HUMAN_REVIEW`, or 
 - `RESOLVED`
 - `NEEDS_HUMAN_REVIEW`
 
-## 6. AI Mode 4.1 → NotebookLM mapping
+## 6. AI Mode 4.2 → NotebookLM mapping
 
-Master Prompt 4.1 may produce a Markdown research dossier. NotebookLM must treat it as a research source and normalize it into the canonical synthesis JSON. The Markdown dossier is not itself the canonical JSON schema.
+Master Prompt 4.2 may produce a Markdown research dossier. NotebookLM must treat it as a research source and normalize it into the canonical synthesis JSON. The Markdown dossier is not itself the canonical JSON schema.
 
 | Master Prompt 4.1 concept/section | Canonical NotebookLM destination | Mapping rule |
 |---|---|---|
@@ -371,7 +371,7 @@ Rules:
 
 ## 8. Migration and compatibility
 
-### 8.1 v1.3 APD v2.2 alignment
+### 8.1 v1.3 APD v2.3 alignment
 
 This revision aligns the normative contract with APD v2.2. It updates stale APD v2.0 applicability/mapping references and formalizes allocator ownership, candidate lifecycle, the three separate identity dimensions, canonical evidence namespaces versus legacy APD-local references, and NotebookLM sidecar/version metadata. It does not change the review CSV header, NotebookLM JSON Schema v1.2, or the stable input inventory artifact type.
 
@@ -636,7 +636,7 @@ These values describe readiness for downstream product research, not market dema
 
 ---
 
-# 13. Alternative Product Discovery v2.2 Contract
+# 13. Alternative Product Discovery v2.3 Contract
 
 ## 13.1 Gate and authorization
 
@@ -716,7 +716,7 @@ A comparative decision table is a presentation layer, not permission to collapse
 
 ## 14.1 Existing schema v1.2 remains unchanged
 
-The current NotebookLM prompt declares `synthesis_prompt_version: 1.4` and `schema_version: 1.2`. Its existing required top-level keys remain:
+The current NotebookLM prompt declares `synthesis_prompt_version: 1.6` and `schema_version: 1.2`. Its existing required top-level keys remain:
 
 `schema_version`, `synthesis_prompt_version`, `research_metadata`, `product_identity`, `listing_snapshot`, `dataset_audit`, `sources`, `evidence`, `findings`, `product_value_problem_solving_intelligence`, `solutions`, `recommendation`, `conflicts`, `open_questions`, `affiliate`.
 
@@ -760,7 +760,7 @@ These are values in an existing array, not new top-level JSON keys. If the curre
 | Field Reality dossier | input_inventory; only traceable relevant findings may inform needs/context; retain the full dossier as a sidecar source artifact |
 | Synthetic persona / MultiMode payloads | input_inventory; never treat synthetic persona as buyer testimony or real WA Brief |
 | Market Demand assessment | input_inventory; do not place its scores into product recommendation or buyer-fit fields as if they were product-quality scores |
-| Master Prompt 4.1.x dossier | sources + evidence + findings + Product Value & Problem Solving Intelligence + recommendation |
+| Master Prompt 4.2 dossier | sources + evidence + findings + Product Value & Problem Solving Intelligence + recommendation |
 | APD v2.2 | input_inventory + candidate-scoped sources/evidence; keep candidate identities separate; retain complete APD result as sidecar artifact |
 | Manual / manufacturer / independent sources | sources + evidence according to actual provenance |
 
@@ -781,56 +781,72 @@ If a current schema field cannot faithfully represent an artifact without losing
 
 # 15. End-to-end workflow and stage boundaries
 
-## 15.1 Product Discovery path
+The pipeline has three entry routes. They converge on a verified main-product research dossier before NotebookLM synthesis and editorial publishing. Do not force every request through every module.
 
-1. CekDulu intake with `PRODUCT_DISCOVERY` and buyer need/category brief.
-2. Buyer-Need-Based Product Discovery returns candidate leads with evidence/limitations.
-3. Buyer/operator selects a candidate.
-4. Resolve a concrete listing and create/use a Product Manifest via SidePanel Skill 01.
-5. Continue with SidePanel Skills 02–04 when review extraction is required.
-6. Run Master Prompt 4.1.x for the selected product.
-7. Run APD only if the main research decision gate and buyer permission allow it.
-8. NotebookLM synthesizes the supplied artifacts; human review precedes publication.
+## 15.1 Real-buyer Product Research path
 
-## 15.2 Product Research path
+1. CekDulu intake with `PRODUCT_RESEARCH`, exact product URL, and original buyer WA Brief.
+2. SidePanel Skill 01 creates/validates the listing-scoped Product Manifest. Product URL in the brief must reconcile with the Manifest.
+3. Field Reality may run as category/need context enrichment; it is optional and does not replace buyer statements or product evidence.
+4. SidePanel Skills 02–04 may collect, audit, and export review evidence when useful and accessible. These skills are optional.
+5. Master Prompt 4.2 conducts independent main-product research using the WA Brief and Product Manifest.
+6. APD v2.3 is conditional: run only after adequate main-product research, a relevant rationale, and explicit buyer permission `YES`. `NO` and `UNKNOWN` stop real-buyer APD.
+7. NotebookLM synthesizes only supplied artifacts; human review precedes buyer reporting/publication.
 
-1. CekDulu intake with `PRODUCT_RESEARCH`, exact product URL, and buyer brief.
-2. SidePanel Skill 01 creates/validates the listing Manifest.
-3. Field Reality may run as an optional category/need context stage using the Manifest.
-4. SidePanel Skills 02–04 collect/audit/export marketplace review evidence when useful and accessible.
-5. Master Prompt 4.1.x conducts independent product research and reconciliation.
-6. APD runs only when explicitly authorized by the decision gate.
-7. NotebookLM synthesizes the actual input package; human review precedes publication.
+## 15.2 Real-buyer Product Discovery path
 
-Field Reality is optional in Product Research and is not a prerequisite for all requests. Buyer-Need-Based Product Discovery is the no-URL discovery path and must not be conflated with APD.
+1. CekDulu intake with `PRODUCT_DISCOVERY`; Product URL remains null and the product/category need is preserved.
+2. Buyer-Need-Based Product Discovery v1.1 builds the Buyer Requirements Matrix and discovery shortlist from the original WA Brief.
+3. Buyer/operator records one explicit candidate selection event. Selection does not prove product quality or listing identity.
+4. Resolve the selected candidate to one concrete listing; SidePanel Skill 01 creates/validates the Product Manifest for that listing.
+5. Field Reality may run as optional context enrichment after the selected listing exists.
+6. SidePanel Skills 02–04 remain optional.
+7. Master Prompt 4.2 researches the selected main product against the original buyer need and the verified Product Manifest.
+8. APD may run only if the original buyer permission is explicitly `YES`, the selection event and Product Manifest identify the same main listing, the Master Prompt dossier matches that Manifest, and the APD rationale is evidence-backed. Do not rewrite the original Product Discovery WA Brief to fabricate a Product URL.
+9. NotebookLM receives the original WA Brief, discovery dossier/selection record, Manifest, main research dossier, and APD sidecar only if actually produced. Human review precedes publication.
 
-## 15.3 SidePanel 01–04 invariants
+## 15.3 Field Reality synthetic-persona path
 
-- Skill 01 produces a listing-scoped Product Manifest; it does not establish universal canonical product identity.
-- Skill 02 extracts visible review records; preserve original text and record-level metadata.
-- Skill 03 audits dataset integrity/provenance/coverage; PASS is not a product-quality verdict.
-- Skill 04 exports only what can be reconciled, maintains provenance, and emits deterministic Evidence Mapping.
-- The canonical review CSV header in §4 must remain unchanged.
-- Field Reality, synthetic persona payloads, Meta Score, discovery candidates, and APD comparisons must not be inserted as new columns in the raw review CSV.
+1. SidePanel Skill 01 creates/validates a Product Manifest for the product/category being used as the Field Reality research lens.
+2. Field Reality & Buyer Needs Research produces Package A, Package B, and Package C as available. Package B personas retain their declared mode. Select exactly one persona per downstream execution.
+3. Route the selected Package B persona by `wa_brief.mode`:
+   - **Product Research:** require `product_url` to match the Product Manifest exactly and `product_or_category: null`; run Master Prompt 4.2 in Synthetic Scenario Research Mode.
+   - **Product Discovery:** require `product_url: null` and a non-empty `product_or_category`; route to Buyer-Need-Based Product Discovery's synthetic adapter. The Manifest is only the Field Reality research lens, not the selected product for this discovery run.
+4. For a Product Research persona, APD v2.3 is an optional simulation only. It requires a separate operator instruction `SIMULATION_DISCOVERY_AUTHORIZATION: YES`, adequate main-product research, a matching Manifest, and an evidence-backed rationale. Canonical buyer permission remains `PERMISSION_UNKNOWN`.
+5. A Product Discovery persona must not be passed directly to APD. After discovery, a candidate must be selected and independently resolved to a listing before Master Prompt 4.2. APD is not automatic; a synthetic APD run requires a separately validated Product Research-mode scenario and separate operator authorization.
+6. NotebookLM must preserve the synthetic notice, persona IDs/status, local evidence IDs, provenance, and scenario limitations. Synthetic personas are never customer WA Briefs or real buyer testimonials.
 
----
+## 15.4 SidePanel review extraction is optional
+
+SidePanel Skill 01 (Product Profiler / Product Manifest) is required for listing-specific product research in these routes. Skills 02–04 (review extraction, audit, and export) are optional supplementary evidence stages. Their absence must be recorded as `NOT_PROVIDED` / `NOT_RUN` or `NOT_APPLICABLE`, not treated as a completed stage.
+
+## 15.5 Shared stage boundaries
+
+- Buyer-Need-Based Product Discovery finds need-relative candidate leads; it does not perform main-product reality checks.
+- Master Prompt 4.2 researches one selected main product/listing; it does not silently turn competitors into evaluated APD alternatives.
+- APD v2.3 compares alternatives against an already researched main product and remains a conditional sidecar.
+- NotebookLM synthesizes and reconciles; it does not create missing upstream evidence or change buyer authorization.
+- Publishing converts approved synthesis into editorial drafts; human editorial approval remains mandatory.
+- Field Reality Package A is category/need context. Package B is a synthetic scenario adapter. Package C is a source package. None is a replacement for the original real WA Brief.
 
 # 16. Migration, compatibility and versioning
 
-1. This document is Contract v1.3. The existing filename `Canonical_Data_Contract_v1.0.md` is retained to avoid breaking current skill links. The filename is a legacy path; the document's internal Contract Version is authoritative.
-2. NotebookLM Prompt v1.4 / Schema v1.2 remains the current output contract until a separately coordinated schema release is made.
-3. Existing Product Manifest snapshots, review CSV records, Source IDs, Evidence IDs, and prior export mappings must not be rewritten or renumbered.
-4. New request/candidate/Field Reality/APD artifacts are additive and sidecar-based; do not retrofit them into historic review records.
-5. Existing JSON Schema v1.2 validators must continue to validate the existing schema. New input_inventory values require adapter/validator support before strict ingestion.
-6. If an adapter rejects an unknown artifact_type, preserve the artifact outside the JSON, record the limitation, and update the adapter before importing; never silently omit it.
-7. A future NotebookLM schema change requires: schema version bump, prompt update, validator update, mapping table update, migration notes, and representative fixture tests.
-8. Prompt wording-only changes that do not change the JSON structure increment prompt version, not schema version.
-9. If a skill uses a versioned output contract that conflicts with this document, retain the source artifact unchanged, report the conflict, and update the skill adapter. Do not silently normalize conflicting fields or enum values.
-10. Human review is required before publishing research conclusions, buyer reports, or WordPress reference-hub content.
+1. This document is Contract v1.4. The existing filename `Canonical_Data_Contract_v1.0.md` is retained as a legacy path; the internal Contract Version is authoritative.
+2. NotebookLM Prompt v1.6 / JSON Schema v1.2 is the current adapter/output contract. Prompt version and schema version are independent.
+3. The stable artifact type `MASTER_PROMPT_4_1_DOSSIER` remains a legacy-compatible identifier for Master Prompt 4.2 output. Record the actual module version (4.2) in inventory notes/metadata; do not rename the stable artifact type without a separately coordinated contract migration.
+4. APD v2.3 remains registered as `ALTERNATIVE_PRODUCT_DISCOVERY_V2`; record the actual module version (2.3) in its metadata/sidecar.
+5. Existing Product Manifest snapshots, review CSV records, Source IDs, Evidence IDs, and prior export mappings must not be rewritten or renumbered.
+6. New request/candidate/Field Reality/APD artifacts are additive and sidecar-based; do not retrofit them into historic review records.
+7. NotebookLM JSON Schema v1.2 top-level keys remain unchanged. New workflow distinctions and selection events must be recorded using existing `research_metadata.input_inventory`, notes, and source sidecars.
+8. If an adapter rejects an existing artifact_type, preserve the artifact outside the JSON, record the limitation, and update the adapter before importing; never silently omit it.
+9. A future NotebookLM schema change requires a schema version bump, prompt update, validator update, mapping table update, migration notes, and representative fixture tests.
+10. Prompt wording/operational changes that do not change the JSON structure increment prompt/skill version, not schema version.
+11. If a skill conflicts with this contract, retain the original source artifact unchanged, report the conflict, and update the skill adapter. Do not silently normalize conflicting fields or enum values.
+12. Human review is required before publishing research conclusions, buyer reports, or WordPress reference-hub content.
 
 ---
 
-# 17. Release checklist v1.3
+# 17. Release checklist v1.4
 
 ## Cross-pipeline identity
 - [ ] Request ID, candidate ID, Product ID, canonical Product ID, and research run ID are kept distinct.
@@ -873,3 +889,25 @@ Field Reality is optional in Product Research and is not a prerequisite for all 
 - [ ] No upstream Source ID/Evidence ID is invented or rewritten.
 - [ ] Schema validation, referential integrity, identity checks, and human review pass before publication.
 - [ ] Research decision, recommendation, buyer fit, publication status, and affiliate status remain distinct.
+
+# 18. Three-route workflow router and handoff contract
+
+This section is the operational routing summary for orchestrators and operators. It does not create new JSON Schema v1.2 top-level keys or new canonical artifact types.
+
+| Entry route | Buyer context | First discovery/research stage | Main-product anchor | APD eligibility |
+|---|---|---|---|---|
+| Real Product Research | Original real WA Brief, `PRODUCT_RESEARCH` | Product Profiler → Master Prompt 4.2 | WA Brief URL must match Product Manifest | Conditional; real buyer permission must be YES |
+| Real Product Discovery | Original real WA Brief, `PRODUCT_DISCOVERY` | Buyer-Need-Based Product Discovery → candidate selection | Selected candidate + selection event + verified Product Manifest | Conditional after main research; original permission must be YES |
+| Field Reality synthetic Product Research | One Package B persona, Product Research mode | Product Profiler → Field Reality → Master Prompt 4.2 | Package B product_url must match Manifest | Optional simulation; separate operator authorization YES |
+| Field Reality synthetic Product Discovery | One Package B persona, Product Discovery mode | Product Profiler → Field Reality → BNBPD synthetic adapter | Selected discovery candidate resolved to a new concrete Manifest | Not directly eligible from the Product Discovery payload; requires a separately validated Product Research-mode synthetic context and operator authorization |
+
+### Hard routing checks
+
+- Never convert a Product Discovery input into Product Research merely by inserting a URL or copying Manifest fields into the original WA Brief.
+- Never change a Field Reality Package B persona's declared mode to satisfy a downstream skill.
+- For real Product Discovery, the original WA Brief remains immutable. A separate selection event links the selected candidate to the verified Manifest.
+- Product Research requires one resolved main listing. Discovery candidates remain `DISCOVERY_CANDIDATE` until selected and listing identity is verified.
+- Product Discovery permission to consider alternatives is not automatically sufficient for APD until a main product is selected and researched; it must still be explicitly YES.
+- Review extraction/audit/export (SidePanel Skills 02–04) are optional. Product Manifest generation/validation (Skill 01) is the listing-specific identity step.
+- Missing optional artifacts are recorded accurately. Never mark a stage `COMPLETED` merely because a downstream prompt mentions it.
+- Keep APD output as a separate sidecar with artifact type `ALTERNATIVE_PRODUCT_DISCOVERY_V2`.
