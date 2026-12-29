@@ -1,8 +1,8 @@
 # FIELD REALITY & BUYER NEEDS RESEARCH
 ## Evidence-Based Research of Real-World Problems, User Experiences, and Unmet Needs
 
-**Version:** 1.5  
-**Status:** Updated operational release  
+**Version:** 1.6  
+**Status:** Updated operational release — mode-based handoff revision  
 **Primary Market:** Indonesia  
 **Research Languages:** Bahasa Indonesia and English; add local languages when relevant  
 **Primary Execution Environment:** Google AI Studio (Gemini) for analysis and dossier generation  
