@@ -1,4 +1,4 @@
-# CANONICAL DATA CONTRACT v1.3
+# CANONICAL DATA CONTRACT v1.4
 ## Shopee Consumer Intelligence Research Pipeline
 
 **Contract ID:** `CDC-SHOPEE-001`  
