@@ -1,4 +1,4 @@
-# CEKDULU EDITORIAL QUALITY GUIDELINES v1.1
+# CEKDULU EDITORIAL QUALITY GUIDELINES v1.2
 
 **Purpose:** Editorial standards for the CekDulu WordPress reference hub  
 **Applies to:** CekDulu Publishing Layer drafts and human editorial review  
@@ -379,7 +379,7 @@ Lebih baik:
 
 ## 16. VERSION 1.1 — PIPELINE ALIGNMENT
 
-Pedoman v1.1 selaras dengan Master Prompt 4.2, Alternative Product Discovery v2.3, NotebookLM Synthesis Prompt 1.6 / JSON Schema 1.2, dan Canonical Data Contract v1.4. Pembaruan menambahkan aturan editorial terpisah untuk real-buyer context, synthetic scenario, dan simulated APD. Tidak ada klaim pembeli, testimoni, atau purchase intent yang boleh berasal dari persona sintetis.
+Pedoman v1.2 selaras dengan Master Prompt 4.2, Alternative Product Discovery v2.3, NotebookLM Synthesis Prompt 1.6 / JSON Schema 1.2, dan Canonical Data Contract v1.4. Pembaruan menegaskan batas editorial Product Discovery, pemilihan kandidat, dan penggunaan synthetic scenario. Tidak ada klaim pembeli, testimoni, atau purchase intent yang boleh berasal dari persona sintetis. Filename v1.1 dipertahankan sebagai legacy path.
 
 ## 17. PRODUCT DISCOVERY ROUTE — EDITORIAL BOUNDARY
 
