@@ -379,4 +379,14 @@ Lebih baik:
 
 ## 16. VERSION 1.1 — PIPELINE ALIGNMENT
 
-Pedoman v1.1 selaras dengan Master Prompt 4.2, Alternative Product Discovery v2.3, NotebookLM Synthesis Prompt 1.6 / JSON Schema 1.2, dan Canonical Data Contract v1.3. Pembaruan menambahkan aturan editorial terpisah untuk real-buyer context, synthetic scenario, dan simulated APD. Tidak ada klaim pembeli, testimoni, atau purchase intent yang boleh berasal dari persona sintetis.
+Pedoman v1.1 selaras dengan Master Prompt 4.2, Alternative Product Discovery v2.3, NotebookLM Synthesis Prompt 1.6 / JSON Schema 1.2, dan Canonical Data Contract v1.4. Pembaruan menambahkan aturan editorial terpisah untuk real-buyer context, synthetic scenario, dan simulated APD. Tidak ada klaim pembeli, testimoni, atau purchase intent yang boleh berasal dari persona sintetis.
+
+## 17. PRODUCT DISCOVERY ROUTE — EDITORIAL BOUNDARY
+
+- A BNBPD candidate list is a discovery shortlist, not evidence that candidates were independently tested or fully evaluated.
+- A product-specific review requires an explicit selected-candidate event, a Product Manifest for the selected concrete listing, and a matching Master Prompt 4.2 research dossier.
+- Keep the original Product Discovery WA Brief unchanged; Product URL stays null. The selected listing is linked through a separate selection reference.
+- A category-level guide may discuss needs, criteria, and discovery evidence, but it must not present an unselected candidate as CekDulu-tested or as the buyer's final recommendation.
+- Synthetic Product Discovery personas must pass through BNBPD's synthetic adapter. Never present their needs, scores, or scenario-fit as observed customer demand or actual purchase intent.
+- APD v2.3 alternatives may appear only when the correct gate authorized the module and a complete APD output is available. If not run, do not fabricate a comparison from competitor mentions or memory.
+- SidePanel review extraction/audit/export is optional. Do not imply that reviews were collected or audited if the corresponding artifacts are absent.
