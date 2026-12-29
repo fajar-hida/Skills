@@ -600,7 +600,7 @@ Jika input BNBPD berasal dari satu Field Reality Package B persona dengan mode P
 - setelah selection event, simpan relasi `candidate_id` → selected listing → Product Manifest sebagai referensi/sidecar; jangan membuat Product URL di persona asli;
 - jangan menulis kandidat ke `product_identity` sebelum listing terpilih memiliki Product Manifest dan riset Master Prompt 4.2 yang cocok.
 
-## K. Field Reality & Buyer Needs Research v1.4 adapter (legacy file path v1.2)
+## K. Field Reality & Buyer Needs Research v1.6 adapter (legacy file path v1.2)
 
 ### Artifact separation and evidence
 
