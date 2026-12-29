@@ -4,7 +4,7 @@
 **Role:** Evidence-based editorial publishing layer  
 **Language:** Bahasa Indonesia  
 **Output target:** Human-readable, WordPress-ready product review and consumer decision article  
-**Upstream:** NotebookLM Synthesis Prompt v1.6 / JSON Schema v1.2, Master Prompt 4.2, Canonical Data Contract v1.3  
+**Upstream:** NotebookLM Synthesis Prompt v1.6 / JSON Schema v1.2, Master Prompt 4.2, Canonical Data Contract v1.4  
 **Status:** Draft-generation skill; human editorial approval is mandatory
 
 ---
@@ -27,7 +27,13 @@ Posisikan CekDulu sebagai **reference hub untuk mencari review, memahami masalah
 
 Publishing Layer adalah tahap downstream setelah riset dan sintesis:
 
-`WA Brief nyata ATAU Field Reality Package B (synthetic scenario) + Product Manifest → Field Reality (opsional/konteks) → Master Prompt 4.2 → APD v2.3 (real gate atau simulation gate terpisah) → NotebookLM Prompt 1.6 / JSON Schema v1.2 → CekDulu Publishing Layer → Human Editorial Review → WordPress`
+**Pilih satu entry route dan pertahankan provenance-nya:**
+
+- Real Product Research: WA Brief asli + Product Manifest → Field Reality opsional → Master Prompt 4.2 → APD v2.3 kondisional → NotebookLM.
+- Real Product Discovery: WA Brief asli tanpa Product URL → BNBPD v1.1 → selection event → Product Manifest listing terpilih → Field Reality opsional → Master Prompt 4.2 → APD v2.3 kondisional → NotebookLM.
+- Field Reality synthetic: Product Manifest → Field Reality Package B → route berdasarkan mode persona. Product Research menuju Master Prompt 4.2; Product Discovery menuju BNBPD v1.1 synthetic adapter. APD simulasi hanya sesuai gate dan otorisasi operator terpisah.
+
+Seluruh route berakhir pada NotebookLM Prompt 1.6 / JSON Schema v1.2 → CekDulu Publishing Layer → Human Editorial Review → WordPress.
 
 Batas tanggung jawab:
 - **Master Prompt 4.2:** melakukan riset dan verifikasi independen produk utama.
@@ -347,3 +353,25 @@ Draft status ini adalah status editorial internal, bukan enum publication_status
 - Output Publishing Layer adalah draft editorial; publikasi WordPress tetap memerlukan persetujuan manusia.
 
 **Final operating principle:** Turn evidence into understanding. Never turn uncertainty into certainty.
+
+## 9. ROUTE-AWARE PUBLISHING PREFLIGHT — REVISION 1.2
+
+### 9.1 Real Product Discovery handoff
+
+For a real Product Discovery request, preserve the original WA Brief with Product URL null. Require a BNBPD dossier, a separate selection event identifying the selected `candidate_id`, a Product Manifest for the selected listing, and a Master Prompt 4.2 dossier matching that Manifest before drafting a product-specific review.
+
+Do not treat unselected BNBPD candidates as evaluated products. A category/need article may be drafted from the discovery dossier only when clearly scoped as category guidance and supported by its evidence.
+
+### 9.2 Synthetic Package B mode routing
+
+- Product Research persona: validate exact Product URL match to Manifest; retain synthetic scenario labels and use only the resulting scenario-fit analysis.
+- Product Discovery persona: route through BNBPD v1.1 synthetic adapter. After selection, require a newly resolved Product Manifest and a Master Prompt 4.2 synthetic research dossier.
+- Never change the persona's mode or represent any persona as a customer, testimonial, survey respondent, or real purchase intent.
+
+### 9.3 Main-product selection and APD
+
+APD v2.3 remains optional. For real Product Discovery, APD input must preserve the original WA Brief and attach a separate selected-main-product reference; do not insert the selected URL into the original Product Discovery brief. For synthetic routes, require APD's separate operator simulation authorization and all identity/main-research gates. If APD was not run, do not claim that alternatives were evaluated.
+
+### 9.4 Final publishing gate
+
+Confirm route, context mode, selection event (where applicable), Manifest-to-dossier identity match, NotebookLM schema v1.2 validity, APD gate, provenance, and human approval. Keep real-buyer and synthetic contexts separate. A missing optional SidePanel review export/audit does not imply the stage was completed or that research is invalid; record its actual status.
