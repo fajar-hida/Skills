@@ -8,7 +8,7 @@
 **Research Engine:** Google Search AI Mode  
 **Marketplace Discovery:** Shopee  
 **Parent System:** CekDulu — Consumer Intelligence / Product Reality Check  
-**Related Skills:** Master Prompt 4.1; Alternative Product Discovery v2.1; NotebookLM Synthesis  
+**Related Skills:** Master Prompt 4.2; Alternative Product Discovery v2.1; NotebookLM Synthesis  
 **Input Contract:** CekDulu Buyer WA Brief — Product URL is not required  
 **Output:** Buyer-Need-Based Product Discovery Dossier  
 **Maximum Shortlist:** 5 candidates; fewer or none when evidence is insufficient
@@ -81,7 +81,7 @@ Jangan memaksakan Path A pada pembeli Path B. Jangan membuat Product Manifest se
 |---|---|---|
 | Buyer-Need-Based Product Discovery | Produk apa yang patut dipertimbangkan untuk kebutuhan ini? | WA Brief tanpa URL |
 | Master Prompt 4.1 | Seberapa kuat bukti, kualitas, fungsi, risiko, dan buyer fit produk ini? | Satu produk/listing atau Product Manifest |
-| Alternative Product Discovery | Apakah ada alternatif yang lebih sesuai dibanding produk utama yang sudah diteliti? | WA Brief + Manifest + dossier 4.1 |
+| Alternative Product Discovery | Apakah ada alternatif yang lebih sesuai dibanding produk utama yang sudah diteliti? | WA Brief + Manifest + dossier 4.2 |
 | NotebookLM Synthesis | Bagaimana artefak direkonsiliasi tanpa kehilangan provenance? | Artefak riset terpisah |
 
 ---
@@ -668,7 +668,7 @@ Sebelum menyerahkan dossier, periksa:
 # 13. QUICK OPERATING COMMAND
 
 ```text
-Jalankan Buyer-Need-Based Product Discovery v1.0 berdasarkan WA Brief yang saya berikan.
+Jalankan Buyer-Need-Based Product Discovery v1.1 berdasarkan WA Brief yang saya berikan.
 
 Jangan mensyaratkan Product URL. Mulai dari kebutuhan, tujuan, batasan, budget, dan prioritas pembeli. Buat Buyer Requirements Matrix sebelum mencari produk. Temukan kandidat yang relevan di pasar Indonesia, verifikasi identitas produk dan listing, dan keluarkan maksimal lima kandidat tanpa memaksakan jumlah.
 
@@ -688,3 +688,58 @@ Perubahan yang menyentuh field WA Brief, required output keys, listing identity 
 Perubahan redaksi/operasional yang tidak mengubah kontrak dapat menaikkan versi skill tanpa mengubah schema.
 
 **Final operating principle:** Temukan solusi berdasarkan kebutuhan pembeli, verifikasi identitas dan bukti sebelum merekomendasikan, dan serahkan kandidat terpilih ke riset mendalam. Jika bukti tidak cukup, nyatakan ketidakpastian alih-alih mengarang kepastian.
+
+# 15. SYNTHETIC PERSONA ADAPTER & ROUTE ALIGNMENT — v1.1
+
+## 15.1 Supported input modes
+
+BNBPD accepts either:
+1. One original real-buyer WA Brief in `PRODUCT_DISCOVERY` mode; or
+2. One complete Field Reality Package B persona whose `wa_brief.mode` is `Product Discovery`.
+
+These are mutually exclusive contexts. Never combine a real WA Brief with a synthetic persona in one run. The synthetic adapter does not turn the persona into a customer or create a production Request ID.
+
+## 15.2 Synthetic Package B minimum validation
+
+For synthetic execution, require and preserve:
+- `artifact_type: FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS`;
+- the complete, unchanged `synthetic_scenario_notice`;
+- exactly one persona record;
+- `persona_id`, `persona_status`, `evidence_basis`, `field_provenance`, local Problem/Need/FR-EV IDs;
+- `wa_brief.request_id: null`;
+- `wa_brief.mode: Product Discovery`;
+- `wa_brief.product_url: null`;
+- non-empty `wa_brief.product_or_category`;
+- the canonical WA Brief field names and explicit unknowns/limitations.
+
+If any required identity/provenance element is missing, stop synthetic execution and return `INVALID_SYNTHETIC_PAYLOAD`. Do not repair it by guessing or by changing the mode.
+
+## 15.3 Synthetic discovery rules
+
+1. Treat persona needs as a research scenario, not buyer-stated facts, customer demand, testimonial, interview, or actual purchase intent.
+2. Use evidence_basis and field_provenance to separate evidence-supported needs from hypothetical exploration.
+3. Keep `request_id: null`; retain `synthetic_scenario_id` and `persona_id` only as scenario references.
+4. A Product Manifest supplied from the earlier Field Reality run is a research lens only. It is not the selected product and must not be copied into the persona's Product URL or used to preselect a candidate.
+5. Search candidates from the Product Discovery need and requirements matrix. Apply the same identity, source, verification, confidence, and budget checks as a real discovery run.
+6. Label the output `SYNTHETIC_SCENARIO_DISCOVERY` and every buyer-fit comparison as scenario fit. Do not claim real buyer permission, willingness to buy, or population-level demand.
+7. Preserve the original candidate count and uncertainty. Do not force a shortlist size.
+
+## 15.4 Candidate selection and next-stage handoff
+
+A candidate becomes the main-product target only after a separate buyer/operator selection event and listing resolution:
+1. Keep the BNBPD Discovery Dossier unchanged.
+2. Record which `candidate_id` was selected and who/what selected it, with date and rationale where available.
+3. Resolve one concrete listing. SidePanel Skill 01 must create/validate a new listing-scoped Product Manifest for that listing.
+4. Verify that the selected candidate, selected listing, and new Manifest refer to the same product/variant. Otherwise stop with an identity conflict.
+5. Run Master Prompt 4.2 using the selected Product Manifest and the same scenario context in a clearly labelled synthetic research mode. Do not rewrite the original Package B payload.
+6. APD v2.3 must not consume the Product Discovery persona directly. A later simulated APD run requires a separately validated Product Research-mode synthetic context, a matching Manifest, sufficient main-product research, and separate `SIMULATION_DISCOVERY_AUTHORIZATION: YES`.
+
+## 15.5 NotebookLM and publication handoff
+
+Register the BNBPD output using the stable artifact type `BUYER_NEED_BASED_PRODUCT_DISCOVERY`; preserve scenario provenance in notes/sidecar and keep the full dossier separate. It is a discovery artifact, not proof that a candidate was tested or recommended as the main product.
+
+NotebookLM may synthesize this artifact with later selected-product research only when the selection link and Manifest identity are explicit. Publishing must not present synthetic personas as real customers or BNBPD discovery leads as product-tested recommendations.
+
+## 15.6 Version note
+
+Revision 1.1 adds a synthetic Package B Product Discovery adapter and a route-aware candidate-selection handoff. It does not change Canonical Data Contract identifiers, review CSV schema, or NotebookLM JSON Schema v1.2.
