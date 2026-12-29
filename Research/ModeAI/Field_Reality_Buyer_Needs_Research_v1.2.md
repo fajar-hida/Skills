@@ -1503,6 +1503,57 @@ Buat persona sintetis hanya berdasarkan bukti atau tandai secara eksplisit sebag
 Jika akses sosial media tidak lengkap, jelaskan dampaknya pada temuan dan handoff readiness. Jika bukti tidak cukup, nyatakan keterbatasannya; jangan memaksakan kesimpulan bahwa masalah dialami masyarakat luas atau bahwa produk target merupakan solusinya.
 ~~~
 
+# 15. PIPELINE HANDOFF & MODE-BASED ROUTING — REVISION 1.6
+
+Bagian ini memperjelas handoff downstream tanpa mengubah struktur Package A, Package B, Package C, Local Evidence Register, atau Canonical Data Contract. Dokumen ini menggunakan filename legacy v1.2; revisi operasional yang dibahas di sini adalah 1.6.
+
+## 15.1 Package B selalu mempertahankan mode asal
+
+Package B adalah kumpulan payload persona sintetis. Setiap persona tetap membawa satu objek `wa_brief` dengan mode dan field sesuai kontrak. Jangan mengubah mode, membuat persona baru secara diam-diam, atau menyamakan persona dengan pelanggan nyata.
+
+Pilih tepat satu persona per eksekusi downstream. Simpan `synthetic_scenario_notice`, `persona_id`, `persona_status`, `evidence_basis`, `field_provenance`, `synthetic_scenario_id`, dan seluruh local IDs.
+
+| Package B mode | Required payload state | Downstream route |
+|---|---|---|
+| Product Research | `product_url` harus cocok persis dengan Product Manifest; `product_or_category: null` | Master Prompt 4.2 — Synthetic Scenario Research Mode |
+| Product Discovery | `product_url: null`; `product_or_category` harus terisi | Buyer-Need-Based Product Discovery — Synthetic Persona Adapter |
+
+## 15.2 Product Research persona handoff
+
+Berikan satu Package B persona Product Research bersama Product Manifest yang cocok. Master Prompt 4.2 menjalankan riset produk dengan label skenario sintetis. Jangan membuat Request ID produksi.
+
+APD v2.3 bukan tahap wajib. Simulasi APD hanya boleh dijalankan setelah dossier utama memadai, ada alasan discovery berbasis evidence, dan operator memberikan instruksi terpisah `SIMULATION_DISCOVERY_AUTHORIZATION: YES`. Canonical buyer permission tetap `PERMISSION_UNKNOWN`; nilai `willing_to_consider_alternatives` dalam persona bukan izin buyer.
+
+## 15.3 Product Discovery persona handoff
+
+Berikan satu Package B persona Product Discovery kepada Buyer-Need-Based Product Discovery. Jangan menambahkan Product URL dari Manifest ke `wa_brief`, jangan mengubah `product_url: null`, dan jangan mengisi `product_or_category` dengan listing target yang belum dipilih.
+
+Jika Product Manifest disertakan sebagai bagian konteks sumber, perlakukan hanya sebagai **Field Reality research lens**. Manifest tersebut bukan produk utama yang dipilih oleh persona dan tidak boleh otomatis menjadi kandidat terpilih atau pembanding APD.
+
+BNBPD harus:
+- mempertahankan status sintetis, persona, provenance, dan local IDs;
+- membangun requirements matrix dari kebutuhan persona yang didukung evidence;
+- menandai hasil sebagai synthetic scenario discovery, bukan customer request;
+- menghasilkan kandidat dengan identitas, bukti, confidence, dan limitations yang tersedia;
+- tidak mengklaim willingness to buy aktual atau buyer consent;
+- tidak menjalankan APD dari payload Product Discovery tersebut.
+
+Setelah operator memilih kandidat, listing konkret harus diverifikasi melalui SidePanel Skill 01 dan mendapat Product Manifest tersendiri. Master Prompt 4.2 baru dijalankan setelah listing target dipastikan. APD tidak otomatis terbuka; simulasi lanjutan memerlukan konteks Product Research sintetis yang tervalidasi dan otorisasi operator terpisah.
+
+## 15.4 Field Reality Package C and NotebookLM
+
+Paket C adalah source package untuk sintesis, bukan pengganti Package A/B atau bukti bahwa downstream stage sudah selesai. Daftarkan setiap paket yang benar-benar diberikan dalam input inventory NotebookLM; tandai paket yang tidak diberikan sebagai `NOT_PROVIDED` / `NOT_RUN` sesuai keadaan.
+
+## 15.5 Non-negotiable handoff checks
+
+- Product Discovery dan Product Research tidak boleh dipertukarkan.
+- Synthetic notice tidak boleh dihapus dari Package B atau turunannya.
+- `request_id` persona tetap null; jangan mengubah `synthetic_scenario_id` menjadi Request ID.
+- Package B `willing_to_consider_alternatives` tidak pernah memberi buyer permission.
+- `FR-EV-###`, Need ID, Problem ID, dan Persona ID tetap local IDs.
+- Field Reality Meta Score adalah peluang kebutuhan/kategori, bukan skor kualitas produk atau persetujuan publikasi.
+- SidePanel review extraction Skills 02–04 boleh tidak dijalankan; ketiadaannya harus dicatat, bukan diasumsikan tersedia.
+
 # 16. COPY-READY HANDOFF OUTPUT CONTRACT (v1.3)
 
 Bagian ini mewajibkan skill menghasilkan paket yang dapat langsung disalin ke tahap berikutnya tanpa operator harus merangkai ulang beberapa bagian dossier. Paket harus diisi dengan hasil riset aktual, bukan dibiarkan sebagai template kosong. Jika suatu nilai tidak diketahui, tulis status eksplisit seperti `UNKNOWN`, `NOT_VERIFIED`, `NOT_ACCESSIBLE`, atau `INSUFFICIENT_EVIDENCE`; jangan mengarang nilai untuk membuat paket tampak lengkap.
@@ -1899,54 +1950,3 @@ Local IDs pada dossier ini tidak mengubah Canonical Data Contract.
 Perubahan redaksi dan metode pencarian yang tidak mengubah kontrak dapat dilakukan pada versi skill berikutnya.
 
 **Final operating principle:** Understand the real problem before judging the product. Evidence before generalization. User reality before product claims. Unknown remains unknown.
-
-# 15. PIPELINE HANDOFF & MODE-BASED ROUTING — REVISION 1.6
-
-Bagian ini memperjelas handoff downstream tanpa mengubah struktur Package A, Package B, Package C, Local Evidence Register, atau Canonical Data Contract. Dokumen ini menggunakan filename legacy v1.2; revisi operasional yang dibahas di sini adalah 1.6.
-
-## 15.1 Package B selalu mempertahankan mode asal
-
-Package B adalah kumpulan payload persona sintetis. Setiap persona tetap membawa satu objek `wa_brief` dengan mode dan field sesuai kontrak. Jangan mengubah mode, membuat persona baru secara diam-diam, atau menyamakan persona dengan pelanggan nyata.
-
-Pilih tepat satu persona per eksekusi downstream. Simpan `synthetic_scenario_notice`, `persona_id`, `persona_status`, `evidence_basis`, `field_provenance`, `synthetic_scenario_id`, dan seluruh local IDs.
-
-| Package B mode | Required payload state | Downstream route |
-|---|---|---|
-| Product Research | `product_url` harus cocok persis dengan Product Manifest; `product_or_category: null` | Master Prompt 4.2 — Synthetic Scenario Research Mode |
-| Product Discovery | `product_url: null`; `product_or_category` harus terisi | Buyer-Need-Based Product Discovery — Synthetic Persona Adapter |
-
-## 15.2 Product Research persona handoff
-
-Berikan satu Package B persona Product Research bersama Product Manifest yang cocok. Master Prompt 4.2 menjalankan riset produk dengan label skenario sintetis. Jangan membuat Request ID produksi.
-
-APD v2.3 bukan tahap wajib. Simulasi APD hanya boleh dijalankan setelah dossier utama memadai, ada alasan discovery berbasis evidence, dan operator memberikan instruksi terpisah `SIMULATION_DISCOVERY_AUTHORIZATION: YES`. Canonical buyer permission tetap `PERMISSION_UNKNOWN`; nilai `willing_to_consider_alternatives` dalam persona bukan izin buyer.
-
-## 15.3 Product Discovery persona handoff
-
-Berikan satu Package B persona Product Discovery kepada Buyer-Need-Based Product Discovery. Jangan menambahkan Product URL dari Manifest ke `wa_brief`, jangan mengubah `product_url: null`, dan jangan mengisi `product_or_category` dengan listing target yang belum dipilih.
-
-Jika Product Manifest disertakan sebagai bagian konteks sumber, perlakukan hanya sebagai **Field Reality research lens**. Manifest tersebut bukan produk utama yang dipilih oleh persona dan tidak boleh otomatis menjadi kandidat terpilih atau pembanding APD.
-
-BNBPD harus:
-- mempertahankan status sintetis, persona, provenance, dan local IDs;
-- membangun requirements matrix dari kebutuhan persona yang didukung evidence;
-- menandai hasil sebagai synthetic scenario discovery, bukan customer request;
-- menghasilkan kandidat dengan identitas, bukti, confidence, dan limitations yang tersedia;
-- tidak mengklaim willingness to buy aktual atau buyer consent;
-- tidak menjalankan APD dari payload Product Discovery tersebut.
-
-Setelah operator memilih kandidat, listing konkret harus diverifikasi melalui SidePanel Skill 01 dan mendapat Product Manifest tersendiri. Master Prompt 4.2 baru dijalankan setelah listing target dipastikan. APD tidak otomatis terbuka; simulasi lanjutan memerlukan konteks Product Research sintetis yang tervalidasi dan otorisasi operator terpisah.
-
-## 15.4 Field Reality Package C and NotebookLM
-
-Paket C adalah source package untuk sintesis, bukan pengganti Package A/B atau bukti bahwa downstream stage sudah selesai. Daftarkan setiap paket yang benar-benar diberikan dalam input inventory NotebookLM; tandai paket yang tidak diberikan sebagai `NOT_PROVIDED` / `NOT_RUN` sesuai keadaan.
-
-## 15.5 Non-negotiable handoff checks
-
-- Product Discovery dan Product Research tidak boleh dipertukarkan.
-- Synthetic notice tidak boleh dihapus dari Package B atau turunannya.
-- `request_id` persona tetap null; jangan mengubah `synthetic_scenario_id` menjadi Request ID.
-- Package B `willing_to_consider_alternatives` tidak pernah memberi buyer permission.
-- `FR-EV-###`, Need ID, Problem ID, dan Persona ID tetap local IDs.
-- Field Reality Meta Score adalah peluang kebutuhan/kategori, bukan skor kualitas produk atau persetujuan publikasi.
-- SidePanel review extraction Skills 02–04 boleh tidak dijalankan; ketiadaannya harus dicatat, bukan diasumsikan tersedia.
