@@ -15,7 +15,7 @@ Masukkan artefak yang benar-benar tersedia ke satu notebook untuk satu produk/li
 4. **Dossier utama Google AI Mode Master Prompt 4.2 / Pipeline Alignment Revision 4.2.0** — termasuk bagian `NOTEBOOKLM HANDOFF DATA` dan `pipeline_handoff`.
 5. **Output Alternative Product Discovery v2.3** — hanya jika gate real-buyer menghasilkan `RUN_ALTERNATIVE_PRODUCT_DISCOVERY`, atau gate simulasi menghasilkan `RUN_SIMULATED_ALTERNATIVE_PRODUCT_DISCOVERY` berdasarkan otorisasi operator yang terpisah. Untuk konteks sintetis, canonical buyer gate tetap `PERMISSION_UNKNOWN`.
 6. Output Buyer-Need-Based Product Discovery — bila jalur Product Discovery digunakan; termasuk candidate leads dan evidence/limitations. Kandidat terpilih harus menjadi listing konkret dan memiliki Product Manifest sebelum sintesis produk final.
-7. Field Reality & Buyer Needs Research (legacy file path v1.2; internal version 1.4) — bila dijalankan; termasuk dossier, local evidence register, Field Reality Package A, Package B synthetic persona payloads, dan Market Demand & Purchase Potential Meta Score.
+7. Field Reality & Buyer Needs Research (legacy file path v1.2; internal version 1.6) — bila dijalankan; termasuk dossier, local evidence register, Field Reality Package A, Package B synthetic persona payloads, dan Market Demand & Purchase Potential Meta Score.
 8. Manual, datasheet, dokumen produsen, serta sumber independen lain yang benar-benar digunakan.
 
 **Pemilihan konteks wajib:**
