@@ -796,7 +796,7 @@ Versi 2.3 menambahkan adapter untuk menerima satu persona dari Field Reality Pac
 
 Versi ini memisahkan buyer permission dari otorisasi operator: willing_to_consider_alternatives pada payload sintetis tidak memberikan persetujuan buyer. Simulated Alternative Product Discovery hanya boleh dijalankan dengan instruksi operator terpisah SIMULATION_DISCOVERY_AUTHORIZATION: YES; canonical discovery_gate_result tetap PERMISSION_UNKNOWN, sedangkan hasil eksekusi simulasi dicatat pada simulation_execution_gate.
 
-Versi ini mengacu pada Canonical Data Contract v1.3 dan tidak mengubah NotebookLM JSON Schema v1.2. Product Discovery payload diarahkan ke Buyer-Need-Based Product Discovery; APD hanya menerima persona Product Research yang product_url-nya cocok dengan Product Manifest.
+Versi ini mengacu pada Canonical Data Contract v1.4 dan tidak mengubah NotebookLM JSON Schema v1.2. Product Discovery payload diarahkan ke Buyer-Need-Based Product Discovery; APD hanya menerima persona Product Research yang product_url-nya cocok dengan Product Manifest.
 
 ## 12. ROUTE ALIGNMENT — PRODUCT DISCOVERY SELECTED-MAIN-PRODUCT ADAPTER
 
