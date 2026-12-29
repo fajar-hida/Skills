@@ -48,10 +48,7 @@ Nama file yang masih memakai versi lama dipertahankan sebagai legacy path agar r
 ---
 
 ## 3. Pilih entry route
-
-<escape> </escape>
-
-| Route | Input awal | Tahap pertama | Kapan menjadi riset produk utama? |
+\n| Route | Input awal | Tahap pertama | Kapan menjadi riset produk utama? |
 |---|---|---|---|
 | A. Real Product Research | WA Brief asli, mode Product Research, Product URL tersedia | Product Profiler | Setelah Manifest cocok dengan WA Brief |
 | B. Real Product Discovery | WA Brief asli, mode Product Discovery, Product URL null | BNBPD | Setelah satu kandidat dipilih dan listing-nya memiliki Manifest |
