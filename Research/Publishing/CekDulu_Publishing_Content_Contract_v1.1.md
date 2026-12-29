@@ -1,7 +1,7 @@
-# CEKDULU PUBLISHING CONTENT CONTRACT v1.1
+# CEKDULU PUBLISHING CONTENT CONTRACT v1.2
 
 **Contract ID:** `CEKDULU-PUBLISH-001`  
-**Version:** `1.1`  
+**Version:** `1.2`  
 **Status:** Normative for Publishing Layer output  
 **Applies to:** CekDulu Publishing Skill, editorial drafts, WordPress reference hub  
 **Upstream data:** Canonical Data Contract v1.4; NotebookLM JSON Schema v1.2
@@ -266,8 +266,8 @@ These are not CDC publication-status enums and must not be written into Notebook
 
 ## 9. VERSIONING
 
-- v1.1 aligns the editorial output contract with Master Prompt 4.2, APD 2.3, NotebookLM Prompt 1.6, and synthetic-scenario provenance rules.
-- This release is additive and downstream: no upstream JSON key, enum, stable artifact_type, Source ID, Evidence ID, or schema migration is introduced. NotebookLM JSON Schema remains v1.2 and CDC remains v1.3.
+- v1.2 aligns the editorial output contract and adds the real/synthetic Product Discovery selection handoff with Master Prompt 4.2, APD 2.3, NotebookLM Prompt 1.6, and synthetic-scenario provenance rules.
+- This release is additive and downstream: no upstream JSON key, enum, stable artifact_type, Source ID, Evidence ID, or schema migration is introduced. NotebookLM JSON Schema remains v1.2 and CDC remains v1.4. Filename v1.1 is retained as a legacy path.
 - Future changes to the NotebookLM JSON shape require a separate schema/CDC migration and are outside the authority of this contract.
 
 **Contract principle:** Every important sentence must have a defensible basis, and every important limitation must remain visible.
