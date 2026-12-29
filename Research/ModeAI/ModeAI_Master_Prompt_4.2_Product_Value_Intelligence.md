@@ -3634,7 +3634,7 @@ pipeline_handoff:
     budget: null
     main_priority: null
     main_concerns: []
-    willing_to_consider_alternatives: UNKNOWN
+    willing_to_consider_alternatives: PRESERVE_REAL_VALUE_OR_SYNTHETIC_VALUE_NOT_BUYER_AUTHORIZATION
   main_research:
     master_prompt_version: "4.2"
     pipeline_alignment_revision: "4.2.0"
@@ -3945,6 +3945,8 @@ Aturan blok:
 4. Discovery lead bukan rekomendasi dan bukan bukti bahwa kandidat lebih baik.
 5. Jangan memasukkan data SidePanel yang belum benar-benar diterima.
 6. Blok ini adalah handoff operasional, bukan pengganti schema JSON kanonis NotebookLM.
+7. Jika context_mode sintetis, request_id harus null; persona_id dan synthetic_scenario_id tetap dicatat; canonical alternative_discovery_gate.result tetap PERMISSION_UNKNOWN.
+8. Untuk skenario sintetis, willing_to_consider_alternatives hanya dipertahankan sebagai data payload dan tidak boleh dipakai sebagai persetujuan buyer. Otorisasi simulasi hanya berasal dari instruksi operator terpisah.
 
 ## 25.6 Alternative Product Discovery Input Contract
 
@@ -3976,11 +3978,13 @@ Jangan menyalin bukti alternatif ke dalam evidence produk utama. Jangan memberi 
 ## 25.8 NotebookLM Handoff Rules for the Pipeline
 
 NotebookLM harus menerima artefak utama dan alternatif sebagai sumber yang dapat dibedakan. Dalam sintesis:
-- Pertahankan Request ID untuk menghubungkan artefak dalam satu permintaan.
+- Pertahankan Request ID hanya untuk permintaan pelanggan nyata; jangan membuat Request ID untuk skenario sintetis.
+- Pertahankan persona_id dan synthetic_scenario_id sebagai referensi lokal Field Reality yang terpisah dari Request ID.
 - Pertahankan product_id/research_key untuk listing produk utama.
 - Pertahankan identitas produk alternatif secara terpisah.
 - Pertahankan namespace, Source ID, Evidence ID, statement class, verification status, confidence, dan limitation.
-- Bedakan buyer-stated needs dari temuan riset.
+- Bedakan buyer-stated needs dari synthetic scenario needs dan temuan riset.
+- Daftarkan FIELD_REALITY_SYNTHETIC_PERSONA_PAYLOADS sebagai artefak sidecar terpisah pada input inventory bila diteruskan ke NotebookLM; jangan menyatukannya dengan WA Brief pelanggan nyata.
 - Jangan mengubah discovery lead menjadi qualified alternative tanpa bukti modul Alternative Product Discovery.
 - Jangan memperlakukan ringkasan NotebookLM sebagai evidence independen baru.
 - Jangan menyatukan review SidePanel dengan pengalaman pengguna dari web search.
@@ -3990,13 +3994,16 @@ NotebookLM harus menerima artefak utama dan alternatif sebagai sumber yang dapat
 ## 25.9 Required Additions to Final Report
 
 Pada laporan akhir, tampilkan ringkasan pipeline pada bagian metadata atau NotebookLM handoff:
-- Request ID (jika tersedia).
+- Request ID (jika tersedia; null untuk synthetic scenario).
+- Context mode: REAL_BUYER_BRIEF atau FIELD_REALITY_SYNTHETIC_SCENARIO.
+- Persona ID dan synthetic scenario ID bila konteks sintetis.
 - Research run ID.
 - Product ID dan research key (jika tersedia).
 - Sumber buyer context.
 - Status Product Manifest.
 - Status SidePanel review extraction/audit.
-- Alternative discovery gate result.
+- Alternative discovery gate result (canonical buyer gate).
+- Simulation discovery gate (jika skenario sintetis).
 - Referensi output Alternative Product Discovery (jika dijalankan).
 - Status sintesis NotebookLM (jika dilakukan).
 
