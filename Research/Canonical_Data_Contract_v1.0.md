@@ -311,7 +311,7 @@ NotebookLM may emit only `DRAFT`, `VALIDATION_FAILED`, `NEEDS_HUMAN_REVIEW`, or 
 
 Master Prompt 4.2 may produce a Markdown research dossier. NotebookLM must treat it as a research source and normalize it into the canonical synthesis JSON. The Markdown dossier is not itself the canonical JSON schema.
 
-| Master Prompt 4.1 concept/section | Canonical NotebookLM destination | Mapping rule |
+| Master Prompt 4.2 concept/section | Canonical NotebookLM destination | Mapping rule |
 |---|---|---|
 | research_id / research_date / method | research_metadata.research_run_id / researched_at / research_method | Preserve exact values; missing values null |
 | Product identity and listing reconciliation | product_identity + listing_snapshot | Keep listing identity separate from canonical identity |
@@ -351,18 +351,18 @@ If the AI Mode dossier contains no explicit source/evidence IDs, NotebookLM must
 
 ### 6.1 Product Value & Problem Solving Intelligence — canonical mapping
 
-Workstream G Master Prompt 4.1 adalah output riset AI Mode, bukan tanggung jawab SidePanel. NotebookLM JSON Schema v1.2 wajib mempertahankan record typed dalam object khusus. ID `CAP-AI` (capability), `NEED-AI` (user need), `UP-AI` (user problem), `PRB-AI` (product limitation/defect), `MAP-AI` (mapping), dan `VAL-AI` (value/outcome) harus dipertahankan bersama Source/Evidence ID, statement class, verification status, confidence, scope, dan limitations.
+Workstream G Master Prompt 4.2 adalah output riset AI Mode, bukan tanggung jawab SidePanel. NotebookLM JSON Schema v1.2 wajib mempertahankan record typed dalam object khusus. ID `CAP-AI` (capability), `NEED-AI` (user need), `UP-AI` (user problem), `PRB-AI` (product limitation/defect), `MAP-AI` (mapping), dan `VAL-AI` (value/outcome) harus dipertahankan bersama Source/Evidence ID, statement class, verification status, confidence, scope, dan limitations.
 
 Mapping status: `DIRECTLY_SUPPORTED`, `PARTIALLY_SUPPORTED`, `CLAIM_ONLY`, `INFERRED`, `CONTRADICTED`, `UNKNOWN`. Statement class: `VERIFIED_FACT`, `MANUFACTURER_CLAIM`, `SELLER_CLAIM`, `USER_REPORTED_EXPERIENCE`, `INDEPENDENT_TEST_RESULT`, `TECHNICAL_INTERPRETATION`, `HYPOTHESIS`, `UNKNOWN`. Tanpa bukti/locator yang dapat ditelusuri, jangan menyajikan record sebagai fakta; tambahkan open question.
 
 ## 7. NotebookLM canonical JSON contract
 
-NotebookLM Synthesis Prompt v1.4 currently defines JSON Schema v1.2. Its top-level required keys are:
+NotebookLM Synthesis Prompt v1.6 currently defines JSON Schema v1.2. Its top-level required keys are:
 `schema_version`, `synthesis_prompt_version`, `research_metadata`, `product_identity`, `listing_snapshot`, `dataset_audit`, `sources`, `evidence`, `findings`, `product_value_problem_solving_intelligence`, `solutions`, `recommendation`, `conflicts`, `open_questions`, `affiliate`.
 
 Rules:
 - `schema_version` remains `1.2`; `synthesis_prompt_version` is `1.4`. Canonical Data Contract version is `1.3`. Contract versioning and NotebookLM JSON schema versioning are independent.
-- Contract v1.3 does not silently add new top-level JSON keys to the existing NotebookLM schema v1.2. New discovery and Field Reality data must be carried as typed sidecar artifacts and registered in `research_metadata.input_inventory` until a separately versioned NotebookLM schema migration is implemented.
+- Contract v1.4 does not silently add new top-level JSON keys to the existing NotebookLM schema v1.2. New discovery and Field Reality data must be carried as typed sidecar artifacts and registered in `research_metadata.input_inventory` until a separately versioned NotebookLM schema migration is implemented.
 - Source and evidence references must resolve, preserve upstream identifiers, and retain product scope.
 - Every finding and solution must cite at least one valid evidence item unless explicitly marked as an unresolved question or insufficient evidence.
 - Synthesis-generated IDs follow §3.5.
@@ -373,7 +373,7 @@ Rules:
 
 ### 8.1 v1.3 APD v2.3 alignment
 
-This revision aligns the normative contract with APD v2.2. It updates stale APD v2.0 applicability/mapping references and formalizes allocator ownership, candidate lifecycle, the three separate identity dimensions, canonical evidence namespaces versus legacy APD-local references, and NotebookLM sidecar/version metadata. It does not change the review CSV header, NotebookLM JSON Schema v1.2, or the stable input inventory artifact type.
+This Contract v1.4 revision aligns the normative contract with APD v2.3 and NotebookLM Prompt v1.6. It refreshes workflow routing and downstream version references and formalizes allocator ownership, candidate lifecycle, the three separate identity dimensions, canonical evidence namespaces versus legacy APD-local references, and NotebookLM sidecar/version metadata. It does not change the review CSV header, NotebookLM JSON Schema v1.2, or the stable input inventory artifact type.
 
 1. Keep the canonical review CSV header unchanged.
 2. Add Evidence ID mapping only in export metadata.
@@ -662,7 +662,7 @@ Run APD only when the gate explicitly authorizes it. Buyer permission `UNKNOWN` 
 
 ## 13.3 Identifier allocation and candidate lifecycle
 
-APD v2.2 follows the identifier registry in §2.1. The identifier lifecycle is explicit:
+APD v2.3 follows the identifier registry in §2.1. The identifier lifecycle is explicit:
 
 - `discovery_run_id` identifies one APD execution and must be supplied by the calling application/orchestrator or an approved ID allocator. The model must not invent an operationally persistent run ID.
 - `candidate_id` identifies a candidate within that discovery run and must be allocated by the orchestrator/approved allocator. It must remain stable across revisions of the same run.
@@ -692,11 +692,11 @@ Do not collapse these into a generic `identity_status`. A missing URL is represe
 - Set `evidence_mapping_status` to `AVAILABLE`, `PARTIAL`, or `UNAVAILABLE` according to §2.6. Candidate evidence must resolve to the candidate it supports; do not share evidence across candidates merely because the products are similar.
 - A source record and an evidence record have different roles: one source may support multiple atomic evidence records, and each evidence record must resolve to one source and a candidate scope.
 
-## 13.6 APD v2.2 output and NotebookLM handoff
+## 13.6 APD v2.3 output and NotebookLM handoff
 
 Register the supplied APD artifact in `research_metadata.input_inventory` using the existing artifact type `ALTERNATIVE_PRODUCT_DISCOVERY_V2`. Record the actual APD module version (`2.2`) in the artifact's version/metadata field or sidecar metadata supported by the adapter; do not create a new top-level JSON key or rename the stable artifact_type solely to encode a minor module version.
 
-Keep the complete APD v2.2 output as a separate sidecar artifact. The NotebookLM adapter may map candidate-scoped source/evidence and comparison details only where the current schema can preserve their identity and scope. If it cannot, retain the details in the sidecar and reference that artifact in input_inventory. APD evidence must never be merged into the main-product evidence scope. APD does not change NotebookLM JSON Schema v1.2 or its required top-level keys.
+Keep the complete APD v2.3 output as a separate sidecar artifact. The NotebookLM adapter may map candidate-scoped source/evidence and comparison details only where the current schema can preserve their identity and scope. If it cannot, retain the details in the sidecar and reference that artifact in input_inventory. APD evidence must never be merged into the main-product evidence scope. APD does not change NotebookLM JSON Schema v1.2 or its required top-level keys.
 
 ## 13.7 Main and alternative buyer-fit comparison
 
@@ -720,7 +720,7 @@ The current NotebookLM prompt declares `synthesis_prompt_version: 1.6` and `sche
 
 `schema_version`, `synthesis_prompt_version`, `research_metadata`, `product_identity`, `listing_snapshot`, `dataset_audit`, `sources`, `evidence`, `findings`, `product_value_problem_solving_intelligence`, `solutions`, `recommendation`, `conflicts`, `open_questions`, `affiliate`.
 
-Contract v1.3 does not authorize silently adding keys to this schema. A future addition of top-level keys, required fields, or changed enum semantics requires a separate NotebookLM schema version and corresponding prompt/validator update.
+Contract v1.4 does not authorize silently adding keys to this schema. A future addition of top-level keys, required fields, or changed enum semantics requires a separate NotebookLM schema version and corresponding prompt/validator update.
 
 ## 14.2 Input inventory artifact types
 
@@ -761,7 +761,7 @@ These are values in an existing array, not new top-level JSON keys. If the curre
 | Synthetic persona / MultiMode payloads | input_inventory; never treat synthetic persona as buyer testimony or real WA Brief |
 | Market Demand assessment | input_inventory; do not place its scores into product recommendation or buyer-fit fields as if they were product-quality scores |
 | Master Prompt 4.2 dossier | sources + evidence + findings + Product Value & Problem Solving Intelligence + recommendation |
-| APD v2.2 | input_inventory + candidate-scoped sources/evidence; keep candidate identities separate; retain complete APD result as sidecar artifact |
+| APD v2.3 | input_inventory + candidate-scoped sources/evidence; keep candidate identities separate; retain complete APD result as sidecar artifact |
 | Manual / manufacturer / independent sources | sources + evidence according to actual provenance |
 
 If a current schema field cannot faithfully represent an artifact without losing scope or identity, keep the artifact separate and record its reference/limitation. Do not force-fit it into an unrelated field.
@@ -875,16 +875,16 @@ SidePanel Skill 01 (Product Profiler / Product Manifest) is required for listing
 
 ## Discovery and APD
 - [ ] Buyer-Need-Based Product Discovery is distinct from Alternative Product Discovery.
-- [ ] APD v2.2 permission and canonical decision gate are enforced; unknown permission is not authorization.
+- [ ] APD v2.3 permission and canonical decision gate are enforced; unknown permission is not authorization.
 - [ ] APD discovery_run_id and candidate_id are allocator-supplied and stable; alternative_product_id is not model-invented.
 - [ ] identity_match_status, canonical_identity_status, and listing_identity_status remain distinct and use the §2 enums.
 - [ ] Candidate evidence uses canonical SRC-AI/EV-AI namespaces where registered; legacy APD-local IDs are not silently relabeled.
-- [ ] APD v2.2 is registered as ALTERNATIVE_PRODUCT_DISCOVERY_V2 with module version metadata; full output remains a separate sidecar.
+- [ ] APD v2.3 is registered as ALTERNATIVE_PRODUCT_DISCOVERY_V2 with module version metadata; full output remains a separate sidecar.
 - [ ] Candidate-specific evidence and identity remain separate.
 - [ ] Discovery leads are not mislabeled as evaluated alternatives.
 
 ## NotebookLM and publication
-- [ ] NotebookLM Prompt v1.4 / Schema v1.2 top-level keys remain unchanged unless a schema migration is separately released.
+- [ ] NotebookLM Prompt v1.6 / Schema v1.2 top-level keys remain unchanged unless a schema migration is separately released.
 - [ ] Every actually supplied artifact is represented in input_inventory or explicitly documented as a sidecar/limitation.
 - [ ] No upstream Source ID/Evidence ID is invented or rewritten.
 - [ ] Schema validation, referential integrity, identity checks, and human review pass before publication.
