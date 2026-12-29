@@ -10,7 +10,7 @@
 **Optional URL Inspection:** URL Context in Google AI Studio, only when enabled and the selected public page is accessible  
 **Input:** Product Manifest produced by `Research/SidePanel/01-shopee-product-profiler.md`  
 **Output:** Field Reality & Buyer Needs Research Dossier, including evidence-based synthetic personas, CekDulu MultiMode form payloads, and Market Demand & Purchase Potential Meta Score  
-**Downstream:** CekDulu Product Reality Check / ModeAI Master Prompt 4.1.x  
+**Downstream:** CekDulu Product Reality Check / ModeAI Master Prompt 4.2  
 **Research orientation:** Independent, evidence-first, non-promotional
 
 ---
@@ -63,7 +63,7 @@ THIS SKILL — Field Reality & Buyer Needs Research
 Field Reality & Buyer Needs Research Dossier
         |
         v
-ModeAI Master Prompt 4.1.x — Product Reality Check
+ModeAI Master Prompt 4.2 — Product Reality Check
         |
         v
 Optional SidePanel review evidence / other independent evidence
@@ -81,7 +81,7 @@ Skill ini melengkapi, bukan menggantikan:
 |---|---|
 | Product Profiler | Apa yang ditampilkan oleh satu listing Shopee? |
 | Field Reality & Buyer Needs Research (skill ini) | Masalah dan kebutuhan apa yang nyata di kehidupan pengguna? |
-| Master Prompt 4.1.x | Apakah produk target benar-benar memenuhi kebutuhan, dan apa bukti, risiko, keterbatasan, serta trade-off-nya? |
+| Master Prompt 4.2 | Apakah produk target benar-benar memenuhi kebutuhan, dan apa bukti, risiko, keterbatasan, serta trade-off-nya? |
 | SidePanel Review Extractor/Auditor/Exporter | Apa yang dilaporkan pembeli pada listing tertentu, dan seberapa baik dataset tersebut? |
 | NotebookLM Synthesis | Bagaimana seluruh artefak direkonsiliasi tanpa kehilangan asal-usul bukti? |
 
@@ -98,7 +98,7 @@ Skill ini **bukan**:
 - Alat untuk menyimpulkan prevalensi nasional dari komentar internet.
 - Alat untuk membenarkan keputusan membeli produk yang sudah dipilih operator.
 
-Jangan menjalankan evaluasi produk secara mendalam pada tahap ini. Catat pertanyaan produk sebagai research questions untuk Master Prompt 4.1.x.
+Jangan menjalankan evaluasi produk secara mendalam pada tahap ini. Catat pertanyaan produk sebagai research questions untuk Master Prompt 4.2.
 
 ## 2.2 Google AI Studio execution model and source-access constraints
 
@@ -744,7 +744,7 @@ Gunakan label:
 - `WEAKLY_RELEVANT`
 - `NOT_ESTABLISHED`
 
-**Jangan menyatakan produk target memenuhi kebutuhan.** Pada tahap ini, tulis "kategori solusi berpotensi relevan" jika didukung. Kinerja produk target harus diperiksa oleh Master Prompt 4.1.x.
+**Jangan menyatakan produk target memenuhi kebutuhan.** Pada tahap ini, tulis "kategori solusi berpotensi relevan" jika didukung. Kinerja produk target harus diperiksa oleh Master Prompt 4.2.
 
 Buat Problem-to-Solution Criteria Map:
 
@@ -907,7 +907,7 @@ Jangan menyajikan angka estimasi prevalensi kecuali sumber dan metode mendukungn
 | Problem/Need ID | Desired outcome | Required capability hypothesis | Observable criterion | Product research question |
 |---|---|---|---|---|
 
-Kriteria ini menjadi daftar pemeriksaan untuk Master Prompt 4.1.x, bukan penilaian produk target.
+Kriteria ini menjadi daftar pemeriksaan untuk Master Prompt 4.2, bukan penilaian produk target.
 
 ## L. Contradictions & Counter-Evidence
 
@@ -925,7 +925,7 @@ Daftar:
 - sumber penting yang tidak dapat diakses;
 - kriteria produk yang masih harus diuji.
 
-## N. Handoff to Product Reality Check (Master Prompt 4.1.x)
+## N. Handoff to Product Reality Check (Master Prompt 4.2)
 
 Berikan handoff yang dapat langsung digunakan pada riset produk berikutnya:
 
@@ -1496,7 +1496,7 @@ Pisahkan pengalaman langsung, hearsay, pertanyaan, promosi, sponsor, affiliate, 
 
 Catat access status, source limitations, source independence, geographic relevance, publication/access date, dan search coverage. Jika platform tidak dapat diakses atau belum dicari, tandai status secara benar; jangan mengubah NOT_SEARCHED menjadi NO_RELEVANT_FINDINGS.
 
-Hasilkan FIELD REALITY & BUYER NEEDS DOSSIER lengkap sesuai seluruh bagian output skill, termasuk platform coverage matrix, Evidence Register, Prevalence Assessment, Counter-Evidence, Problem-to-Solution Criteria Map, Handoff to Master Prompt 4.1.x, bagian P: Synthetic Persona & CekDulu MultiMode Form Input, serta bagian Q: Market Demand & Purchase Potential Meta Score. Nilai User Demand dan Willingness to Buy secara terpisah dengan Evidence IDs, confidence, kontra-bukti, dan keterbatasan. Hitung Meta Score dengan bobot 55%/45% hanya jika kedua skor didukung bukti. Tetapkan Research Decision terpisah dari Publication Status; Meta Score tidak boleh otomatis menyetujui publikasi.
+Hasilkan FIELD REALITY & BUYER NEEDS DOSSIER lengkap sesuai seluruh bagian output skill, termasuk platform coverage matrix, Evidence Register, Prevalence Assessment, Counter-Evidence, Problem-to-Solution Criteria Map, Handoff to Master Prompt 4.2, bagian P: Synthetic Persona & CekDulu MultiMode Form Input, serta bagian Q: Market Demand & Purchase Potential Meta Score. Nilai User Demand dan Willingness to Buy secara terpisah dengan Evidence IDs, confidence, kontra-bukti, dan keterbatasan. Hitung Meta Score dengan bobot 55%/45% hanya jika kedua skor didukung bukti. Tetapkan Research Decision terpisah dari Publication Status; Meta Score tidak boleh otomatis menyetujui publikasi.
 
 Buat persona sintetis hanya berdasarkan bukti atau tandai secara eksplisit sebagai hipotetis. Hasilkan payload Product Discovery dan/atau Product Research yang mengikuti field dan pilihan form aktual. Tandai setiap payload sebagai skenario sintetis, bukan permintaan pelanggan nyata.
 
@@ -1512,7 +1512,7 @@ Bagian ini mewajibkan skill menghasilkan paket yang dapat langsung disalin ke ta
 Setiap dossier final wajib memiliki tiga blok terpisah dan berurutan:
 
 1. **PACKAGE A — MASTER PROMPT 4.1 INPUT PACKAGE**  
-   Paket mandiri untuk ditempel sebagai konteks/input bersama Product Manifest ke ModeAI Master Prompt 4.1.x. Paket harus memuat konteks masalah dan kebutuhan, kriteria solusi, bukti pendukung dan pembantah, research gaps, serta instruksi verifikasi produk. Jangan memasukkan kesimpulan kualitas atau rekomendasi pembelian produk target.
+   Paket mandiri untuk ditempel sebagai konteks/input bersama Product Manifest ke ModeAI Master Prompt 4.2. Paket harus memuat konteks masalah dan kebutuhan, kriteria solusi, bukti pendukung dan pembantah, research gaps, serta instruksi verifikasi produk. Jangan memasukkan kesimpulan kualitas atau rekomendasi pembelian produk target.
 
 2. **PACKAGE B — CEKDULU MULTIMODE INPUT PACKAGE**  
    Paket skenario sintetis yang dapat dipindahkan ke form CekDulu. Buat satu paket per persona dan hanya mode yang relevan. Bila kedua mode memang berguna, sediakan dua payload terpisah: Product Discovery (kategori/fungsi, tanpa URL listing) dan Product Research (URL persis dari Manifest). Jangan mengirim payload sintetis sebagai permintaan pelanggan sungguhan.
@@ -1573,7 +1573,7 @@ Hasilkan satu blok Markdown mandiri dengan struktur berikut. Isi setiap bagian m
 - Scope limitations:
 
 ## 2. Research Boundary
-This package describes category-level user problems, needs, experiences, workarounds, and solution criteria. It does not validate the target product's quality, performance, safety, durability, compatibility, or purchase suitability. Master Prompt 4.1.x must verify all product-specific claims independently.
+This package describes category-level user problems, needs, experiences, workarounds, and solution criteria. It does not validate the target product's quality, performance, safety, durability, compatibility, or purchase suitability. Master Prompt 4.2 must verify all product-specific claims independently.
 
 ## 3. Executive Need & Problem Findings
 [Prioritaskan temuan yang paling relevan terhadap fungsi/kategori dan konteks target. Untuk setiap temuan, tulis status: evidence-backed, limited, hypothesis, atau unknown.]
@@ -1626,7 +1626,7 @@ This package describes category-level user problems, needs, experiences, workaro
 - Scope and heuristic limitations:
 This is not a product-quality score, SKU sales forecast, buyer-fit verdict, or purchase recommendation.
 
-## 16. Handoff Instructions to Master Prompt 4.1.x
+## 16. Handoff Instructions to Master Prompt 4.2
 1. Treat this package as context for user needs, not product evidence.
 2. Independently verify target product identity, specifications, claims, performance, safety, and user experiences.
 3. Do not treat category-level problems as target-product defects.
