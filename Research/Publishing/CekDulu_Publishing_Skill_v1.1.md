@@ -1,4 +1,4 @@
-# CEKDULU PUBLISHING SKILL v1.1
+# CEKDULU PUBLISHING SKILL v1.2
 
 **Folder:** `Research/Publishing/`  
 **Role:** Evidence-based editorial publishing layer  
@@ -344,17 +344,7 @@ Draft status ini adalah status editorial internal, bukan enum publication_status
 - NotebookLM prompt internal v1.6 menghasilkan JSON Schema v1.2. Selalu baca `synthesis_prompt_version` dan konteks dari artefak aktual.
 - CDC tetap v1.3. Publishing tidak mengubah schema, enum, stable artifact_type, atau upstream IDs.
 
-## 8. VERSIONING AND CHANGE CONTROL
-
-- Skill v1.1 menyelaraskan tahap editorial dengan Master Prompt 4.2, APD 2.3, dan NotebookLM Prompt 1.6 serta menambahkan guardrail synthetic scenario.
-- Skill ini mengonsumsi JSON Schema v1.2 dan sidecar/handoff yang relevan; tidak mengubah schema, CDC, Master Prompt, APD, atau NotebookLM prompt.
-- Perubahan pada field identitas, enum, provenance, evidence ID, dan struktur pertukaran harus mengikuti Canonical Data Contract dan tidak boleh dilakukan sepihak oleh Publishing Layer.
-- Perubahan gaya, struktur artikel, SEO packaging, atau editorial QA dapat menjadi revisi skill berikutnya selama tidak mengubah kontrak data.
-- Output Publishing Layer adalah draft editorial; publikasi WordPress tetap memerlukan persetujuan manusia.
-
-**Final operating principle:** Turn evidence into understanding. Never turn uncertainty into certainty.
-
-## 9. ROUTE-AWARE PUBLISHING PREFLIGHT — REVISION 1.2
+### 7.2 ROUTE-AWARE PUBLISHING PREFLIGHT — REVISION 1.2
 
 ### 9.1 Real Product Discovery handoff
 
@@ -375,3 +365,13 @@ APD v2.3 remains optional. For real Product Discovery, APD input must preserve t
 ### 9.4 Final publishing gate
 
 Confirm route, context mode, selection event (where applicable), Manifest-to-dossier identity match, NotebookLM schema v1.2 validity, APD gate, provenance, and human approval. Keep real-buyer and synthetic contexts separate. A missing optional SidePanel review export/audit does not imply the stage was completed or that research is invalid; record its actual status.
+
+## 8. VERSIONING AND CHANGE CONTROL
+
+- Skill v1.2 menyelaraskan tahap editorial dengan Master Prompt 4.2, APD 2.3, dan NotebookLM Prompt 1.6 serta menambahkan guardrail synthetic scenario.
+- Skill ini mengonsumsi JSON Schema v1.2 dan sidecar/handoff yang relevan; tidak mengubah schema, CDC, Master Prompt, APD, atau NotebookLM prompt.
+- Perubahan pada field identitas, enum, provenance, evidence ID, dan struktur pertukaran harus mengikuti Canonical Data Contract dan tidak boleh dilakukan sepihak oleh Publishing Layer.
+- Perubahan gaya, struktur artikel, SEO packaging, atau editorial QA dapat menjadi revisi skill berikutnya selama tidak mengubah kontrak data.
+- Output Publishing Layer adalah draft editorial; publikasi WordPress tetap memerlukan persetujuan manusia.
+
+**Final operating principle:** Turn evidence into understanding. Never turn uncertainty into certainty.
