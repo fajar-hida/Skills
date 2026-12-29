@@ -590,6 +590,16 @@ Buyer-Need-Based Product Discovery adalah jalur awal untuk pengguna yang mengeta
 
 Pada mode `PRODUCT_DISCOVERY`, product text/category adalah kebutuhan atau fungsi yang dicari dan Product URL memang belum tersedia. Jangan mengarang URL atau mengisi identitas produk utama dari kandidat yang belum dipilih. WA Brief tetap buyer context, bukan evidence produk.
 
+### Synthetic Package B Product Discovery adapter
+
+Jika input BNBPD berasal dari satu Field Reality Package B persona dengan mode Product Discovery:
+- pertahankan `request_id: null`, `synthetic_scenario_id`, `persona_id`, `persona_status`, `synthetic_scenario_notice`, `evidence_basis`, `field_provenance`, dan local IDs;
+- catat provenance sebagai `FIELD_REALITY_SYNTHETIC_SCENARIO`, bukan real WA Brief;
+- tandai candidate fit sebagai scenario fit, bukan buyer fit aktual;
+- jangan gabungkan dengan WA Brief pelanggan nyata;
+- setelah selection event, simpan relasi `candidate_id` → selected listing → Product Manifest sebagai referensi/sidecar; jangan membuat Product URL di persona asli;
+- jangan menulis kandidat ke `product_identity` sebelum listing terpilih memiliki Product Manifest dan riset Master Prompt 4.2 yang cocok.
+
 ## K. Field Reality & Buyer Needs Research v1.4 adapter (legacy file path v1.2)
 
 ### Artifact separation and evidence
