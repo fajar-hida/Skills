@@ -214,7 +214,7 @@ Masukkan item hanya jika relevan dengan kategori dan sumber. Jangan menyajikan d
 - Jika bukti pembanding tidak seimbang, nyatakan asimetri tersebut.
 - Jika APD tidak dijalankan, jangan membuat tabel alternatif dari dugaan atau ingatan model. Bila penting bagi pembaca, tulis bahwa evaluasi alternatif khusus tidak dilakukan dalam riset ini.
 
-## 8.2 Synthetic personas: editorial restrictions
+### 8.2 Synthetic personas: editorial restrictions
 
 Synthetic personas dari Field Reality Package B bukan peserta riset, pelanggan, pembeli, responden survei, narasumber wawancara, atau sumber testimoni.
 
@@ -377,6 +377,6 @@ Lebih baik:
 
 ---
 
-## 14. VERSION 1.1 — PIPELINE ALIGNMENT
+## 16. VERSION 1.1 — PIPELINE ALIGNMENT
 
 Pedoman v1.1 selaras dengan Master Prompt 4.2, Alternative Product Discovery v2.3, NotebookLM Synthesis Prompt 1.6 / JSON Schema 1.2, dan Canonical Data Contract v1.3. Pembaruan menambahkan aturan editorial terpisah untuk real-buyer context, synthetic scenario, dan simulated APD. Tidak ada klaim pembeli, testimoni, atau purchase intent yang boleh berasal dari persona sintetis.
