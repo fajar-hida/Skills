@@ -56,8 +56,8 @@ Baca file JSON secara menyeluruh. Jika JSON disertai Caption dan Alt Text, pisah
 Validasi minimal:
 
 - Objek meta tersedia.
-- Array slides tersedia dan tidak kosong.
-- meta.jumlah_slide sama dengan jumlah objek slides.
+- Periksa `meta.editorial_status` terlebih dahulu. Jika nilainya `BLOCKED`, pastikan `slides` kosong, baca `meta.blockers`, lalu hentikan produksi artboard; jangan menganggap array kosong sebagai kesalahan format.
+- Untuk status `READY` atau `READY_WITH_OMISSIONS`, array slides harus tersedia dan tidak kosong, serta `meta.jumlah_slide` sama dengan jumlah objek slides.
 - Nomor slide berurutan dari 1 sampai N.
 - meta.rasio bernilai 4:5 dan meta.ukuran bernilai 1080x1350, kecuali pengguna secara eksplisit meminta konversi.
 - Tepat satu slide memiliki mode_visual foto_asli.
@@ -66,7 +66,7 @@ Validasi minimal:
 - Setiap slide memiliki headline_on_image, body_on_image, layout_type, layers, visual_prompt, artwork_directive, dan sumber_data sesuai kontrak yang tersedia.
 - layout_type tidak sama pada dua slide berurutan.
 - Meta design_tokens dan safe_zone tersedia atau dapat dibaca dari konteks storyboard.
-- Jika meta.editorial_status = BLOCKED, jangan membangun artboard final; laporkan meta.blockers.
+- Jika meta.editorial_status = BLOCKED, jangan membangun artboard final; laporkan meta.blockers dan jangan meminta renderer mengisi slide kosong.
 - Untuk storyboard v1.4.0, validasi storyboard_qa dan content_blocks. Layout terstruktur yang kekurangan blok adalah STRUCTURE MISMATCH, bukan izin untuk mengarang atau mendesain panel kosong.
 - Metadata storyboard_qa, blockers, data_gaps, dan sumber_data tidak boleh menjadi teks pada canvas.
 
