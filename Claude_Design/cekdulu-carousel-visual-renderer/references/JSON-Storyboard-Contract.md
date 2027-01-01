@@ -11,7 +11,7 @@ Jangan meminta pengguna membuat JSON baru bila output Carousel Skill yang lengka
 1. Isi JSON adalah sumber kebenaran untuk seluruh keputusan editorial dan urutan slide.
 2. Instruksi revisi terbaru dari pengguna dapat mengubah desain atau konten hanya pada bagian yang secara eksplisit diminta.
 3. Aset foto asli dan logo harus berasal dari file yang benar-benar diberikan pengguna.
-4. Ketika data tidak tersedia, pertahankan [ISI DATA] atau placeholder. Jangan melengkapi dari asumsi.
+4. Ketika data tidak tersedia, jangan melengkapi dari asumsi. Penanda internal `[ISI DATA]` dan `[KONFLIK DATA]` tidak boleh tampil pada artwork publik; ikuti aturan Data Gap pada dokumen ini.
 5. Jangan menampilkan metadata internal ke dalam artwork.
 
 ## Struktur Tingkat Atas
@@ -82,6 +82,8 @@ Lakukan pemeriksaan berikut sebelum membangun canvas:
 - Swipe trigger pada slide terakhir harus null.
 - Slide foto_asli harus mencantumkan kebutuhan area foto di foto_asli_slot/layers.
 - Caption dan Alt Text tidak boleh dianggap bagian dari array slides.
+- Untuk `raster_bg_plus_html_text`, pastikan satu raster artwork tersedia untuk setiap slide ai_penuh sebelum status final.
+- Periksa keselarasan swipe trigger dengan isi slide berikutnya dan kecocokan layout dengan jumlah/struktur konten. Tandai mismatch struktural untuk revisi storyboard; jangan mengarang isi.
 
 ## Peta Layout
 
@@ -119,7 +121,7 @@ Tampilkan CTA persis dari storyboard dengan penekanan visual secukupnya. Jangan 
 - Salin swipe_trigger jika nilainya bukan null.
 - Teks boleh dipecah menjadi beberapa baris tanpa mengubah kata, angka, tanda baca, atau urutannya.
 - Jangan memasukkan fungsi, sumber data, nama pola, metadata platform, atau data gaps sebagai teks dekoratif.
-- Pertahankan placeholder [ISI DATA] dan [KONFLIK DATA].
+- Jangan pernah merender literal `[ISI DATA]` atau `[KONFLIK DATA]` pada artwork publik. Jika penanda muncul pada headline/body/swipe trigger, hilangkan penanda beserta klausa yang tidak dapat dipastikan hanya bila sisa kalimat tetap utuh dan tidak menyesatkan. Jika tidak, hilangkan seluruh text layer yang terdampak. Bila makna inti slide bergantung pada data tersebut, tandai BLOCKED dan minta copy yang telah disetujui atau JSON yang direvisi. Jangan menciptakan kalimat pengganti yang berisi fakta baru.
 - Jangan mengubah caption atau alt text menjadi teks di artwork.
 - Jangan menambahkan logo, slogan, rating, harga, badge, watermark, atau label yang tidak ada dalam input/aset.
 
@@ -127,11 +129,18 @@ Tampilkan CTA persis dari storyboard dengan penekanan visual secukupnya. Jangan 
 
 ### svg_inline
 
-Utamakan grafis vektor, panel, garis, diagram, dan bentuk yang dapat disunting. Hindari meratakan semua teks bersama bentuk vektor ke dalam satu gambar.
+Gunakan grafis vektor hanya untuk referensi yang memang bersifat vektor datar, diagram, panel, garis, atau bentuk. Hindari ikon generik sebagai pengganti hero artwork.
 
 ### raster_bg_plus_html_text
 
-Ilustrasi atau tekstur dapat berupa layer raster terpisah. Headline, body, swipe trigger, nomor progres, dan CTA tetap berupa elemen teks/shape native yang dapat diedit. Jangan meminta image generator menulis teks.
+Artwork raster eksternal wajib tersedia satu per slide ai_penuh. Claude Design tidak memiliki model image generation, sehingga tidak dapat menghasilkan ilustrasi cat air/gouache/tekstur secara native. Impor artwork raster sebagai image layer; headline, body, swipe trigger, nomor progres, dan CTA tetap native text layers. Jangan mengganti aset raster dengan SVG/shape flat. Gunakan `references/Raster-Artwork-Workflow.md`.
+
+### Data Gap pada Copy Publik
+
+- `[ISI DATA]` dan `[KONFLIK DATA]` adalah penanda internal, bukan copy publik.
+- Jangan menampilkan penanda tersebut di artwork.
+- Hapus hanya klausa terdampak bila sisa kalimat tetap utuh, aman, dan tidak mengubah makna. Jika tidak, hilangkan text layer terkait.
+- Jika klaim/inti slide tidak dapat dipahami tanpa data yang hilang/konflik, tandai BLOCKED. Jangan mengarang kalimat pengganti atau memilih salah satu data konflik tanpa bukti.
 
 ## Penanganan Konflik
 
