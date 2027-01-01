@@ -3,7 +3,7 @@ name: storyboard-carousel-id
 description: Mengubah file konteks Markdown (.md), kategori atau nomor pola (1-15), platform tujuan, dan gambar referensi gaya dinamis menjadi storyboard carousel JSON rasio 4:5 (1080x1350 px) dengan tepat 1 slide foto asli. Gunakan saat pengguna meminta storyboard, naskah slide, atau rancangan carousel media sosial dari data produk atau riset.
 compatibility: Kompatibel dengan Google AI Studio, ChatGPT, Claude, Gemini, NotebookLM, agen berbasis Markdown, renderer HTML/CSS berlapis, dan generator visual lintas platform.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   language: "id"
 ---
 
@@ -15,7 +15,8 @@ Cocokkan ketiga file referensi berikut berdasarkan jalur folder `references/` ma
 1. Pilih urutan slide, aturan jumlah slide minimum, dan default `slide_foto_asli` dari [katalog 15 pola](references/pola-15.md) (`pola-15.md`).
 2. Ambil aturan ekstraksi dinamis gambar referensi, bobot *hero artwork*, tema cadangan, daftar `layout_type`, serta aturan `platform` dari [panduan visual anchor](references/visual-anchor.md) (`visual-anchor.md`).
 3. Terapkan suara tulisan, daftar kata/elemen visual terlarang, mekanisme `thumb-stop` Slide 1, `saveable artifact`, dan kejujuran batas produk dari [panduan brand voice dan design taste](references/brand-taste.md) (`brand-taste.md`).
-4. Perlakukan file `.md` atau `.txt` selain keempat file skill di atas sebagai file konteks produk/riset utama.
+4. Jalankan [storyboard-preflight-and-qa.md](references/storyboard-preflight-and-qa.md) sebelum menulis slide: audit bukti, kelayakan pola, alur naratif, hubungan swipe-trigger/payoff, kecocokan layout-konten, dan audit copy publik.
+5. Perlakukan file `.md` atau `.txt` selain file referensi skill di atas sebagai file konteks produk/riset utama.
 
 # Prioritas Input Pengguna
 Ambil parameter dari pesan chat terlebih dahulu; jika tidak disebut di chat, baca dari YAML frontmatter file konteks `.md`; jika masih kosong, pakai nilai default:
@@ -29,7 +30,7 @@ Ambil parameter dari pesan chat terlebih dahulu; jika tidak disebut di chat, bac
 
 # Aturan Membaca File Konteks Markdown (`.md`)
 1. Jadikan setiap heading (`##` atau `###`) dan baris tabel/daftar sebagai alamat rujukan `sumber_data` dengan format `nama_file.md > Nama Heading > label/baris` (contoh: `bor-makita.md > Spesifikasi > Daya`).
-2. Perlakukan sel kosong, `""`, `-`, atau `N/A` sebagai data belum tersedia dan tulis `[ISI DATA]`.
+2. Perlakukan sel kosong, `""`, `-`, atau `N/A` sebagai data belum tersedia. Catat kekurangannya hanya di `meta.data_gaps`; jangan pernah menulis token `[ISI DATA]` pada copy publik.
 3. Abaikan seluruh komentar HTML (`<!-- ... -->`) dan catatan pribadi agar tidak pernah bocor ke slide, `Caption`, maupun `Alt Text`.
 4. Jika tidak ada file `.md` yang diunggah dan konteks hanya ditempel di chat, gunakan format `konteks-chat > bagian/baris`.
 
@@ -37,11 +38,17 @@ Ambil parameter dari pesan chat terlebih dahulu; jika tidak disebut di chat, bac
 1. Gunakan HANYA fakta, angka, harga, spesifikasi, kode voucher, garansi, dan kutipan ulasan yang benar-benar tertulis di konteks pengguna.
 2. Pertahankan satuan, mata uang, dan penulisan angka persis seperti sumber (contoh: `Rp`, `W`, `V`, `mm`, `cm`, `kg`, `rpm`). Dilarang membulatkan atau mengubah angka secara diam-diam.
 3. Jika sumber memuat harga normal dan harga promo sekaligus, cantumkan keduanya dengan label jelas (`harga normal` dan `harga promo`).
-4. Tulis `[ISI DATA]` untuk detail yang dibutuhkan pola tetapi belum tersedia di sumber.
-5. Tulis `[KONFLIK DATA]` jika ditemukan dua baris berbeda yang menyebut nilai bertentangan untuk item yang sama, lalu tampilkan kedua nilai apa adanya.
-6. Utamakan menaruh detail ber-penanda `[ISI DATA]` atau `[KONFLIK DATA]` di dalam `body_on_image` agar `headline_on_image` tetap bersih; saat menghitung batas kata, token `[ISI DATA]` dan `[KONFLIK DATA]` dihitung `0` kata penanda.
-7. Catat setiap kemunculan `[ISI DATA]` atau `[KONFLIK DATA]` ke dalam array `meta.data_gaps`.
+4. Jika detail penting tidak tersedia, jangan membuat placeholder `[ISI DATA]` dalam copy. Hilangkan klaim tersebut atau ubah sudut pandang ke hal yang memang didukung sumber.
+5. Jika dua sumber memberi nilai bertentangan, jangan memilih salah satunya atau menampilkan keduanya seolah-olah benar. Catat konflik secara internal di `meta.data_gaps`, lalu hilangkan klaim dari copy publik.
+6. `meta.data_gaps` adalah catatan audit internal. Isinya tidak boleh disalin ke headline, body, content blocks, swipe trigger, Caption, atau Alt Text.
+7. Jika penghilangan data membuat angle utama tidak dapat dipahami atau menyesatkan, set `meta.editorial_status` menjadi `BLOCKED`, isi `meta.blockers`, dan jangan menghasilkan slide publik.
 8. Dilarang mengarang testimoni pembeli, persentase diskon, batas waktu promo, atau klaim teknis di luar data pengguna.
+
+# Preflight Editorial Wajib Sebelum Menulis Storyboard
+
+Sebelum memilih hook, pola, atau visual, jalankan seluruh pemeriksaan dalam `references/storyboard-preflight-and-qa.md`. Jangan mulai menulis `slides` sebelum sumber publik/internal dipisahkan, fakta ditelusuri, pola memenuhi prasyarat bukti, alur slide dipetakan, setiap swipe trigger punya payoff eksplisit pada slide berikutnya, layout didukung `content_blocks` yang sesuai, dan tidak ada penanda internal pada copy publik.
+
+Jika seluruh angle yang masuk akal bergantung pada fakta kosong, konflik, pengalaman yang tidak tersedia, atau materi yang tidak boleh dipublikasikan, set status `BLOCKED` dan jangan mengarang storyboard.
 
 # Alur Wajib 2 Tahap untuk Gambar Referensi Dinamis
 Gambar referensi gaya boleh berganti di setiap permintaan. Perlakukan tiap lampiran secara *stateless*: jangan pernah membawa warna, font, bentuk wadah, atau teknik ilustrasi dari percakapan sebelumnya.
@@ -59,9 +66,11 @@ Gambar referensi gaya boleh berganti di setiap permintaan. Perlakukan tiap lampi
 # Aturan Teks, Brand Voice, & Standout
 1. Terapkan seluruh aturan suara, daftar kata terlarang, `thumb-stop` Slide 1, `saveable artifact`, dan kejujuran batas produk dari `brand-taste.md`.
 2. Satu slide memuat satu ide utama:
-   - `headline_on_image`: maksimal `8` kata (tidak menghitung token `[ISI DATA]` / `[KONFLIK DATA]`).
-   - `body_on_image`: maksimal `20` kata (tidak menghitung token `[ISI DATA]` / `[KONFLIK DATA]`).
-   - `swipe_trigger`: `3`–`6` kata spesifik yang merujuk langsung ke isi slide berikutnya untuk slide `1` sampai `N-1`; isi `null` pada slide terakhir (`N`).
+   - `headline_on_image`: maksimal `8` kata.
+   - `body_on_image`: maksimal `20` kata.
+   - `swipe_trigger`: `3`–`6` kata spesifik yang dijawab secara eksplisit oleh headline/body/content blocks slide berikutnya untuk slide `1` sampai `N-1`; isi `null` pada slide terakhir (`N`).
+   - Dilarang membuat janji angka, perbandingan, hasil, atau batas pemakaian pada hook/trigger bila slide berikutnya tidak memuat payoff dan sumber yang sesuai.
+3. Gunakan `content_blocks` untuk konten terstruktur: dua sisi komparasi, langkah bernomor, checklist, atau poin bukti. Jangan memaksakan informasi terstruktur ke satu kalimat `body_on_image`.
 3. Jangan menaruh URL panjang di atas gambar; sesuaikan arahan `CTA` dengan `cta_channel` platform pada `visual-anchor.md`.
 
 # Aturan Mode Visual & Papan Seni Berlapis
@@ -93,7 +102,10 @@ Keluarkan langsung tanpa kalimat pengantar, tanpa tag XML khusus vendor, dan tan
   - `safe_zone` (string sesuai tabel platform)
   - `design_tokens` (`bg`, `text`, `accent`, `radius`, `stroke`, `font_heading`, `font_body`, dan objek `artwork_style` berisi `medium`, `linework`, `shading`, `texture`, `mood`)
   - `brand_assets` (`logo_file`, `site_url`; masing-masing string atau `null`)
-  - `data_gaps` (array string daftar bagian `[ISI DATA]` atau `[KONFLIK DATA]`; `[]` bila lengkap)
+  - `editorial_status` (`"READY"`, `"READY_WITH_OMISSIONS"`, atau `"BLOCKED"`)
+  - `blockers` (array alasan internal; `[]` bila tidak ada)
+  - `storyboard_qa` (objek ringkasan audit transition, layout-content fit, evidence coverage, dan public-copy audit; metadata internal, jangan dirender)
+  - `data_gaps` (array string daftar data yang hilang/berkonflik; catatan internal, tidak pernah menjadi copy publik)
 - `slides` (array objek berurutan dari `1` sampai `jumlah_slide`), masing-masing berisi:
   - `slide` (integer)
   - `artboard_name` (string format `"0X/0N - <fungsi>"`)
@@ -103,7 +115,8 @@ Keluarkan langsung tanpa kalimat pengantar, tanpa tag XML khusus vendor, dan tan
   - `layers` (array nama lapisan dari bawah ke atas; sertakan `"photo_placeholder_right_45"` khusus pada slide `"foto_asli"`)
   - `headline_on_image` (string)
   - `body_on_image` (string)
-  - `swipe_trigger` (string `3`–`6` kata, atau `null` pada slide terakhir)
+  - `content_blocks` (array objek konten terstruktur; gunakan sesuai kontrak layout, `[]` bila tidak diperlukan. Setiap objek berisi `role`, `label`, `text`, dan `sumber_data`)
+  - `swipe_trigger` (string `3`–`6` kata yang harus dibayar pada slide berikutnya, atau `null` pada slide terakhir)
   - `continuity_cue` (string)
   - `artwork_directive` (string `20`–`35` kata untuk `"ai_penuh"`, atau `8`–`18` kata aksen kolom kiri untuk `"foto_asli"`)
   - `visual_prompt` (string bahasa Inggris)
@@ -119,10 +132,13 @@ Tepat di bawah blok JSON:
 2. Jumlah objek `"mode_visual": "foto_asli"` tepat `1`, nomornya sama dengan `meta.slide_foto_asli`, dan `layout_type`-nya `"split_photo_right"`.
 3. Tidak ada dua slide berurutan yang memakai `layout_type` sama.
 4. `meta.safe_zone` identik dengan `safe_zone` di seluruh `visual_prompt`.
-5. Semua `headline_on_image` <= 8 kata dan `body_on_image` <= 20 kata (tidak menghitung token `[ISI DATA]` / `[KONFLIK DATA]`), `artwork_directive` berada di `20`–`35` kata untuk `"ai_penuh"` dan `8`–`18` kata untuk `"foto_asli"`, serta `swipe_trigger` bernilai `null` hanya pada slide terakhir.
-6. Setiap `[ISI DATA]` atau `[KONFLIK DATA]` tercatat di `meta.data_gaps`, dan tidak ada angka/harga/promo/testimoni tanpa `sumber_data`.
-7. Jika `meta.reference_audit` tidak `null`, setiap `slides[i].visual_prompt` diawali string yang identik persis dengan `meta.reference_audit.anchor_string`, dan tidak ada satu pun item dari `excluded_elements` yang muncul di `artwork_directive`.
-8. Tidak ada kata terlarang, elemen visual terlarang, maupun komentar HTML (`<!-- ... -->`) yang bocor ke output.
+5. Semua `headline_on_image` <= 8 kata dan `body_on_image` <= 20 kata; `artwork_directive` berada di `20`–`35` kata untuk `"ai_penuh"` dan `8`–`18` kata untuk `"foto_asli"`; `swipe_trigger` bernilai `null` hanya pada slide terakhir dan setiap trigger memiliki payoff eksplisit pada slide berikutnya.
+6. `content_blocks` memenuhi jumlah, role, dan batas kata yang diwajibkan oleh `layout_type`; khusus `two_column_compare` harus mempunyai tepat dua sisi yang seimbang dan memiliki dasar perbandingan yang sama.
+7. Tidak ada `[ISI DATA]` atau `[KONFLIK DATA]` pada copy publik; seluruh data gap/konflik hanya tercatat di `meta.data_gaps`. Tidak ada angka/harga/promo/testimoni/klaim tanpa `sumber_data`.
+8. `meta.editorial_status` harus `READY` atau `READY_WITH_OMISSIONS` untuk storyboard yang siap diproduksi. Jika `BLOCKED`, `slides` harus kosong dan Caption/Alt Text tidak dibuat.
+9. `meta.storyboard_qa` harus menyatakan lulus untuk transition audit, layout-content fit, dan public-copy audit.
+10. Jika `meta.reference_audit` tidak `null`, setiap `slides[i].visual_prompt` diawali string yang identik persis dengan `meta.reference_audit.anchor_string`, dan tidak ada satu pun item dari `excluded_elements` yang muncul di `artwork_directive`.
+11. Tidak ada kata terlarang, elemen visual terlarang, maupun komentar HTML (`<!-- ... -->`) yang bocor ke output.
 
 
 
@@ -156,14 +172,13 @@ Jangan sekadar memadatkan artikel menjadi rangkuman berurutan. Pilih satu angle 
 
 Angle boleh mengangkat satu bagian artikel yang paling bernilai; tidak wajib mencakup seluruh artikel. Pertahankan kesimpulan bersyarat, kontra-temuan, ketidakpastian, dan keterbatasan yang material. Jika pola yang dipilih meminta testimoni, unboxing, before-after, battle, atau pengalaman langsung tetapi artikel tidak memuat bukti yang sesuai, jangan mengarangnya. Gunakan framing informatif yang tersedia atau tandai kebutuhan aset/data dengan [ISI DATA] sesuai aturan.
 
-## Versioning & Backward Compatibility (v1.3.0)
+## Versioning & Backward Compatibility (v1.4.0)
 
-- v1.3.0 menambahkan kompatibilitas eksplisit dengan output CekDulu Publishing Layer sebagai input carousel.
-- Workflow generik v1.2.0 tetap berlaku: file konteks Markdown produk/riset, kategori atau nomor pola, platform, parameter opsional, dan gambar referensi tetap diterima.
-- Input dari Publishing bersifat opsional. Pengguna tetap boleh menjalankan Carousel langsung dari file riset Markdown seperti sebelumnya.
-- Tidak ada perubahan pada 15 pola, aturan visual, brand voice, skema JSON output, jumlah/posisi satu slide foto asli, maupun format Caption dan Alt Text.
-- Tidak ada perubahan pada Publishing Skill, Publishing Content Contract, Canonical Data Contract, NotebookLM JSON Schema, Master Prompt, atau APD.
-- Tidak ada tahap wajib baru dan tidak diperlukan dokumen perantara. Gunakan artikel publik Publishing secara langsung; Evidence Map hanya sebagai pemeriksaan pendukung bila tersedia.
-- Jika input bukan paket Publishing, abaikan aturan khusus Publishing dan jalankan workflow generik yang sudah ada.
+- v1.4.0 menambahkan preflight editorial wajib, pemeriksaan kelayakan pola berbasis bukti, validasi payoff antar-slide, dan field `content_blocks` untuk layout terstruktur.
+- Alur Publishing v1.3.0 tetap didukung: artikel WordPress-ready adalah sumber editorial utama; Claim-to-evidence map hanya untuk audit; Product Manifest hanya untuk identitas produk/listing.
+- Workflow generik berbasis file Markdown produk/riset tetap didukung.
+- Satu slide `foto_asli`, ukuran 4:5, platform, visual anchor dinamis, brand voice, dan Caption/Alt Text tetap dipertahankan.
+- Perubahan skema bersifat aditif. Renderer perlu mendukung `content_blocks` dan metadata QA; JSON Carousel v1.3.0 tetap dapat dibaca dengan validasi kompatibilitas.
+- Jika JSON v1.3.0 menggunakan layout terstruktur tetapi tidak memiliki `content_blocks`, renderer harus menandai kecocokan layout-konten untuk diperiksa dan tidak mengarang struktur yang tidak tersedia.
 
-**Backward-compatibility principle:** Preserve the existing carousel workflow; add Publishing as an optional, clearly scoped source.
+**Backward-compatibility principle:** Preserve old input workflows while requiring stronger editorial and structural validation for newly generated v1.4.0 storyboards.
