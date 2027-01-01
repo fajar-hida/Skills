@@ -8,7 +8,7 @@ Checklist ini dipakai setelah artboard disusun pada canvas. Tujuannya memastikan
 
 - Jumlah artboard sama dengan jumlah slide di JSON.
 - Urutan artboard benar.
-- Headline, body, dan swipe trigger sama persis dengan storyboard.
+- Headline, body, dan swipe trigger sama dengan storyboard, kecuali text layer/klausa yang wajib dihilangkan menurut aturan Data Gap agar penanda internal tidak tampil.
 - Tidak ada angka, harga, klaim, diskon, rating, testimoni, atau kutipan baru.
 - Literal `[ISI DATA]` dan `[KONFLIK DATA]` tidak boleh muncul pada artwork publik. Jangan mengarang penggantinya; hilangkan klausa/text layer yang terdampak bila aman, atau blokir slide bila maknanya bergantung pada data tersebut.
 - CTA mengikuti storyboard dan platform.
@@ -86,7 +86,7 @@ Jangan menyebut PASS bila slide foto asli masih placeholder, artwork raster waji
 5. Periksa apakah ekspor menghasilkan semua artboard. Jika hanya satu artboard yang terpilih, ekspor artboard yang tersisa sesuai kontrol yang tersedia.
 6. Periksa hasil ekspor pada ukuran aktual, terutama teks kecil, margin, crop, dan foto asli.
 7. Jika ada gambar referensi, cocokkan sekali lagi artwork raster hasil ekspor dengan referensi. Pastikan tidak ada pergeseran medium/tekstur akibat proses ekspor.
-7. Simpan Caption dan Alt Text sebagai metadata/copy pendamping, jangan menempelkannya ke gambar kecuali diminta.
+8. Simpan Caption dan Alt Text sebagai metadata/copy pendamping, jangan menempelkannya ke gambar kecuali diminta.
 
 Pilihan HTML atau ZIP dapat digunakan bila tersedia dan sesuai kebutuhan, tetapi jangan mengasumsikan bahwa semua target pada meta.export_targets tersedia pada setiap permukaan Claude Design.
 
