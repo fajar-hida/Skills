@@ -74,7 +74,7 @@ Gunakan panduan lengkap dalam references/JSON-Storyboard-Contract.md.
 - Jangan memperbaiki fakta, angka, harga, testimoni, atau klaim secara diam-diam.
 - Jika kesalahan hanya kosmetik atau sintaks yang jelas, lakukan koreksi teknis tanpa mengubah nilai konten dan catat koreksi tersebut.
 - Jika ada konflik struktur yang dapat mengubah storyboard, tampilkan masalah dan minta keputusan pengguna sebelum mengubah struktur.
-- Jika ada data gap, pertahankan penanda [ISI DATA] atau [KONFLIK DATA]. Jangan menutupinya dengan teks rekaan.
+- Jika data gap muncul pada copy yang akan tampil, jangan merender literal penanda [ISI DATA] atau [KONFLIK DATA]. Ikuti aturan Data Gap pada JSON-Storyboard-Contract.md: hilangkan hanya klausa yang aman dihilangkan; jika inti slide bergantung pada data itu, tandai BLOCKED. Jangan mengarang pengganti.
 - Jika foto asli belum tersedia, tetap buat area placeholder yang jelas pada slide foto_asli dan tandai aset tersebut belum tersedia. Jangan menggantinya dengan gambar sintetis.
 
 ## Tahap 2 — Audit Aset
@@ -224,7 +224,7 @@ Pemeriksaan minimum:
 1. Jumlah artboard tepat sama dengan meta.jumlah_slide.
 2. Urutan artboard sama dengan urutan slides pada JSON.
 3. Rasio dan ukuran semua artboard benar.
-4. Copy headline, body, dan swipe trigger sama dengan JSON.
+4. Copy headline, body, dan swipe trigger sama dengan JSON, kecuali klausa/text layer yang wajib dihilangkan menurut aturan Data Gap agar penanda internal tidak tampil pada artwork publik.
 5. Tepat satu slide foto_asli, dengan foto asli atau placeholder yang ditandai.
 6. Tidak ada foto sintetis yang disamarkan sebagai foto asli.
 7. Warna, font, radius, stroke, dan artwork style konsisten.
@@ -233,8 +233,8 @@ Pemeriksaan minimum:
 10. Untuk `raster_bg_plus_html_text`, setiap slide ai_penuh menggunakan artwork raster eksternal yang benar-benar sesuai dengan referensi; tidak ada pengganti SVG/ikon/shape flat.
 11. Pemeriksaan style fidelity dilakukan secara visual dengan membandingkan hasil render dan gambar referensi, bukan hanya dengan memeriksa kode, token, atau ukuran layer.
 12. Tidak ada elemen visual terlarang.
-11. Tidak ada sumber internal, evidence ID, source ID, request ID, catatan QA, data pribadi, atau catatan operasional yang bocor ke kanvas.
-13. Caption dan Alt Text tidak ditempel di dalam slide, kecuali pengguna secara eksplisit meminta format lain.
+13. Tidak ada sumber internal, evidence ID, source ID, request ID, catatan QA, data pribadi, atau catatan operasional yang bocor ke kanvas.
+14. Caption dan Alt Text tidak ditempel di dalam slide, kecuali pengguna secara eksplisit meminta format lain.
 
 Jika ada masalah, perbaiki dahulu pada canvas. Jika belum bisa diperbaiki, laporkan secara spesifik; jangan menyebut desain lolos QA. QA berbasis kode/ukuran/posisi saja tidak cukup untuk PASS. Jika hasil render tidak dapat dilihat atau dibandingkan secara visual, status wajib `VISUAL QA NOT VERIFIED`.
 
