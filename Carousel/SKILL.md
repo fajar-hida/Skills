@@ -11,7 +11,7 @@ metadata:
 Susun storyboard carousel berbahasa Indonesia yang patuh penuh pada file konteks `.md` pengguna, ringkas saat dipindai di layar ponsel, punya suara tulisan dan selera desain non-generik, sesuai margin platform tujuan, dan langsung siap dirender menjadi papan seni berlapis (`1080x1350`) maupun gambar per slide ukuran penuh (`4:5`).
 
 # Pemuatan Referensi Lintas Platform (Folder, Lampiran Datar, & Satu Kotak Teks)
-Cocokkan ketiga file referensi berikut berdasarkan jalur folder `references/` maupun nama file dasarnya (`pola-15.md`, `visual-anchor.md`, `brand-taste.md`) atau heading utamanya bila ditempel dalam satu kotak teks:
+Cocokkan file referensi berikut berdasarkan jalur folder `references/` maupun nama file dasarnya (`pola-15.md`, `visual-anchor.md`, `brand-taste.md`) atau heading utamanya bila ditempel dalam satu kotak teks:
 1. Pilih urutan slide, aturan jumlah slide minimum, dan default `slide_foto_asli` dari [katalog 15 pola](references/pola-15.md) (`pola-15.md`).
 2. Ambil aturan ekstraksi dinamis gambar referensi, bobot *hero artwork*, tema cadangan, daftar `layout_type`, serta aturan `platform` dari [panduan visual anchor](references/visual-anchor.md) (`visual-anchor.md`).
 3. Terapkan suara tulisan, daftar kata/elemen visual terlarang, mekanisme `thumb-stop` Slide 1, `saveable artifact`, dan kejujuran batas produk dari [panduan brand voice dan design taste](references/brand-taste.md) (`brand-taste.md`).
@@ -71,7 +71,7 @@ Gambar referensi gaya boleh berganti di setiap permintaan. Perlakukan tiap lampi
    - `swipe_trigger`: `3`–`6` kata spesifik yang dijawab secara eksplisit oleh headline/body/content blocks slide berikutnya untuk slide `1` sampai `N-1`; isi `null` pada slide terakhir (`N`).
    - Dilarang membuat janji angka, perbandingan, hasil, atau batas pemakaian pada hook/trigger bila slide berikutnya tidak memuat payoff dan sumber yang sesuai.
 3. Gunakan `content_blocks` untuk konten terstruktur: dua sisi komparasi, langkah bernomor, checklist, atau poin bukti. Jangan memaksakan informasi terstruktur ke satu kalimat `body_on_image`.
-3. Jangan menaruh URL panjang di atas gambar; sesuaikan arahan `CTA` dengan `cta_channel` platform pada `visual-anchor.md`.
+4. Jangan menaruh URL panjang di atas gambar; sesuaikan arahan `CTA` dengan `cta_channel` platform pada `visual-anchor.md`.
 
 # Aturan Mode Visual & Papan Seni Berlapis
 1. Jangan pernah menukar peran gambar referensi gaya dengan foto produk asli. Kuota slot foto produk asli tetap tepat **1 slide** (`"mode_visual": "foto_asli"`) sesuai `meta.slide_foto_asli`, dan wajib memakai `"layout_type": "split_photo_right"`.
@@ -81,7 +81,7 @@ Gambar referensi gaya boleh berganti di setiap permintaan. Perlakukan tiap lampi
 5. Saat merender ke generator gambar piksel, hasilkan `1` slide ukuran penuh (`4:5`) per pemanggilan—bukan grid gabungan banyak slide—agar detail ilustrasi dan keterbacaan huruf tetap terjaga.
 
 # Format Output Wajib (Universal Tanpa Sintaks Vendor)
-Keluarkan langsung tanpa kalimat pengantar, tanpa tag XML khusus vendor, dan tanpa nomor sitasi kurung siku di dalam JSON: tepat **1 blok kode JSON murni** (` ```json ... ``` `), diikuti hanya `**Caption:**` dan `**Alt Text:**`:
+Keluaran normal: tepat **1 blok kode JSON murni** (` ```json ... ``` `), diikuti hanya `**Caption:**` dan `**Alt Text:**`. Jika `meta.editorial_status = "BLOCKED"`, keluarkan JSON diagnostik minimal dengan `meta.file_konteks`, `meta.editorial_status`, `meta.blockers`, `meta.data_gaps`, `meta.storyboard_qa`, dan `slides: []`; jangan buat Caption atau Alt Text publik. Jangan menulis kalimat pengantar di luar format hasil. Untuk status READY/READY_WITH_OMISSIONS gunakan skema lengkap berikut:
 - `meta`:
   - `file_konteks` (string nama file `.md`, atau `"konteks-chat"`)
   - `platform` (`"facebook_pro"`, `"instagram"`, `"tiktok"`, atau `"lintas_platform"`)
@@ -135,8 +135,8 @@ Tepat di bawah blok JSON:
 5. Semua `headline_on_image` <= 8 kata dan `body_on_image` <= 20 kata; `artwork_directive` berada di `20`–`35` kata untuk `"ai_penuh"` dan `8`–`18` kata untuk `"foto_asli"`; `swipe_trigger` bernilai `null` hanya pada slide terakhir dan setiap trigger memiliki payoff eksplisit pada slide berikutnya.
 6. `content_blocks` memenuhi jumlah, role, dan batas kata yang diwajibkan oleh `layout_type`; khusus `two_column_compare` harus mempunyai tepat dua sisi yang seimbang dan memiliki dasar perbandingan yang sama.
 7. Tidak ada `[ISI DATA]` atau `[KONFLIK DATA]` pada copy publik; seluruh data gap/konflik hanya tercatat di `meta.data_gaps`. Tidak ada angka/harga/promo/testimoni/klaim tanpa `sumber_data`.
-8. `meta.editorial_status` harus `READY` atau `READY_WITH_OMISSIONS` untuk storyboard yang siap diproduksi. Jika `BLOCKED`, `slides` harus kosong dan Caption/Alt Text tidak dibuat.
-9. `meta.storyboard_qa` harus menyatakan lulus untuk transition audit, layout-content fit, dan public-copy audit.
+8. Untuk storyboard siap produksi, `meta.editorial_status` harus `READY` atau `READY_WITH_OMISSIONS`. Jika `BLOCKED`, `slides` harus kosong dan Caption/Alt Text tidak dibuat.
+9. Untuk status READY/READY_WITH_OMISSIONS, `meta.storyboard_qa` harus menyatakan lulus untuk transition audit, layout-content fit, dan public-copy audit. Untuk BLOCKED, isi alasan kegagalan dan jangan menulis status PASS.
 10. Jika `meta.reference_audit` tidak `null`, setiap `slides[i].visual_prompt` diawali string yang identik persis dengan `meta.reference_audit.anchor_string`, dan tidak ada satu pun item dari `excluded_elements` yang muncul di `artwork_directive`.
 11. Tidak ada kata terlarang, elemen visual terlarang, maupun komentar HTML (`<!-- ... -->`) yang bocor ke output.
 
@@ -170,7 +170,7 @@ Jangan sekadar memadatkan artikel menjadi rangkuman berurutan. Pilih satu angle 
 - **Storytelling:** susun alur penemuan masalah, proses memahami pilihan, dan keputusan berdasarkan isi artikel. Jangan menciptakan pengalaman pribadi, adegan pemakaian, dialog, atau sudut pandang "aku sudah mencoba" jika tidak ada pengalaman nyata di sumber.
 - **Promosi & Review:** tampilkan evaluasi produk, manfaat yang didukung, kekurangan, trade-off, buyer fit, dan hal yang perlu diperiksa sebelum membeli. Jangan mengubahnya menjadi hard selling yang menghilangkan batas produk.
 
-Angle boleh mengangkat satu bagian artikel yang paling bernilai; tidak wajib mencakup seluruh artikel. Pertahankan kesimpulan bersyarat, kontra-temuan, ketidakpastian, dan keterbatasan yang material. Jika pola yang dipilih meminta testimoni, unboxing, before-after, battle, atau pengalaman langsung tetapi artikel tidak memuat bukti yang sesuai, jangan mengarangnya. Gunakan framing informatif yang tersedia atau tandai kebutuhan aset/data dengan [ISI DATA] sesuai aturan.
+Angle boleh mengangkat satu bagian artikel yang paling bernilai; tidak wajib mencakup seluruh artikel. Pertahankan kesimpulan bersyarat, kontra-temuan, ketidakpastian, dan keterbatasan yang material. Jika pola yang dipilih meminta testimoni, unboxing, before-after, battle, atau pengalaman langsung tetapi artikel tidak memuat bukti yang sesuai, jangan mengarangnya. Pilih pola alternatif atau framing edukatif yang didukung; bila tidak ada, set status BLOCKED. Jangan gunakan placeholder [ISI DATA] dalam copy publik.
 
 ## Versioning & Backward Compatibility (v1.4.0)
 
