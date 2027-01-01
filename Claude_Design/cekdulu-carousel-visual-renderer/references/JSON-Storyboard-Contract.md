@@ -2,7 +2,7 @@
 
 ## Tujuan
 
-Dokumen ini menjelaskan cara membaca output JSON dari Carousel Skill v1.3.0 untuk produksi visual. JSON adalah kontrak storyboard universal; bukan format file impor native Claude Design.
+Dokumen ini menjelaskan cara membaca output JSON dari Carousel Skill v1.4.0 (backward-compatible with v1.3.0) untuk produksi visual. JSON adalah kontrak storyboard universal; bukan format file impor native Claude Design.
 
 Jangan meminta pengguna membuat JSON baru bila output Carousel Skill yang lengkap sudah tersedia.
 
@@ -46,7 +46,10 @@ Caption dan Alt Text berada di luar objek JSON pada output Carousel Skill. Simpa
 | safe_zone | Batas area aman platform. Terapkan konsisten. |
 | design_tokens | Palet, tipografi, bentuk, garis, dan gaya artwork. |
 | brand_assets | Nama aset yang dapat digunakan bila file aktual tersedia. |
-| data_gaps | Catatan kekurangan atau konflik data. Jangan mengubahnya menjadi klaim baru. |
+| data_gaps | Catatan kekurangan atau konflik data. Metadata internal; jangan tampilkan pada artwork. |
+| editorial_status | READY, READY_WITH_OMISSIONS, atau BLOCKED. Jangan render storyboard BLOCKED. |
+| blockers | Alasan mengapa storyboard tidak siap; metadata internal. |
+| storyboard_qa | Hasil audit editorial; jangan render sebagai teks desain. |
 
 ## Field Per Slide
 
@@ -60,7 +63,8 @@ Caption dan Alt Text berada di luar objek JSON pada output Carousel Skill. Simpa
 | layers | Urutan layer dari bawah ke atas. Ikuti selama canvas mendukung. |
 | headline_on_image | Teks utama; salin persis sebagai layer teks. |
 | body_on_image | Teks pendukung; salin persis sebagai layer teks. |
-| swipe_trigger | Teks pengarah geser; null pada slide akhir. |
+| content_blocks | Blok teks terstruktur sesuai layout. Setiap blok memiliki role, label, text, dan sumber_data. Render sebagai native editable text layers. |
+| swipe_trigger | Teks pengarah geser; harus memiliki payoff pada slide berikutnya; null pada slide akhir. |
 | continuity_cue | Petunjuk kesinambungan desain antar slide. |
 | artwork_directive | Arahan khusus objek/ilustrasi utama. |
 | visual_prompt | Arahan visual keseluruhan dan batasan teks. |
@@ -83,7 +87,10 @@ Lakukan pemeriksaan berikut sebelum membangun canvas:
 - Slide foto_asli harus mencantumkan kebutuhan area foto di foto_asli_slot/layers.
 - Caption dan Alt Text tidak boleh dianggap bagian dari array slides.
 - Untuk `raster_bg_plus_html_text`, pastikan satu raster artwork tersedia untuk setiap slide ai_penuh sebelum status final.
-- Periksa keselarasan swipe trigger dengan isi slide berikutnya dan kecocokan layout dengan jumlah/struktur konten. Tandai mismatch struktural untuk revisi storyboard; jangan mengarang isi.
+- Periksa keselarasan setiap swipe trigger dengan payoff eksplisit pada slide berikutnya. Tandai mismatch untuk revisi storyboard; jangan mengarang isi.
+- Jika editorial_status = BLOCKED, jangan bangun artboard final; tampilkan blockers.
+- Untuk storyboard v1.4.0, validasi content_blocks sesuai layout. Jika field tersebut hilang pada layout yang memerlukannya, tandai STRUCTURE MISMATCH.
+- Metadata storyboard_qa, blockers, data_gaps, dan sumber_data tidak boleh dirender sebagai teks publik.
 
 ## Peta Layout
 
@@ -93,11 +100,11 @@ Gunakan komposisi asimetris, headline kuat rata kiri, satu visual hero yang cuku
 
 ### two_column_compare
 
-Gunakan dua kolom atau dua panel yang jelas. Jaga konsistensi posisi label, visual, dan isi perbandingan. Jangan menambahkan skor pemenang jika JSON tidak menyebutkannya.
+Gunakan tepat dua content_blocks dengan role left_panel dan right_panel. Kedua kolom harus memiliki label dan teks sebanding pada kriteria yang sama. Jangan membuat kolom kosong, mengulang satu kalimat generik di satu panel, atau menambahkan skor pemenang yang tidak ada di JSON.
 
 ### numbered_steps
 
-Susun langkah sesuai urutan JSON. Angka dan arah baca harus mudah dipahami. Jangan mengubah urutan langkah.
+Gunakan 2–3 content_blocks ber-role step. Susun nomor dan arah baca menurut urutan array. Pertahankan label tindakan dan teks setiap blok; jangan menggabungkan beberapa langkah menjadi satu kalimat.
 
 ### split_photo_right
 
@@ -105,11 +112,11 @@ Hanya untuk slide foto_asli. Area teks menempati sekitar sisi kiri; sisi kanan d
 
 ### checklist_saveable
 
-Buat daftar ringkas yang dapat dibaca mandiri ketika disimpan. Jangan menambah atau mengurangi item checklist.
+Gunakan 3–5 content_blocks ber-role check_item. Buat setiap item sebagai native text layer yang dapat dibaca mandiri ketika disimpan. Jangan menambah, mengurangi, atau meringkas item.
 
 ### quote_proof
 
-Gunakan hanya kutipan atau ringkasan validasi yang benar-benar terdapat dalam copy JSON. Jangan mengarang tanda kutip, nama pengguna, avatar, tanggal, atau rating.
+Gunakan 1–3 content_blocks ber-role evidence_point. Gunakan hanya kutipan/ringkasan validasi yang terdapat dalam JSON dan memiliki sumber_data. Jangan mengarang tanda kutip, nama pengguna, avatar, tanggal, atau rating.
 
 ### closing_cta
 
@@ -150,3 +157,24 @@ Jika meta, layout, atau jumlah slide bertentangan dengan elemen slides:
 2. Sebutkan field yang bertentangan.
 3. Tanyakan keputusan pengguna hanya untuk konflik yang benar-benar menghalangi produksi.
 4. Jika masalah tidak menghalangi produksi visual, bangun desain dengan data yang valid dan tandai keterbatasannya dalam laporan.
+
+
+## Content Blocks v1.4.0
+
+Carousel Skill v1.4.0 menambahkan content_blocks agar layout terstruktur mempunyai konten yang dapat disusun, bukan hanya ilustrasi.
+
+Setiap item memiliki role, label, text, dan sumber_data. Render label dan text sebagai native editable text layers; jangan memasukkan source path atau metadata ke gambar.
+
+### Layout block count
+
+- two_column_compare: tepat 2 blok, satu left_panel dan satu right_panel.
+- numbered_steps: 2–3 blok step, nomor mengikuti urutan array.
+- checklist_saveable: 3–5 blok check_item.
+- quote_proof: 1–3 blok evidence_point.
+- Layout lain biasanya memakai array kosong, kecuali storyboard secara eksplisit membutuhkan maksimal satu supporting point.
+
+### Backward compatibility
+
+- Storyboard v1.3.0 tidak memiliki editorial_status, storyboard_qa, atau content_blocks; tetap baca field yang tersedia.
+- Untuk layout v1.3.0 yang memerlukan struktur dua kolom/langkah/checklist tetapi tidak menyediakan content_blocks, jangan mengarang konten. Laporkan mismatch dan minta storyboard v1.4.0 atau revisi layout/copy.
+- Untuk storyboard v1.4.0 dengan editorial_status BLOCKED, jangan membangun artboard final.
