@@ -14,8 +14,10 @@ Custom Skill untuk menerjemahkan output JSON Carousel Skill v1.3.0 menjadi carou
 Publishing Skill
 → Carousel Skill v1.3.0
 → JSON storyboard + Caption + Alt Text
+→ **External Raster Artwork Production** (wajib bila `artwork_renderer = raster_bg_plus_html_text`)
 → CekDulu Carousel Visual Renderer
 → Editable Design artboards
+→ Visual QA terhadap gambar referensi
 → PNG/PDF export
 → Distribusi media sosial
 
@@ -30,6 +32,7 @@ Opsional:
 - Foto asli untuk slot foto_asli.
 - Logo CekDulu dan aset merek.
 - Gambar referensi gaya.
+- File artwork raster satu per slide `ai_penuh` jika storyboard meminta `raster_bg_plus_html_text`.
 - Caption dan Alt Text.
 
 ## Cara Menggunakan
@@ -39,17 +42,24 @@ Opsional:
 3. Buka percakapan Claude dan aktifkan Design melalui Output > Design atau pilih template Design pada Artifacts.
 4. Lampirkan file JSON output Carousel Skill.
 5. Lampirkan foto asli yang akan ditempatkan pada slide yang ditentukan oleh meta.slide_foto_asli.
-6. Lampirkan logo atau aset tambahan jika tersedia.
-7. Minta Claude membangun semua artboard langsung pada canvas menggunakan skill ini.
-8. Periksa hasil visual dan status QA sebelum ekspor.
+6. Jika `artwork_renderer = raster_bg_plus_html_text`, buat satu artwork raster per slide `ai_penuh` menggunakan image generator eksternal. Lampirkan gambar referensi gaya yang sama pada setiap generasi. Panduan dan prompt tersedia di `references/Raster-Artwork-Workflow.md`.
+7. Lampirkan seluruh artwork raster tersebut, gambar referensi gaya, logo, dan aset tambahan ke Claude Design.
+8. Minta Claude membangun semua artboard langsung pada canvas menggunakan skill ini. Claude Design menyusun aset yang diimpor; ia bukan image generator.
+9. Bandingkan secara visual artwork di setiap artboard dengan gambar referensi. Pemeriksaan kode/posisi saja tidak cukup.
+10. Periksa hasil visual dan status QA sebelum ekspor.
 
 ### Contoh instruksi chat
 
 Gunakan CekDulu Carousel Visual Renderer untuk memproduksi carousel dari file JSON yang saya lampirkan. Bangun satu artboard 1080x1350 untuk setiap slide langsung pada Design canvas. Ikuti urutan, layout, design_tokens, layers, headline, body, artwork_directive, visual_prompt, dan safe_zone pada JSON. Gunakan foto asli yang saya lampirkan hanya pada slot foto_asli. Pertahankan seluruh copy dan fakta. Jangan membuat foto produk, testimoni, atau klaim baru. Setelah selesai, lakukan QA setiap artboard dan laporkan masalah yang masih ada.
 
+## Batas Kemampuan Image Generation
+
+Claude Design tidak memiliki model pembuat gambar dan tidak menghasilkan ilustrasi raster seperti image-generation tools. Jika storyboard meminta cat air, gouache, tekstur tinta, pensil warna, grain cetak, atau kolase, aset harus dibuat terlebih dahulu di image generator eksternal (misalnya alat image generation yang Anda gunakan), lalu diimpor ke Claude Design. Jangan menerima pengganti vektor datar bila referensi meminta medium bertekstur. Lihat `references/Raster-Artwork-Workflow.md`.
+
 ## Catatan Kompatibilitas
 
 - JSON dibaca sebagai spesifikasi storyboard; jangan menganggap ada fitur impor JSON khusus.
+- Claude Design menyusun layout dan layer, bukan menghasilkan artwork raster. File raster eksternal diperlukan untuk gaya ilustrasi bertekstur.
 - Produksi visual dilakukan pada canvas Design, bukan hanya dengan mengembalikan prompt atau penjelasan di chat.
 - Jika Design canvas belum aktif, pilih Output > Design atau template Design terlebih dahulu.
 - Skill tidak mengunggah otomatis hasil ke WordPress atau media sosial.
