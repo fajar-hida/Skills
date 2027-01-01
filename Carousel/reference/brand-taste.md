@@ -22,7 +22,7 @@ Dilarang memakai frasa berikut di `headline_on_image`, `body_on_image`, `swipe_t
 - **Variasi ritme antar slide:** Dilarang mengulang `layout_type` yang sama pada dua slide berurutan.
 
 ## 5. Mekanisme Standout di Tengah Video Pendek
-- **Thumb-stop Slide 1:** `headline_on_image` Slide 1 wajib menyebut masalah spesifik, selisih angka, atau batas pemakaian nyata dari file `.md` (hindari judul datar seperti `Review Bor Makita`). Tempatkan penanda `[ISI DATA]` dan `[KONFLIK DATA]` pada `body_on_image` bila memungkinkan agar judul tetap ringkas.
+- **Thumb-stop Slide 1:** `headline_on_image` Slide 1 wajib menyebut masalah spesifik, selisih angka, atau batas pemakaian nyata yang didukung file `.md` (hindari judul datar seperti `Review Bor Makita`). Jangan pernah menampilkan penanda `[ISI DATA]` atau `[KONFLIK DATA]` pada copy publik. Jika hook yang kuat bergantung pada data kosong/konflik, pilih hook lain yang didukung atau set storyboard `BLOCKED`.
 - **Open loop antar slide (`swipe_trigger`):** Isi 1 frasa spesifik `3`–`6` kata pada setiap slide `1` sampai `N-1` yang langsung merujuk ke isi slide berikutnya (contoh: `Cek penyebab utamanya ->`, `Batas dayanya di sebelah ->`). Isi `null` pada slide terakhir.
 - **Satu slide kartu contekan (`slide_saveable`):** Tetapkan 1 slide `"ai_penuh"` di paruh kedua dengan `"layout_type": "checklist_saveable"` yang tetap berguna walau di-screenshot tanpa caption.
 - **Kejujuran batas produk:** Sebut minimal 1 kondisi di mana produk kurang cocok dipakai (berdasarkan spesifikasi atau keluhan ulasan di file `.md`; tulis `[ISI DATA]` dan masukkan ke `meta.data_gaps` jika belum tersedia).
