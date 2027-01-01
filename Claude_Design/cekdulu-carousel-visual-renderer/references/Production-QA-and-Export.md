@@ -10,11 +10,21 @@ Checklist ini dipakai setelah artboard disusun pada canvas. Tujuannya memastikan
 - Urutan artboard benar.
 - Headline, body, dan swipe trigger sama persis dengan storyboard.
 - Tidak ada angka, harga, klaim, diskon, rating, testimoni, atau kutipan baru.
-- Penanda [ISI DATA] dan [KONFLIK DATA] tidak dihapus diam-diam.
+- Literal `[ISI DATA]` dan `[KONFLIK DATA]` tidak boleh muncul pada artwork publik. Jangan mengarang penggantinya; hilangkan klausa/text layer yang terdampak bila aman, atau blokir slide bila maknanya bergantung pada data tersebut.
 - CTA mengikuti storyboard dan platform.
 - Caption dan Alt Text tetap menjadi materi publikasi pendamping, bukan teks otomatis di slide.
 
 ## QA Visual
+
+### QA Style Fidelity — Wajib bila Ada Gambar Referensi
+
+- Buka hasil render/canvas dan bandingkan dengan gambar referensi secara visual.
+- Periksa medium, karakter linework, teknik shading, texture, mood, palette, container motif, skala artwork, dan layout rhythm pada setiap slide.
+- Pastikan medium tidak berubah menjadi ilustrasi vektor datar, ikon, garis monoline, stock clip-art, atau template PowerPoint saat referensi meminta cat air/gouache/tekstur.
+- Pastikan setiap slide memiliki artwork utama yang sesuai, bukan hanya token warna yang cocok.
+- Pemeriksaan kode, ukuran artboard, posisi layer, atau perkiraan bounding box tidak menggantikan inspeksi visual terhadap hasil render.
+- Bila tampilan hasil render tidak dapat diperiksa, tulis `VISUAL QA NOT VERIFIED`; jangan memberi PASS atau PASS WITH NOTES.
+
 
 - Semua artboard menggunakan ukuran dan rasio yang sama.
 - Safe zone benar untuk platform.
@@ -27,6 +37,7 @@ Checklist ini dipakai setelah artboard disusun pada canvas. Tujuannya memastikan
 - Ruang kosong dan komposisi tidak terlalu padat.
 - Tidak ada elemen visual terlarang.
 - Ilustrasi tidak mengandung teks yang salah atau pseudo-text.
+- Jika `artwork_renderer = raster_bg_plus_html_text`, setiap slide ai_penuh memakai file artwork raster eksternal yang benar; tidak diganti SVG/shape datar.
 - Foto asli tidak terdistorsi dan tidak tertukar dengan gambar generatif.
 
 ## QA Slide Foto Asli
@@ -61,8 +72,10 @@ Gunakan salah satu status berikut dalam laporan akhir:
 - PASS WITH NOTES: desain dapat digunakan tetapi ada substitusi font, aset opsional yang tidak tersedia, atau catatan kecil.
 - BLOCKED: terdapat konflik struktural atau masalah besar yang menghalangi produksi final.
 - NOT FINAL — ORIGINAL PHOTO MISSING: artboard dapat dilihat, tetapi slot foto asli masih placeholder.
+- BLOCKED — RASTER ARTWORK ASSETS REQUIRED: storyboard meminta artwork raster tetapi satu atau lebih aset raster belum tersedia.
+- VISUAL QA NOT VERIFIED: hasil render tidak dapat diperiksa dan dibandingkan secara visual dengan referensi.
 
-Jangan menyebut PASS bila slide foto asli masih placeholder atau terdapat masalah yang memengaruhi kebenaran/keterbacaan.
+Jangan menyebut PASS bila slide foto asli masih placeholder, artwork raster wajib belum tersedia, pemeriksaan style fidelity belum dilakukan, atau terdapat masalah yang memengaruhi kebenaran/keterbacaan.
 
 ## Siapkan Ekspor
 
@@ -72,6 +85,7 @@ Jangan menyebut PASS bila slide foto asli masih placeholder atau terdapat masala
 4. Pilih PNG untuk materi gambar dan PDF untuk pemeriksaan/paket dokumen.
 5. Periksa apakah ekspor menghasilkan semua artboard. Jika hanya satu artboard yang terpilih, ekspor artboard yang tersisa sesuai kontrol yang tersedia.
 6. Periksa hasil ekspor pada ukuran aktual, terutama teks kecil, margin, crop, dan foto asli.
+7. Jika ada gambar referensi, cocokkan sekali lagi artwork raster hasil ekspor dengan referensi. Pastikan tidak ada pergeseran medium/tekstur akibat proses ekspor.
 7. Simpan Caption dan Alt Text sebagai metadata/copy pendamping, jangan menempelkannya ke gambar kecuali diminta.
 
 Pilihan HTML atau ZIP dapat digunakan bila tersedia dan sesuai kebutuhan, tetapi jangan mengasumsikan bahwa semua target pada meta.export_targets tersedia pada setiap permukaan Claude Design.
