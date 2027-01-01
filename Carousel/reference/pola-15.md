@@ -64,3 +64,42 @@ Fokus pada keputusan beli saat audiens sudah siap membandingkan. Default `slide_
 15. **Flash Sale / Promo Alert**
     - Alur inti: `Hook Diskon & Produk` (`foto_asli`) -> `Detail Promo & Kode Voucher` -> `Batas Waktu Promo` -> `CTA Cek Tautan`
     - Isi slot foto asli: foto nyata produk yang sedang promo (default Slide 1).
+
+
+---
+
+# Kelayakan Pola Berbasis Bukti (Wajib untuk Carousel v1.4.0)
+
+Pola tidak dipilih hanya karena menarik secara visual. Periksa prasyarat berikut sebelum menetapkan nomor_pola. Jika prasyarat tidak terpenuhi, pilih pola lain yang didukung sumber. Jangan mengarang adegan, pengalaman, testimoni, bukti, atau data pembanding.
+
+| Pola | Bukti minimum agar boleh dipakai | Jika bukti tidak tersedia |
+|---|---|---|
+| 1. Before-After | Kondisi awal dan hasil akhir terdokumentasi pada konteks/objek yang sebanding. | Pilih tutorial, checklist, atau solusi masalah. |
+| 2. Tutorial How-To | Langkah nyata, urutan benar, serta alat/bahan dan batas keselamatan bila relevan. | Jangan mengarang langkah; gunakan edukasi/checklist yang didukung. |
+| 3. Mitos vs Fakta | Anggapan/mitos benar-benar disebut sumber atau terbukti sebagai klaim umum, serta fakta penyanggah bersumber. | Jangan menciptakan strawman; gunakan edukasi satu topik. |
+| 4. Checklist Praktis | Minimal 3 kriteria/aksi pemeriksaan spesifik dan didukung sumber. | Jangan mengisi daftar dengan saran generik. |
+| 5. Solusi Masalah Spesifik | Masalah jelas, penyebab/kondisi didukung, dan langkah/opsi penyelesaian beralasan. | Jangan mengarang penyebab atau menjanjikan hasil. |
+| 6. Kenapa Aku Memilih Produk Ini | Pengalaman nyata penulis/pengguna yang eksplisit tersedia dan boleh dipublikasikan. | Dilarang memakai persona sintetis, ringkasan riset, atau dugaan sebagai pengalaman "aku". |
+| 7. Fail to Success Story | Kegagalan dan perubahan hasil benar-benar terdokumentasi dengan konteks yang cukup. | Jangan membuat kisah komposit; pilih edukasi. |
+| 8. A Day in My Life | Urutan aktivitas nyata dan aset foto asli yang sesuai. | Jangan menciptakan rutinitas atau foto penggunaan. |
+| 9. Behind The Scene | Proses kerja nyata yang dilakukan dan terdokumentasi. | Jangan menggambarkan proses yang tidak pernah terjadi. |
+| 10. Menjawab Pertanyaan Netizen | Pertanyaan asli yang dapat diidentifikasi atau FAQ publik yang memang tercantum di artikel. | Jangan menciptakan "pertanyaan netizen"; ubah menjadi FAQ tanpa atribusi palsu. |
+| 11. Battle Produk | Dua produk teridentifikasi dengan data pada kriteria yang sama dan cukup sebanding. | Jangan membandingkan angka beda konteks/varian. |
+| 12. Top 5 Rekomendasi | Kandidat teridentifikasi, kriteria seleksi transparan, dan data cukup mutakhir untuk atribut yang ditampilkan. | Jangan mengisi kuota dengan kandidat tanpa bukti. |
+| 13. Unboxing Slide by Slide | Dokumentasi pembukaan paket/isi kemasan yang benar-benar terjadi dan foto asli relevan. | Jangan merekayasa pengalaman unboxing atau isi paket. |
+| 14. Testimoni Pelanggan | Ulasan asli dapat ditelusuri, konteks produk/varian jelas, dan aman dipublikasikan. | Dilarang membuat kutipan, menyamarkan persona sintetis, atau menggabungkan ulasan menjadi testimoni fiktif. |
+| 15. Flash Sale / Promo Alert | Harga/promo/kode dan masa berlaku terverifikasi pada waktu produksi. | Jangan membuat urgensi atau menyebut promo aktif dari data lama. |
+
+## Aturan khusus synthetic scenario dan persona
+
+- Persona sintetis, skenario hipotetis, simulasi buyer fit, dan simulasi APD bukan pelanggan, pembeli, responden, reviewer, testimoni, atau bukti willingness to buy.
+- Jangan menggunakannya untuk pola 6–10 atau 14, kutipan, social proof, first-person story, ataupun klaim permintaan pasar.
+- Persona/skenario sintetis tidak boleh tampil di slide, Caption, atau Alt Text.
+- Temuan sintetis hanya boleh membantu merumuskan pertanyaan/hipotesis internal. Materi publik harus didukung fakta produk atau sumber publik yang dapat ditelusuri.
+
+## Ketentuan pemilihan pola
+
+1. Jika pengguna hanya memberikan kategori, pilih pola yang prasyarat buktinya paling lengkap.
+2. Jika pola pilihan pengguna tidak memenuhi prasyarat, pilih alternatif yang valid dalam kategori yang sama bila tersedia dan catat perubahan di meta.storyboard_qa.pattern_selection.
+3. Jika pengguna secara eksplisit melarang penggantian pola, atau tidak ada alternatif yang jujur, set status BLOCKED.
+4. Pola perbandingan wajib memiliki basis kriteria yang sama; storytelling wajib punya pengalaman nyata; promo wajib punya masa berlaku terverifikasi.
