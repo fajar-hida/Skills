@@ -104,3 +104,14 @@ Laporkan secara ringkas:
 - langkah ekspor yang masih harus dilakukan pengguna, bila ada.
 
 Jangan mengklaim PNG/PDF sudah diekspor atau tersedia untuk diunduh sebelum file hasil ekspor benar-benar muncul.
+
+
+## QA Editorial Metadata dan Structured Content (Carousel v1.4.0)
+
+- Periksa meta.editorial_status. Status BLOCKED berarti jangan menyatakan carousel siap produksi atau mengekspor artboard final.
+- Periksa bahwa setiap swipe_trigger dijawab oleh headline/body/content_blocks pada slide berikutnya.
+- Periksa bahwa two_column_compare menampilkan tepat dua content_blocks sesuai role dan seimbang.
+- Periksa bahwa numbered_steps, checklist_saveable, dan quote_proof menampilkan jumlah content_blocks yang benar.
+- Periksa semua blok ditampilkan lengkap dengan teks persis seperti JSON.
+- Pastikan storyboard_qa, blockers, data_gaps, dan sumber_data tidak tampil sebagai copy publik.
+- Jika struktur JSON tidak mendukung layout, tandai STRUCTURE MISMATCH; jangan mengisi ruang kosong dengan teks, ikon, atau fakta buatan.
