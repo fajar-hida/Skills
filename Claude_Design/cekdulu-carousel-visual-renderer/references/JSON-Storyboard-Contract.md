@@ -16,10 +16,12 @@ Jangan meminta pengguna membuat JSON baru bila output Carousel Skill yang lengka
 
 ## Struktur Tingkat Atas
 
-JSON memiliki dua bagian utama:
+JSON untuk storyboard siap produksi memiliki dua bagian utama:
 
-- meta: spesifikasi dokumen, platform, target ukuran, aturan desain, dan metadata carousel.
+- meta: spesifikasi dokumen, platform, target ukuran, aturan desain, status editorial, dan metadata QA.
 - slides: array berurutan berisi spesifikasi visual dan editorial setiap artboard.
+
+**Pengecualian status BLOCKED:** jika `meta.editorial_status = "BLOCKED"`, `slides` harus `[]`. Renderer cukup menyampaikan `meta.blockers` dan tidak membangun artboard. Jangan menuntut field yang hanya relevan untuk storyboard siap produksi.
 
 Caption dan Alt Text berada di luar objek JSON pada output Carousel Skill. Simpan sebagai materi publikasi pendamping, bukan sebagai teks yang otomatis ditempel pada artboard.
 
@@ -75,8 +77,9 @@ Caption dan Alt Text berada di luar objek JSON pada output Carousel Skill. Simpa
 
 Lakukan pemeriksaan berikut sebelum membangun canvas:
 
-- meta dan slides harus tersedia.
-- jumlah objek slides harus sama dengan meta.jumlah_slide.
+- meta harus tersedia.
+- Jika editorial_status = BLOCKED, slides harus [] dan produksi dihentikan.
+- Jika editorial_status = READY/READY_WITH_OMISSIONS, slides harus tersedia dan jumlah objek slides harus sama dengan meta.jumlah_slide.
 - Nomor slide harus berurutan 1 sampai N.
 - Tepat satu slide mempunyai mode_visual foto_asli.
 - Nomor slide tersebut harus sama dengan meta.slide_foto_asli.
