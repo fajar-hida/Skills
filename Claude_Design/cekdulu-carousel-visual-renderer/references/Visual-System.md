@@ -125,3 +125,23 @@ Gunakan aset logo yang tersedia tanpa mengubah bentuk, proporsi, atau warna resm
 - Jangan mengecilkan huruf berlebihan hanya untuk memaksakan konten.
 - Pastikan kontras dan line-height tetap terbaca pada layar ponsel.
 - Jangan menambahkan teks ke dalam ilustrasi raster atau gambar generatif.
+
+
+## Fidelity Gambar Referensi — Aturan Wajib
+
+Referensi bukan sekadar inspirasi warna. Jika `meta.reference_audit` terisi, karakter medium dan teknik artwork adalah bagian dari spesifikasi visual.
+
+### Jangan mereduksi gaya
+
+- Jangan mengubah cat air/gouache menjadi SVG, ikon monoline, bentuk geometris, flat vector, stock illustration, atau clip-art PowerPoint.
+- Jangan menganggap palet dan font yang cocok sudah berarti gaya cocok.
+- Jangan menyederhanakan tekstur, sapuan kuas, variasi pigmen, edge, arsiran, atau layering menjadi garis 1 px dan bidang warna datar.
+- Jangan mengganti artwork utama dengan diagram atau kumpulan ikon kecuali storyboard dan referensi memang meminta diagram.
+
+### Pemeriksaan aktual
+
+Bandingkan hasil render dengan gambar referensi secara berdampingan. Periksa medium, linework, shading, texture, mood, palette, container motif, skala artwork, dan layout rhythm. Lakukan inspeksi pada hasil canvas yang benar-benar terlihat, bukan hanya pada struktur kode atau estimasi bounding box.
+
+### Batas Claude Design
+
+Claude Design tidak mempunyai image model. Untuk `raster_bg_plus_html_text`, gunakan artwork raster eksternal sebagai image layer. Ikuti `Raster-Artwork-Workflow.md`. Bila aset belum tersedia, gunakan placeholder dan status blocked; jangan membuat substitusi vector seolah-olah memenuhi style reference.
