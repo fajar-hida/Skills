@@ -7,6 +7,7 @@ Custom Skill untuk menerjemahkan output JSON Carousel Skill v1.3.0 menjadi carou
 - SKILL.md — instruksi utama untuk Claude.
 - references/JSON-Storyboard-Contract.md — kontrak pembacaan dan validasi JSON Carousel.
 - references/Visual-System.md — prinsip visual CekDulu dan penerapan design tokens.
+- references/Raster-Artwork-Workflow.md — pembuatan artwork raster eksternal untuk gaya bertekstur.
 - references/Production-QA-and-Export.md — checklist pemeriksaan dan persiapan ekspor.
 
 ## Posisi dalam Workflow CekDulu
@@ -28,11 +29,14 @@ Skill ini adalah renderer terpisah. Tidak mengubah Carousel Skill, Publishing Sk
 Wajib:
 - Output JSON lengkap dari Carousel Skill.
 
+Wajib bersyarat:
+- Jika `artwork_renderer = raster_bg_plus_html_text`, satu file artwork raster eksternal untuk setiap slide `ai_penuh`.
+- Gambar referensi gaya yang digunakan saat membuat artwork raster, agar hasil canvas dapat dibandingkan dengan sumber acuannya.
+
 Opsional:
 - Foto asli untuk slot foto_asli.
 - Logo CekDulu dan aset merek.
-- Gambar referensi gaya.
-- File artwork raster satu per slide `ai_penuh` jika storyboard meminta `raster_bg_plus_html_text`.
+- Gambar referensi gaya (wajib bila pengguna mengharapkan style match; selain itu opsional).
 - Caption dan Alt Text.
 
 ## Cara Menggunakan
