@@ -1,8 +1,8 @@
 ---
 name: cekdulu-carousel-visual-renderer
-description: Produces editable CekDulu social-media carousel artboards in Claude Design from the universal JSON storyboard created by Carousel Skill v1.3.0. Use when a user provides carousel JSON and asks to render, build, refine, or prepare the carousel for export. Preserve editorial copy, facts, slide order, visual constraints, and the single original-photo slot.
+description: Produces editable CekDulu social-media carousel artboards in Claude Design from the universal JSON storyboard created by Carousel Skill v1.4.0 (also reads v1.3.0 storyboards). Use when a user provides carousel JSON and asks to render, build, refine, or prepare the carousel for export. Preserve editorial copy, facts, slide order, visual constraints, and the single original-photo slot.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # CekDulu Carousel Visual Renderer
@@ -27,7 +27,7 @@ Skill ini hanya menangani produksi visual. Skill ini bukan penulis ulang artikel
 
 ### Wajib
 
-1. Satu output JSON lengkap dari Carousel Skill v1.3.0. JSON dapat berupa file terlampir atau teks dalam chat.
+1. Satu output JSON lengkap dari Carousel Skill v1.4.0 atau v1.3.0. JSON dapat berupa file terlampir atau teks dalam chat.
 2. Permintaan pengguna untuk membuat, merender, atau menyunting carousel.
 
 ### Opsional
@@ -66,6 +66,9 @@ Validasi minimal:
 - Setiap slide memiliki headline_on_image, body_on_image, layout_type, layers, visual_prompt, artwork_directive, dan sumber_data sesuai kontrak yang tersedia.
 - layout_type tidak sama pada dua slide berurutan.
 - Meta design_tokens dan safe_zone tersedia atau dapat dibaca dari konteks storyboard.
+- Jika meta.editorial_status = BLOCKED, jangan membangun artboard final; laporkan meta.blockers.
+- Untuk storyboard v1.4.0, validasi storyboard_qa dan content_blocks. Layout terstruktur yang kekurangan blok adalah STRUCTURE MISMATCH, bukan izin untuk mengarang atau mendesain panel kosong.
+- Metadata storyboard_qa, blockers, data_gaps, dan sumber_data tidak boleh menjadi teks pada canvas.
 
 Gunakan panduan lengkap dalam references/JSON-Storyboard-Contract.md.
 
@@ -140,7 +143,8 @@ Urutan layer pada JSON lebih utama daripada urutan contoh di skill ini.
 
 ### Teks harus berupa layer teks
 
-- Tempatkan headline_on_image, body_on_image, dan swipe_trigger sebagai elemen teks native yang bisa disunting, bukan bagian dari gambar hasil generatif.
+- Tempatkan headline_on_image, body_on_image, swipe_trigger, serta setiap label/text di content_blocks sebagai elemen teks native yang bisa disunting, bukan bagian dari gambar hasil generatif.
+- Susun content_blocks mengikuti role dan urutan array. Jangan mengubah copy, menghilangkan blok, atau menambahkan teks.
 - Salin ejaan, angka, tanda baca, dan kata-kata dari JSON secara persis.
 - Jangan menulis ulang, meringkas, menambah klaim, atau membuat CTA baru.
 - Jangan menambahkan teks yang tidak diminta seperti label “Slide 1”, watermark, slogan, nama produk, rating, harga, atau badge promosi.
@@ -184,11 +188,11 @@ Gunakan layout_type yang ditentukan JSON. Jangan mengubah layout hanya karena la
 | layout_type | Implementasi visual |
 |---|---|
 | hook_asymmetric | Headline rata kiri dengan komposisi asimetris dan satu hero artwork dominan. |
-| two_column_compare | Dua area yang jelas untuk membandingkan sisi A dan B; bedakan secara konsisten tanpa menambah kesimpulan. |
-| numbered_steps | Urutan langkah vertikal dengan nomor yang mudah dipindai dan visual pendamping. |
+| two_column_compare | Tepat dua content_blocks: left_panel dan right_panel; masing-masing label dan teksnya ditampilkan seimbang. |
+| numbered_steps | 2–3 content_blocks ber-role step; nomor mengikuti urutan array dan setiap teks tetap editable. |
 | split_photo_right | Khusus foto_asli; teks di kolom kiri dan foto asli/placeholder di sisi kanan. |
-| checklist_saveable | Daftar cek yang dapat dibaca saat disimpan atau di-screenshot. |
-| quote_proof | Kutipan atau validasi yang sumbernya memang tersedia; jangan mengarang kutipan atau atribusi. |
+| checklist_saveable | 3–5 content_blocks ber-role check_item; semua item ditampilkan lengkap sebagai native text layers. |
+| quote_proof | 1–3 content_blocks ber-role evidence_point dengan sumber yang tersedia; jangan mengarang kutipan atau atribusi. |
 | closing_cta | Penutup dengan CTA persis sesuai isi JSON dan kanal platform yang telah ditentukan. |
 
 Jangan mengulang layout_type pada dua slide berturutan. Hindari membuat seluruh slide tampak identik; konsistensi berasal dari token, grid, tipografi, dan continuity cue, bukan dari menyalin komposisi yang sama.
