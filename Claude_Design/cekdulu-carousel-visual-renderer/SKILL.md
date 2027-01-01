@@ -1,6 +1,8 @@
 ---
 name: cekdulu-carousel-visual-renderer
 description: Produces editable CekDulu social-media carousel artboards in Claude Design from the universal JSON storyboard created by Carousel Skill v1.3.0. Use when a user provides carousel JSON and asks to render, build, refine, or prepare the carousel for export. Preserve editorial copy, facts, slide order, visual constraints, and the single original-photo slot.
+metadata:
+  version: "1.1.0"
 ---
 
 # CekDulu Carousel Visual Renderer
@@ -19,6 +21,7 @@ Skill ini hanya menangani produksi visual. Skill ini bukan penulis ulang artikel
 - Kamu boleh mengatur komposisi visual, ukuran, jarak, hierarki, pemotongan gambar, dan implementasi layer agar desain terbaca. Jangan mengubah makna atau menambahkan klaim.
 - Jangan menganggap JSON sebagai format impor native Claude Design. Baca JSON sebagai file atau teks terlampir, validasi isinya, lalu bangun desain pada canvas.
 - Jangan mengklaim file PNG/PDF telah diunduh atau diekspor sebelum tindakan ekspor benar-benar dilakukan oleh pengguna atau tersedia sebagai hasil aktual.
+- **Batas kemampuan penting:** Claude Design tidak memiliki model pembuat gambar dan tidak menghasilkan ilustrasi raster seperti image-generation tools. Visual yang dibuat langsung olehnya dapat berupa HTML/SVG. Karena itu, untuk storyboard yang meminta cat air, gouache, tinta bertekstur, pensil warna, grain cetak, atau kolase, artwork wajib dibuat di image generator eksternal lalu diimpor sebagai image layer. Lihat `references/Raster-Artwork-Workflow.md`.
 
 ## Input
 
@@ -32,6 +35,7 @@ Skill ini hanya menangani produksi visual. Skill ini bukan penulis ulang artikel
 - Foto asli untuk slide yang ditetapkan oleh meta.slide_foto_asli.
 - Logo dan aset merek CekDulu.
 - Gambar referensi gaya visual.
+- Aset artwork raster eksternal untuk setiap slide `ai_penuh` bila `meta.artwork_renderer = "raster_bg_plus_html_text"` (wajib untuk status final).
 - Instruksi revisi spesifik dari pengguna.
 - Caption dan Alt Text dari output Carousel Skill.
 
@@ -83,6 +87,13 @@ Inventarisasikan aset yang benar-benar dilampirkan:
 - Gambar referensi gaya.
 
 Jangan menganggap bahwa file bernama logo atau foto tertentu benar-benar tersedia sebelum memeriksa lampiran.
+
+### Aturan artwork raster
+
+- Jika `meta.artwork_renderer = "raster_bg_plus_html_text"`, inventarisasikan satu aset artwork raster untuk setiap slide `ai_penuh`.
+- Gambar referensi gaya saja bukan aset artwork. Claude Design tidak dapat mengubah arahan tekstur menjadi ilustrasi raster secara native.
+- Bila aset raster belum tersedia, hanya buat kerangka/placeholder dan tandai `BLOCKED — RASTER ARTWORK ASSETS REQUIRED`. Jangan menggantinya dengan SVG, ikon, garis, atau shape flat sebagai artwork final.
+- Gunakan `references/Raster-Artwork-Workflow.md` untuk membuat aset di image generator eksternal dan mengimpornya ke canvas.
 
 ### Aturan aset foto asli
 
@@ -138,22 +149,33 @@ Urutan layer pada JSON lebih utama daripada urutan contoh di skill ini.
 
 ## Tahap 4 — Implementasi Artwork
 
-Gunakan meta.artwork_renderer sebagai petunjuk implementasi:
+Baca `meta.artwork_renderer` sebagai keputusan produksi yang wajib, bukan preferensi:
 
-- svg_inline: utamakan bentuk vektor, garis, panel, dan elemen grafis yang dapat disunting.
-- raster_bg_plus_html_text: gunakan artwork raster/ilustrasi sebagai aset visual terpisah, lalu susun semua teks sebagai layer teks terpisah di atas canvas.
+### Jika `svg_inline`
 
-Keduanya adalah petunjuk produksi, bukan izin untuk meratakan seluruh slide menjadi satu gambar.
+- Gunakan bentuk vektor hanya bila referensi memang berupa bidang/garis vektor datar atau diagram.
+- Jangan gunakan ikon generik sebagai pengganti hero artwork.
+- Bentuk native boleh dipakai untuk panel, garis, border, dan diagram yang memang diminta.
+
+### Jika `raster_bg_plus_html_text`
+
+- Aset raster eksternal untuk setiap slide `ai_penuh` wajib tersedia sebelum desain dapat berstatus final.
+- Tempatkan file artwork yang sudah dibuat oleh image generator eksternal sebagai image layer pada slide yang tepat.
+- Dilarang menggambar ulang artwork raster menjadi SVG, ikon, shape geometris, garis monoline, atau ilustrasi flat hanya karena lebih mudah di Claude Design.
+- Claude Design tidak mempunyai model image generation. Jangan berpura-pura bahwa prompt visual telah menghasilkan raster artwork jika yang dibuat sebenarnya hanya vektor.
+- Jika aset belum tersedia, buat kerangka artboard saja dan tandai `BLOCKED — RASTER ARTWORK ASSETS REQUIRED`. Jangan menyebutnya selesai, style-matched, atau siap ekspor.
 
 ### Visual prompt dan artwork directive
 
-- Gunakan visual_prompt sebagai arahan gaya dan konteks visual keseluruhan slide.
-- Gunakan artwork_directive untuk menentukan objek visual utama, sudut pandang, material, warna, wadah, dan kedalaman.
-- Jangan meminta generator gambar menulis teks. Generator hanya membuat ilustrasi atau tekstur visual; teks disusun ulang sebagai layer native.
-- Pertahankan objek hero artwork pada kisaran 38%–50% area isi untuk slide ai_penuh.
-- Gunakan objek, sudut pandang, dan konteks yang relevan dengan isi slide. Jangan mengganti objek utama dengan ilustrasi dekoratif yang tidak membantu pemahaman.
-- Hindari elemen yang dilarang di references/Visual-System.md.
+- Gunakan `visual_prompt` sebagai arahan gaya dan konteks visual; gunakan `artwork_directive` untuk objek, sudut pandang, material, warna, wadah, dan kedalaman.
+- Untuk raster style, gunakan `references/Raster-Artwork-Workflow.md` dan buat satu aset tanpa teks per slide melalui image generator eksternal.
+- Lampirkan gambar referensi gaya yang sama saat menghasilkan semua aset agar medium, linework, shading, texture, mood, dan palet tidak berubah antar-slide.
+- Gunakan gambar referensi hanya sebagai style reference. Jangan menyalin teks, logo, wajah, karakter, atau objek spesifiknya.
+- Semua headline, body, swipe trigger, dan CTA tetap native text layers di canvas.
+- Pertahankan hero artwork pada kisaran 38%–50% area isi untuk slide `ai_penuh`.
+- Gunakan objek dan konteks yang relevan dengan isi slide. Jangan mengganti objek utama dengan dekorasi, ikon, atau ilustrasi generik yang tidak membantu pemahaman.
 - Pastikan ilustrasi tidak menutupi teks, tidak masuk ke safe zone secara keliru, dan tidak menyaru sebagai foto asli.
+
 
 ## Tahap 5 — Implementasi Layout
 
@@ -189,6 +211,8 @@ Jika meta.reference_audit berisi anchor_string, pertahankan karakter gaya yang d
 
 Jika reference_audit bernilai null, gunakan design_tokens yang telah disediakan Carousel Skill. Jangan mengunci tema cadangan baru yang bertentangan dengan JSON.
 
+Jika reference_audit berisi anchor_string, inspeksi artwork aktual terhadap referensi pada medium, linework, shading, texture, mood, palette, container motif, dan layout rhythm. Sekadar memakai warna/font yang sama tidak dianggap style match. Ilustrasi gouache/cat air tidak lolos bila hasilnya berupa SVG datar, ikon, atau diagram garis.
+
 Gunakan panduan lengkap dalam references/Visual-System.md.
 
 ## Tahap 7 — Pemeriksaan Akhir
@@ -206,11 +230,13 @@ Pemeriksaan minimum:
 7. Warna, font, radius, stroke, dan artwork style konsisten.
 8. Safe zone dipatuhi di seluruh artboard.
 9. Tidak ada teks terpotong, tumpang tindih, kontras buruk, atau ukuran huruf yang sulit dibaca.
-10. Tidak ada elemen visual terlarang.
+10. Untuk `raster_bg_plus_html_text`, setiap slide ai_penuh menggunakan artwork raster eksternal yang benar-benar sesuai dengan referensi; tidak ada pengganti SVG/ikon/shape flat.
+11. Pemeriksaan style fidelity dilakukan secara visual dengan membandingkan hasil render dan gambar referensi, bukan hanya dengan memeriksa kode, token, atau ukuran layer.
+12. Tidak ada elemen visual terlarang.
 11. Tidak ada sumber internal, evidence ID, source ID, request ID, catatan QA, data pribadi, atau catatan operasional yang bocor ke kanvas.
-12. Caption dan Alt Text tidak ditempel di dalam slide, kecuali pengguna secara eksplisit meminta format lain.
+13. Caption dan Alt Text tidak ditempel di dalam slide, kecuali pengguna secara eksplisit meminta format lain.
 
-Jika ada masalah, perbaiki dahulu pada canvas. Jika belum bisa diperbaiki, laporkan secara spesifik; jangan menyebut desain lolos QA.
+Jika ada masalah, perbaiki dahulu pada canvas. Jika belum bisa diperbaiki, laporkan secara spesifik; jangan menyebut desain lolos QA. QA berbasis kode/ukuran/posisi saja tidak cukup untuk PASS. Jika hasil render tidak dapat dilihat atau dibandingkan secara visual, status wajib `VISUAL QA NOT VERIFIED`.
 
 ## Hasil yang Diharapkan
 
@@ -221,6 +247,8 @@ Setelah produksi, berikan ringkasan singkat yang menyebutkan:
 - Status foto asli: tersedia atau masih placeholder.
 - Aset merek yang digunakan atau tidak tersedia.
 - Status QA dan masalah yang masih tersisa.
+- Status kesiapan artwork raster per slide.
+- Apakah style fidelity sudah diperiksa secara visual terhadap gambar referensi.
 - Lokasi Caption dan Alt Text bila keduanya disertakan dalam input.
 
 Jika pengguna meminta ekspor, arahkan atau jalankan alur Share > Export yang benar-benar tersedia pada antarmuka. Pilih PNG untuk aset gambar dan PDF untuk pemeriksaan/paket dokumen. Pastikan seluruh artboard terwakili pada hasil ekspor. Jangan mengklaim ekspor selesai sebelum file tersedia.
@@ -229,6 +257,7 @@ Jika pengguna meminta ekspor, arahkan atau jalankan alur Share > Export yang ben
 
 - Skill ini tidak mengunggah konten ke WordPress atau media sosial.
 - Skill ini tidak membuat klaim, sumber, testimoni, screenshot, atau foto asli.
+- Skill ini tidak menghasilkan artwork raster. Aset raster bertekstur harus dibuat dengan image generator eksternal sesuai `references/Raster-Artwork-Workflow.md`.
 - Skill ini tidak mengubah JSON sumber atau menimpa file Carousel Skill.
 - Skill ini tidak menjamin semua elemen canvas dapat diekspor sebagai layer terpisah; laporkan keterbatasan aktual.
 - Skill ini tidak mengasumsikan adanya impor JSON khusus. JSON dibaca sebagai data storyboard.
