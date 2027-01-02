@@ -1,8 +1,8 @@
 ---
 name: cekdulu-carousel-visual-renderer
-description: Produces editable CekDulu social-media carousel artboards in Claude Design from the universal JSON storyboard created by Carousel Skill v1.4.0 (also reads v1.3.0 storyboards). Use when a user provides carousel JSON and asks to render, build, refine, or prepare the carousel for export. Preserve editorial copy, facts, slide order, visual constraints, and the single original-photo slot.
+description: Produces editable CekDulu social-media carousel artboards in Claude Design from the universal JSON storyboard created by Carousel Skill v1.5.0 (also reads v1.4.0 and v1.3.0 storyboards). Use when a user provides carousel JSON and asks to render, build, refine, or prepare the carousel for export. Preserve editorial copy, facts, slide order, visual constraints, and the single original-photo slot.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # CekDulu Carousel Visual Renderer
@@ -27,7 +27,7 @@ Skill ini hanya menangani produksi visual. Skill ini bukan penulis ulang artikel
 
 ### Wajib
 
-1. Satu output JSON lengkap dari Carousel Skill v1.4.0 atau v1.3.0. JSON dapat berupa file terlampir atau teks dalam chat.
+1. Satu output JSON lengkap dari Carousel Skill v1.5.0, v1.4.0, atau v1.3.0. JSON dapat berupa file terlampir atau teks dalam chat.
 2. Permintaan pengguna untuk membuat, merender, atau menyunting carousel.
 
 ### Opsional
@@ -58,6 +58,7 @@ Validasi minimal:
 - Objek meta tersedia.
 - Periksa `meta.editorial_status` terlebih dahulu. Jika nilainya `BLOCKED`, pastikan `slides` kosong, baca `meta.blockers`, lalu hentikan produksi artboard; jangan menganggap array kosong sebagai kesalahan format.
 - Untuk status `READY` atau `READY_WITH_OMISSIONS`, array slides harus tersedia dan tidak kosong, serta `meta.jumlah_slide` sama dengan jumlah objek slides.
+- Untuk JSON v1.5.0, periksa `meta.asset_readiness` secara terpisah. Status aset `PENDING` tidak sama dengan `editorial_status = BLOCKED` dan tidak membatalkan validitas storyboard.
 - Nomor slide berurutan dari 1 sampai N.
 - meta.rasio bernilai 4:5 dan meta.ukuran bernilai 1080x1350, kecuali pengguna secara eksplisit meminta konversi.
 - Tepat satu slide memiliki mode_visual foto_asli.
@@ -67,7 +68,7 @@ Validasi minimal:
 - layout_type tidak sama pada dua slide berurutan.
 - Meta design_tokens dan safe_zone tersedia atau dapat dibaca dari konteks storyboard.
 - Jika meta.editorial_status = BLOCKED, jangan membangun artboard final; laporkan meta.blockers dan jangan meminta renderer mengisi slide kosong.
-- Untuk storyboard v1.4.0, validasi storyboard_qa dan content_blocks. Layout terstruktur yang kekurangan blok adalah STRUCTURE MISMATCH, bukan izin untuk mengarang atau mendesain panel kosong.
+- Untuk storyboard v1.4.0/v1.5.0, validasi storyboard_qa dan content_blocks. Layout terstruktur yang kekurangan blok adalah STRUCTURE MISMATCH, bukan izin untuk mengarang atau mendesain panel kosong.
 - Metadata storyboard_qa, blockers, data_gaps, dan sumber_data tidak boleh menjadi teks pada canvas.
 
 Gunakan panduan lengkap dalam references/JSON-Storyboard-Contract.md.
@@ -95,7 +96,7 @@ Jangan menganggap bahwa file bernama logo atau foto tertentu benar-benar tersedi
 
 - Jika `meta.artwork_renderer = "raster_bg_plus_html_text"`, inventarisasikan satu aset artwork raster untuk setiap slide `ai_penuh`.
 - Gambar referensi gaya saja bukan aset artwork. Claude Design tidak dapat mengubah arahan tekstur menjadi ilustrasi raster secara native.
-- Bila aset raster belum tersedia, hanya buat kerangka/placeholder dan tandai `BLOCKED — RASTER ARTWORK ASSETS REQUIRED`. Jangan menggantinya dengan SVG, ikon, garis, atau shape flat sebagai artwork final.
+- Bila aset raster belum tersedia, hanya buat kerangka/placeholder dan tandai status produksi `BLOCKED — RASTER ARTWORK ASSETS REQUIRED`; catat sebagai `asset_readiness = PENDING` bila field tersedia. Ini bukan perubahan terhadap `meta.editorial_status`. Jangan menggantinya dengan SVG, ikon, garis, atau shape flat sebagai artwork final.
 - Gunakan `references/Raster-Artwork-Workflow.md` untuk membuat aset di image generator eksternal dan mengimpornya ke canvas.
 
 ### Aturan aset foto asli
@@ -105,7 +106,7 @@ Jangan menganggap bahwa file bernama logo atau foto tertentu benar-benar tersedi
 - Jangan membuat ulang produk, kemasan, label, layar, bukti ulasan, atau objek yang harus ditampilkan secara autentik.
 - Jangan merekayasa foto produk, screenshot ulasan, testimoni, kondisi before-after, atau dokumentasi pemakaian.
 - Pertahankan proporsi dan ciri identitas objek. Crop hanya sejauh tidak menghilangkan detail penting.
-- Jika aset tidak ada, gunakan placeholder visual dengan label internal yang jelas seperti “Foto asli belum diberikan”. Label placeholder tidak boleh disamarkan sebagai materi publik final.
+- Jika aset tidak ada, gunakan placeholder visual dengan label internal yang jelas seperti “Foto asli belum diberikan”. Catat slot sebagai pending. Label placeholder tidak boleh disamarkan sebagai materi publik final dan jangan mengubah `editorial_status` hanya karena aset belum dilampirkan.
 - Jangan menambah foto asli kedua pada slide lain. Aturan storyboard adalah tepat satu slide foto_asli.
 
 ### Aturan logo
@@ -167,7 +168,7 @@ Baca `meta.artwork_renderer` sebagai keputusan produksi yang wajib, bukan prefer
 - Tempatkan file artwork yang sudah dibuat oleh image generator eksternal sebagai image layer pada slide yang tepat.
 - Dilarang menggambar ulang artwork raster menjadi SVG, ikon, shape geometris, garis monoline, atau ilustrasi flat hanya karena lebih mudah di Claude Design.
 - Claude Design tidak mempunyai model image generation. Jangan berpura-pura bahwa prompt visual telah menghasilkan raster artwork jika yang dibuat sebenarnya hanya vektor.
-- Jika aset belum tersedia, buat kerangka artboard saja dan tandai `BLOCKED — RASTER ARTWORK ASSETS REQUIRED`. Jangan menyebutnya selesai, style-matched, atau siap ekspor.
+- Jika aset belum tersedia, buat kerangka artboard saja dan tandai status produksi `BLOCKED — RASTER ARTWORK ASSETS REQUIRED`. Jangan menyebutnya selesai, style-matched, atau siap ekspor; jangan mengubah `meta.editorial_status`.
 
 ### Visual prompt dan artwork directive
 
@@ -226,6 +227,7 @@ Sebelum menyatakan desain selesai, periksa setiap artboard menggunakan checklist
 Pemeriksaan minimum:
 
 1. Jumlah artboard tepat sama dengan meta.jumlah_slide.
+2. Laporkan `editorial_status` dari storyboard secara terpisah dari status QA produksi visual. Jangan menyimpulkan editorial BLOCKED hanya karena aset visual belum tersedia.
 2. Urutan artboard sama dengan urutan slides pada JSON.
 3. Rasio dan ukuran semua artboard benar.
 4. Copy headline, body, dan swipe trigger sama dengan JSON, kecuali klausa/text layer yang wajib dihilangkan menurut aturan Data Gap agar penanda internal tidak tampil pada artwork publik.
