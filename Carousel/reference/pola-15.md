@@ -30,7 +30,7 @@ Fokus membangun kepercayaan sebelum menawarkan produk. Default `slide_foto_asli`
    - Isi slot foto asli: foto nyata produk yang membantu menyelesaikan masalah utama.
 
 ## Kategori 2: Storytelling (Personal Touch)
-Fokus pada kedekatan cerita dan pengalaman nyata. Default `slide_foto_asli`: Slide 1 (`Hook`).
+Fokus pada penyajian cerita yang runtut dan dekat dengan pembaca. Pola personal/first-person (6–9) tetap membutuhkan pengalaman atau kejadian nyata yang terdokumentasi; pola Q&A (10) membutuhkan pertanyaan/FAQ yang benar-benar dapat ditelusuri. Default `slide_foto_asli`: Slide 1 (`Hook`).
 
 6. **Kenapa Aku Memilih Produk Ini**
    - Alur inti: `Hook & Keraguan Awal` (`foto_asli`) -> `Alasan Ragu` -> `Momen Turning Point` -> `Alasan Worth It`
