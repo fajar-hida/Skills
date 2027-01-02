@@ -1,5 +1,7 @@
 # Katalog 15 Pola Carousel & Penempatan 1 Foto Asli
 
+> **Cara membaca alur:** Urutan inti dan nomor slide foto pada setiap pola adalah template/default untuk membantu memulai, bukan urutan wajib yang kaku. Storyboard wajib menyusun urutan aktual berdasarkan logika penjelasan, kebutuhan pembaca, dan urutan bukti yang tersedia. Fungsi inti pola dan prasyarat buktinya tetap harus dipenuhi. Posisi foto asli boleh dipindahkan ke slide yang paling relevan secara naratif; perbarui `meta.slide_foto_asli` sesuai posisi aktual. Aturan jumlah slide di bawah adalah kerangka minimum, bukan alasan untuk memasukkan tahap yang tidak didukung sumber.
+
 Semua pola dirancang untuk rasio `4:5` (`1080x1350` px).
 - Untuk Pola 1–11 dan 13–15:
   - Jika `jumlah_slide` adalah `4`, ikuti 4 tahap inti pola.
@@ -68,7 +70,7 @@ Fokus pada keputusan beli saat audiens sudah siap membandingkan. Default `slide_
 
 ---
 
-# Kelayakan Pola Berbasis Bukti (Wajib untuk Carousel v1.4.0)
+# Kelayakan Pola Berbasis Bukti (Wajib untuk Carousel v1.5.0)
 
 Pola tidak dipilih hanya karena menarik secara visual. Periksa prasyarat berikut sebelum menetapkan nomor_pola. Jika prasyarat tidak terpenuhi, pilih pola lain yang didukung sumber. Jangan mengarang adegan, pengalaman, testimoni, bukti, atau data pembanding.
 
@@ -102,4 +104,5 @@ Pola tidak dipilih hanya karena menarik secara visual. Periksa prasyarat berikut
 1. Jika pengguna hanya memberikan kategori, pilih pola yang prasyarat buktinya paling lengkap.
 2. Jika pola pilihan pengguna tidak memenuhi prasyarat, pilih alternatif yang valid dalam kategori yang sama bila tersedia dan catat perubahan di meta.storyboard_qa.pattern_selection.
 3. Jika pengguna secara eksplisit melarang penggantian pola, atau tidak ada alternatif yang jujur, set status BLOCKED.
-4. Pola perbandingan wajib memiliki basis kriteria yang sama; storytelling wajib punya pengalaman nyata; promo wajib punya masa berlaku terverifikasi.
+4. Pola perbandingan wajib memiliki basis kriteria yang sama; storytelling first-person wajib punya pengalaman nyata; promo wajib punya masa berlaku terverifikasi.
+5. Kata `aku` sebagai gaya bahasa tidak otomatis berarti klaim pengalaman langsung. Namun, kalimat seperti `aku memilih`, `aku mencoba`, `aku memakai`, atau `pengalamanku` hanya boleh digunakan bila pengalaman nyata penulis/pengguna benar-benar terdokumentasi dan boleh dipublikasikan.
