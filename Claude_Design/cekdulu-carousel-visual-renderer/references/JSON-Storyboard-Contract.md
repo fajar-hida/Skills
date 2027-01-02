@@ -16,7 +16,7 @@ Jangan meminta pengguna membuat JSON baru bila output Carousel Skill yang lengka
 
 ## Struktur Tingkat Atas
 
-JSON untuk storyboard siap produksi memiliki dua bagian utama:
+JSON storyboard memiliki dua bagian utama; keberadaan kedua bagian ini tidak berarti seluruh aset visual sudah siap diproduksi:
 
 - meta: spesifikasi dokumen, platform, target ukuran, aturan desain, status editorial, dan metadata QA.
 - slides: array berurutan berisi spesifikasi visual dan editorial setiap artboard.
@@ -50,7 +50,7 @@ Caption dan Alt Text berada di luar objek JSON pada output Carousel Skill. Simpa
 | brand_assets | Nama aset yang dapat digunakan bila file aktual tersedia. |
 | data_gaps | Catatan kekurangan atau konflik data. Metadata internal; jangan tampilkan pada artwork. |
 | editorial_status | READY, READY_WITH_OMISSIONS, atau BLOCKED. Ini status editorial; jangan render storyboard BLOCKED. |
-| asset_readiness | Status kelengkapan aset visual (`READY` atau `PENDING`), beserta missing_assets dan notes. Tidak mengubah editorial_status. |
+| asset_readiness | Status aset yang memang diperlukan (`READY` atau `PENDING`), beserta missing_assets dan notes. Jangan masukkan aset opsional yang tidak dipakai. Tidak mengubah editorial_status. |
 | blockers | Alasan mengapa storyboard tidak siap; metadata internal. |
 | storyboard_qa | Hasil audit editorial; jangan render sebagai teks desain. |
 
