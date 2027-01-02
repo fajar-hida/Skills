@@ -64,18 +64,20 @@ Pastikan elemen berikut tidak muncul pada artwork publik:
 
 Field sumber_data hanya membantu traceability saat QA dan tidak boleh muncul dalam artwork.
 
-## Status QA
+## Status QA Produksi dan Hubungannya dengan Editorial Status
+
+Jangan mencampur `meta.editorial_status` dengan hasil QA visual. `editorial_status` menilai storyboard dan bukti; status di bawah menilai artboard, aset, inspeksi visual, dan ekspor. Storyboard editorial READY dapat memiliki produksi visual PENDING/BLOCKED karena aset belum tersedia.
 
 Gunakan salah satu status berikut dalam laporan akhir:
 
 - PASS: seluruh pemeriksaan penting terpenuhi.
 - PASS WITH NOTES: desain dapat digunakan tetapi ada substitusi font, aset opsional yang tidak tersedia, atau catatan kecil.
 - BLOCKED: terdapat konflik struktural atau masalah besar yang menghalangi produksi final.
-- NOT FINAL — ORIGINAL PHOTO MISSING: artboard dapat dilihat, tetapi slot foto asli masih placeholder.
-- BLOCKED — RASTER ARTWORK ASSETS REQUIRED: storyboard meminta artwork raster tetapi satu atau lebih aset raster belum tersedia.
+- NOT FINAL — ORIGINAL PHOTO MISSING: artboard dapat dilihat, tetapi slot foto asli masih placeholder. Storyboard tetap dapat berstatus editorial READY; `asset_readiness` harus PENDING sampai foto asli tersedia.
+- BLOCKED — RASTER ARTWORK ASSETS REQUIRED: produksi visual meminta artwork raster tetapi satu atau lebih aset raster belum tersedia. Ini status produksi, bukan `meta.editorial_status`.
 - VISUAL QA NOT VERIFIED: hasil render tidak dapat diperiksa dan dibandingkan secara visual dengan referensi.
 
-Jangan menyebut PASS bila slide foto asli masih placeholder, artwork raster wajib belum tersedia, pemeriksaan style fidelity belum dilakukan, atau terdapat masalah yang memengaruhi kebenaran/keterbacaan.
+Jangan menyebut PASS bila slide foto asli masih placeholder, artwork raster wajib belum tersedia, pemeriksaan style fidelity belum dilakukan, atau terdapat masalah yang memengaruhi kebenaran/keterbacaan. Kekurangan tersebut menurunkan status QA produksi, bukan otomatis mengubah status editorial storyboard.
 
 ## Siapkan Ekspor
 
@@ -106,9 +108,10 @@ Laporkan secara ringkas:
 Jangan mengklaim PNG/PDF sudah diekspor atau tersedia untuk diunduh sebelum file hasil ekspor benar-benar muncul.
 
 
-## QA Editorial Metadata dan Structured Content (Carousel v1.4.0)
+## QA Editorial Metadata dan Structured Content (Carousel v1.5.0)
 
-- Periksa meta.editorial_status. Status BLOCKED berarti jangan menyatakan carousel siap produksi atau mengekspor artboard final.
+- Periksa meta.editorial_status. Status BLOCKED berarti jangan membangun artboard final karena masalah editorial.
+- Periksa meta.asset_readiness secara terpisah. Status PENDING berarti satu atau lebih aset visual belum tersedia; kerangka/placeholder dapat dibuat, tetapi jangan nyatakan produksi final atau PASS.
 - Periksa bahwa setiap swipe_trigger dijawab oleh headline/body/content_blocks pada slide berikutnya.
 - Periksa bahwa two_column_compare menampilkan tepat dua content_blocks sesuai role dan seimbang.
 - Periksa bahwa numbered_steps, checklist_saveable, dan quote_proof menampilkan jumlah content_blocks yang benar.
