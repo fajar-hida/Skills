@@ -1,6 +1,6 @@
 # CekDulu Carousel Visual Renderer
 
-Custom Skill untuk menerjemahkan output JSON Carousel Skill v1.4.0 (dan tetap membaca v1.3.0) menjadi carousel visual editable di Claude Design.
+Custom Skill untuk menerjemahkan output JSON Carousel Skill v1.5.0 (tetap membaca v1.4.0 dan v1.3.0) menjadi carousel visual editable di Claude Design.
 
 ## Isi Folder
 
@@ -13,8 +13,9 @@ Custom Skill untuk menerjemahkan output JSON Carousel Skill v1.4.0 (dan tetap me
 ## Posisi dalam Workflow CekDulu
 
 Publishing Skill
-→ Carousel Skill v1.4.0
+→ Carousel Skill v1.5.0
 → JSON storyboard + Caption + Alt Text
+→ Editorial readiness terpisah dari asset readiness
 → **External Raster Artwork Production** (wajib bila `artwork_renderer = raster_bg_plus_html_text`)
 → CekDulu Carousel Visual Renderer
 → Editable Design artboards
@@ -27,14 +28,14 @@ Skill ini adalah renderer terpisah. Tidak mengubah Carousel Skill, Publishing Sk
 ## Input Saat Menjalankan
 
 Wajib:
-- Output JSON lengkap dari Carousel Skill.
+- Output JSON lengkap dari Carousel Skill v1.5.0 atau versi kompatibel yang lebih lama.
 
 Wajib bersyarat:
 - Jika `artwork_renderer = raster_bg_plus_html_text`, satu file artwork raster eksternal untuk setiap slide `ai_penuh`.
 - Gambar referensi gaya yang digunakan saat membuat artwork raster, agar hasil canvas dapat dibandingkan dengan sumber acuannya.
 
 Opsional:
-- Foto asli untuk slot foto_asli.
+- Foto asli untuk slot foto_asli (boleh belum tersedia saat storyboard dibuat; renderer memakai placeholder dan melaporkan status produksi pending).
 - Logo CekDulu dan aset merek.
 - Gambar referensi gaya (wajib bila pengguna mengharapkan style match; selain itu opsional).
 - Caption dan Alt Text.
