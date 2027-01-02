@@ -23,7 +23,7 @@ Gerbang wajib sebelum Carousel Skill menulis headline dan copy slide. Cegah hook
 
 ## 2. Pattern Eligibility Gate
 
-Periksa prasyarat pada pola-15.md sebelum memilih pola. Jangan memilih pola hanya karena formatnya menarik. Komparasi butuh dua objek pada kriteria yang sama. Storytelling butuh pengalaman nyata. Testimoni butuh ulasan asli yang dapat ditelusuri. Unboxing/BTS/before-after butuh bukti kejadian dan/atau foto asli yang sesuai. Flash sale butuh validasi harga dan periode promo pada waktu produksi.
+Periksa prasyarat pada pola-15.md sebelum memilih pola. Jangan memilih pola hanya karena formatnya menarik. Komparasi butuh dua objek pada kriteria yang sama. Pola storytelling personal/first-person (terutama pola 6–9) butuh pengalaman atau kejadian nyata yang terdokumentasi; narasi editorial non-first-person boleh merangkai fakta dari artikel selama tidak menciptakan orang, adegan, dialog, atau pengalaman. Testimoni butuh ulasan asli yang dapat ditelusuri. Unboxing/BTS/before-after butuh bukti kejadian dan/atau foto asli yang sesuai. Flash sale butuh validasi harga dan periode promo pada waktu produksi.
 
 Jika pola tidak eligible, pilih pola alternatif yang eligible dalam kategori sama dan catat di storyboard_qa.pattern_selection. Jika tidak ada alternatif valid atau pengguna melarang penggantian pola, set BLOCKED.
 
