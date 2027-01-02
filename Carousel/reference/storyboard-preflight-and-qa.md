@@ -118,7 +118,7 @@ Tambahkan `meta.asset_readiness` dengan bentuk:
 }
 ```
 
-Gunakan `READY` hanya bila seluruh aset yang diperlukan untuk produksi akhir tersedia dan teridentifikasi. Gunakan `PENDING` bila satu atau lebih aset visual belum dilampirkan. Sebutkan aset yang hilang secara spesifik; jangan menandai aset yang sebenarnya sudah tersedia sebagai missing.
+Gunakan `READY` hanya bila seluruh aset yang diperlukan untuk produksi akhir tersedia dan teridentifikasi. Gunakan `PENDING` bila satu atau lebih aset wajib belum dilampirkan. `missing_assets` hanya memuat aset yang benar-benar dibutuhkan oleh desain/permintaan aktif, misalnya foto untuk slot foto_asli, artwork raster wajib, atau logo/font yang secara eksplisit diminta; jangan memasukkan aset opsional yang tidak digunakan. Sebutkan aset yang hilang secara spesifik dan jangan menandai aset yang sebenarnya sudah tersedia sebagai missing.
 
 Aturan penting:
 - Foto untuk satu slot `foto_asli` yang belum dilampirkan biasanya hanya membuat `asset_readiness.status = PENDING`; storyboard tetap dapat berstatus `READY` atau `READY_WITH_OMISSIONS`.
