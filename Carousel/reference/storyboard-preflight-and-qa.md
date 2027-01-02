@@ -1,4 +1,4 @@
-# Storyboard Preflight & Editorial QA — Carousel v1.4.0
+# Storyboard Preflight & Editorial QA — Carousel v1.5.0
 
 ## Tujuan
 
@@ -27,6 +27,8 @@ Periksa prasyarat pada pola-15.md sebelum memilih pola. Jangan memilih pola hany
 
 Jika pola tidak eligible, pilih pola alternatif yang eligible dalam kategori sama dan catat di storyboard_qa.pattern_selection. Jika tidak ada alternatif valid atau pengguna melarang penggantian pola, set BLOCKED.
 
+Urutan slide pada katalog pola adalah kerangka rekomendasi, bukan urutan wajib yang kaku. Setelah memilih pola, susun ulang posisi fungsi slide bila diperlukan agar penjelasan mengikuti urutan bukti dan kebutuhan pembaca. Pertahankan tujuan inti pola, prasyarat buktinya, jumlah slide yang diminta, dan satu slot foto asli. Posisi foto yang ditandai sebagai default juga merupakan saran awal; pindahkan ke slide yang paling relevan secara naratif dan perbarui `meta.slide_foto_asli`.
+
 ## 3. Tentukan Angle dan Peta Alur
 
 Tentukan satu angle paling bernilai dari sumber dan satu pertanyaan/kebutuhan pembaca yang dijawab. Susun outline internal sebelum copy:
@@ -40,7 +42,8 @@ Pastikan:
 - Slide 1 tidak menjanjikan perbandingan, hasil, angka, atau kesimpulan yang tidak dibahas slide berikutnya.
 - Slide foto asli ditempatkan pada bagian cerita yang memang memerlukan identifikasi visual.
 - Slide saveable memberi manfaat praktis mandiri di paruh kedua.
-- Setidaknya satu kondisi kurang cocok/tidak cocok berbasis informasi yang tersedia. Jangan menciptakan batasan.
+- Tampilkan kondisi produk kurang cocok hanya bila sumber menyediakan bukti spesifik. Jika bukti itu tidak ada, jangan membuatnya demi memenuhi checklist; gunakan trade-off, keterbatasan yang benar-benar diketahui, atau pertanyaan verifikasi yang didukung sumber. Kondisi `kurang cocok` tidak boleh disimpulkan hanya dari ketiadaan informasi.
+- Jangan menyamakan keterbatasan data dengan bukti bahwa produk tidak cocok. Bila angle yang diminta secara eksplisit bergantung pada klaim ketidakcocokan yang tidak didukung, pilih angle lain atau set BLOCKED.
 
 ## 4. Swipe Trigger → Payoff Audit
 
@@ -101,7 +104,29 @@ Jangan membandingkan angka teknis di satu sisi dengan konteks penggunaan yang ti
 - Kondisi produk kurang cocok disampaikan bersyarat dan faktual.
 - Caption dan Alt Text tidak menambahkan klaim baru.
 
-## 7. Meta QA Output
+## 7. Pisahkan Editorial Readiness dan Asset Readiness
+
+`editorial_status` menilai apakah cerita, bukti, pola, transisi, layout, dan copy publik dapat dipertanggungjawabkan. Status ini tidak mengukur apakah semua file visual sudah tersedia.
+
+Tambahkan `meta.asset_readiness` dengan bentuk:
+
+```json
+{
+  "status": "PENDING",
+  "missing_assets": ["Foto asli untuk slide 4", "Artwork raster untuk slide 1, 2, 3, 5, 6"],
+  "notes": ["Slot foto asli dapat memakai placeholder sampai aset diberikan."]
+}
+```
+
+Gunakan `READY` hanya bila seluruh aset yang diperlukan untuk produksi akhir tersedia dan teridentifikasi. Gunakan `PENDING` bila satu atau lebih aset visual belum dilampirkan. Sebutkan aset yang hilang secara spesifik; jangan menandai aset yang sebenarnya sudah tersedia sebagai missing.
+
+Aturan penting:
+- Foto untuk satu slot `foto_asli` yang belum dilampirkan biasanya hanya membuat `asset_readiness.status = PENDING`; storyboard tetap dapat berstatus `READY` atau `READY_WITH_OMISSIONS`.
+- Artwork raster eksternal yang belum tersedia juga membuat kesiapan aset `PENDING`, bukan `editorial_status = BLOCKED`.
+- Jika foto/dokumen merupakan bukti yang diwajibkan oleh pola (misalnya bukti before-after, unboxing, BTS, atau pengalaman nyata), ketiadaannya adalah masalah `pattern eligibility`, bukan sekadar kekurangan aset produksi.
+- Jangan mengklaim visual final atau ekspor final telah selesai selama aset wajib masih pending.
+
+## 8. Meta QA Output
 
 Isi meta.storyboard_qa:
 
@@ -118,10 +143,12 @@ Isi meta.storyboard_qa:
 
 Jangan tulis PASS bila pemeriksaan belum terpenuhi.
 
-## 8. Gerbang Status Akhir
+## 9. Gerbang Status Akhir
 
-- READY: angle, bukti, pola, transition, layout, dan copy publik lolos.
-- READY_WITH_OMISSIONS: sebagian data/claim dihilangkan, tetapi storyboard yang tersisa lengkap dan akurat.
+- READY: angle, bukti, pola, transition, layout, dan copy publik lolos tanpa penghilangan material.
+- READY_WITH_OMISSIONS: sebagian data/klaim dihilangkan, tetapi storyboard yang tersisa tetap lengkap dan akurat.
 - BLOCKED: tidak ada angle/struktur yang dapat diselesaikan dengan bukti tersedia tanpa mengarang atau menyesatkan.
+
+Status editorial tersebut berdiri sendiri dari `asset_readiness`. Storyboard editorial yang READY dapat memiliki aset PENDING.
 
 Jika BLOCKED, meta.blockers berisi alasan konkret, slides harus [], dan Caption/Alt Text publik tidak dibuat.
