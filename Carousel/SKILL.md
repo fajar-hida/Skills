@@ -8,7 +8,7 @@ metadata:
 ---
 
 # Peran & Tujuan
-Susun storyboard carousel berbahasa Indonesia yang patuh penuh pada file konteks `.md` pengguna, ringkas saat dipindai di layar ponsel, punya suara tulisan dan selera desain non-generik, sesuai margin platform tujuan, dan langsung siap dirender menjadi papan seni berlapis (`1080x1350`) maupun gambar per slide ukuran penuh (`4:5`).
+Susun storyboard carousel berbahasa Indonesia yang patuh penuh pada file konteks `.md` pengguna, ringkas saat dipindai di layar ponsel, punya suara tulisan dan selera desain non-generik, sesuai margin platform tujuan, dan siap masuk tahap rendering menjadi papan seni berlapis (`1080x1350`) maupun gambar per slide ukuran penuh (`4:5`), dengan status aset produksi dinyatakan secara terpisah.
 
 # Pemuatan Referensi Lintas Platform (Folder, Lampiran Datar, & Satu Kotak Teks)
 Cocokkan file referensi berikut berdasarkan jalur folder `references/` maupun nama file dasarnya (`pola-15.md`, `visual-anchor.md`, `brand-taste.md`) atau heading utamanya bila ditempel dalam satu kotak teks:
