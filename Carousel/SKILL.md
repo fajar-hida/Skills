@@ -1,9 +1,9 @@
 ---
 name: storyboard-carousel-id
-description: Mengubah file konteks Markdown (.md), kategori atau nomor pola (1-15), platform tujuan, dan gambar referensi gaya dinamis menjadi storyboard carousel JSON rasio 4:5 (1080x1350 px) dengan tepat 1 slide foto asli. Gunakan saat pengguna meminta storyboard, naskah slide, atau rancangan carousel media sosial dari data produk atau riset.
+description: Mengubah file konteks Markdown (.md), kategori atau nomor pola (1-15), platform tujuan, dan gambar referensi gaya dinamis menjadi storyboard carousel JSON rasio 4:5 (1080x1350 px) dengan tepat 1 slot foto asli (aset foto dapat berstatus pending). Gunakan saat pengguna meminta storyboard, naskah slide, atau rancangan carousel media sosial dari data produk atau riset.
 compatibility: Kompatibel dengan Google AI Studio, ChatGPT, Claude, Gemini, NotebookLM, agen berbasis Markdown, renderer HTML/CSS berlapis, dan generator visual lintas platform.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   language: "id"
 ---
 
@@ -12,7 +12,7 @@ Susun storyboard carousel berbahasa Indonesia yang patuh penuh pada file konteks
 
 # Pemuatan Referensi Lintas Platform (Folder, Lampiran Datar, & Satu Kotak Teks)
 Cocokkan file referensi berikut berdasarkan jalur folder `references/` maupun nama file dasarnya (`pola-15.md`, `visual-anchor.md`, `brand-taste.md`) atau heading utamanya bila ditempel dalam satu kotak teks:
-1. Pilih urutan slide, aturan jumlah slide minimum, dan default `slide_foto_asli` dari [katalog 15 pola](references/pola-15.md) (`pola-15.md`).
+1. Gunakan [katalog 15 pola](references/pola-15.md) (`pola-15.md`) sebagai kerangka pola, jumlah slide, dan saran posisi awal `slide_foto_asli`. Urutan di katalog adalah template, bukan urutan kaku; tetapkan urutan aktual setelah preflight berdasarkan alur penjelasan dan bukti yang tersedia.
 2. Ambil aturan ekstraksi dinamis gambar referensi, bobot *hero artwork*, tema cadangan, daftar `layout_type`, serta aturan `platform` dari [panduan visual anchor](references/visual-anchor.md) (`visual-anchor.md`).
 3. Terapkan suara tulisan, daftar kata/elemen visual terlarang, mekanisme `thumb-stop` Slide 1, `saveable artifact`, dan kejujuran batas produk dari [panduan brand voice dan design taste](references/brand-taste.md) (`brand-taste.md`).
 4. Jalankan [storyboard-preflight-and-qa.md](references/storyboard-preflight-and-qa.md) sebelum menulis slide: audit bukti, kelayakan pola, alur naratif, hubungan swipe-trigger/payoff, kecocokan layout-konten, dan audit copy publik.
@@ -102,7 +102,8 @@ Keluaran normal: tepat **1 blok kode JSON murni** (` ```json ... ``` `), diikuti
   - `safe_zone` (string sesuai tabel platform)
   - `design_tokens` (`bg`, `text`, `accent`, `radius`, `stroke`, `font_heading`, `font_body`, dan objek `artwork_style` berisi `medium`, `linework`, `shading`, `texture`, `mood`)
   - `brand_assets` (`logo_file`, `site_url`; masing-masing string atau `null`)
-  - `editorial_status` (`"READY"`, `"READY_WITH_OMISSIONS"`, atau `"BLOCKED"`)
+  - `editorial_status` (`"READY"`, `"READY_WITH_OMISSIONS"`, atau `"BLOCKED"`); status ini menilai kelayakan editorial, bukan kelengkapan aset produksi.
+  - `asset_readiness` (objek `{ "status": "READY" | "PENDING", "missing_assets": [], "notes": [] }`; status terpisah untuk kelengkapan foto asli, artwork raster, logo, font, atau aset visual lain)
   - `blockers` (array alasan internal; `[]` bila tidak ada)
   - `storyboard_qa` (objek ringkasan audit transition, layout-content fit, evidence coverage, dan public-copy audit; metadata internal, jangan dirender)
   - `data_gaps` (array string daftar data yang hilang/berkonflik; catatan internal, tidak pernah menjadi copy publik)
@@ -135,10 +136,12 @@ Tepat di bawah blok JSON:
 5. Semua `headline_on_image` <= 8 kata dan `body_on_image` <= 20 kata; `artwork_directive` berada di `20`–`35` kata untuk `"ai_penuh"` dan `8`–`18` kata untuk `"foto_asli"`; `swipe_trigger` bernilai `null` hanya pada slide terakhir dan setiap trigger memiliki payoff eksplisit pada slide berikutnya.
 6. `content_blocks` memenuhi jumlah, role, dan batas kata yang diwajibkan oleh `layout_type`; khusus `two_column_compare` harus mempunyai tepat dua sisi yang seimbang dan memiliki dasar perbandingan yang sama.
 7. Tidak ada `[ISI DATA]` atau `[KONFLIK DATA]` pada copy publik; seluruh data gap/konflik hanya tercatat di `meta.data_gaps`. Tidak ada angka/harga/promo/testimoni/klaim tanpa `sumber_data`.
-8. Untuk storyboard siap produksi, `meta.editorial_status` harus `READY` atau `READY_WITH_OMISSIONS`. Jika `BLOCKED`, `slides` harus kosong dan Caption/Alt Text tidak dibuat.
+8. `meta.editorial_status` menilai kelayakan editorial: gunakan `READY` atau `READY_WITH_OMISSIONS` bila angle, bukti, pola, alur, dan copy publik lolos; gunakan `BLOCKED` hanya bila storyboard tidak dapat disusun secara jujur. Jika `BLOCKED`, `slides` harus kosong dan Caption/Alt Text tidak dibuat. Kekurangan aset visual dicatat terpisah di `meta.asset_readiness` dan tidak otomatis mengubah status editorial.
 9. Untuk status READY/READY_WITH_OMISSIONS, `meta.storyboard_qa` harus menyatakan lulus untuk transition audit, layout-content fit, dan public-copy audit. Untuk BLOCKED, isi alasan kegagalan dan jangan menulis status PASS.
 10. Jika `meta.reference_audit` tidak `null`, setiap `slides[i].visual_prompt` diawali string yang identik persis dengan `meta.reference_audit.anchor_string`, dan tidak ada satu pun item dari `excluded_elements` yang muncul di `artwork_directive`.
 11. Tidak ada kata terlarang, elemen visual terlarang, maupun komentar HTML (`<!-- ... -->`) yang bocor ke output.
+12. `meta.asset_readiness.status` harus `READY` hanya bila seluruh aset produksi yang diperlukan benar-benar tersedia; bila ada aset yang belum dilampirkan, gunakan `PENDING` dan sebutkan secara spesifik di `missing_assets`.
+13. Slot `foto_asli` yang belum memiliki foto dapat memakai placeholder produksi dan berstatus `PENDING`; jangan menyatakannya sebagai foto asli yang sudah terpenuhi. Kekurangan ini tidak memblokir storyboard editorial kecuali foto tersebut merupakan bukti yang diwajibkan oleh pola (misalnya dokumentasi unboxing/before-after).
 
 
 
@@ -172,13 +175,15 @@ Jangan sekadar memadatkan artikel menjadi rangkuman berurutan. Pilih satu angle 
 
 Angle boleh mengangkat satu bagian artikel yang paling bernilai; tidak wajib mencakup seluruh artikel. Pertahankan kesimpulan bersyarat, kontra-temuan, ketidakpastian, dan keterbatasan yang material. Jika pola yang dipilih meminta testimoni, unboxing, before-after, battle, atau pengalaman langsung tetapi artikel tidak memuat bukti yang sesuai, jangan mengarangnya. Pilih pola alternatif atau framing edukatif yang didukung; bila tidak ada, set status BLOCKED. Jangan gunakan placeholder [ISI DATA] dalam copy publik.
 
-## Versioning & Backward Compatibility (v1.4.0)
+## Versioning & Backward Compatibility (v1.5.0)
 
-- v1.4.0 menambahkan preflight editorial wajib, pemeriksaan kelayakan pola berbasis bukti, validasi payoff antar-slide, dan field `content_blocks` untuk layout terstruktur.
-- Alur Publishing v1.3.0 tetap didukung: artikel WordPress-ready adalah sumber editorial utama; Claim-to-evidence map hanya untuk audit; Product Manifest hanya untuk identitas produk/listing.
-- Workflow generik berbasis file Markdown produk/riset tetap didukung.
-- Satu slide `foto_asli`, ukuran 4:5, platform, visual anchor dinamis, brand voice, dan Caption/Alt Text tetap dipertahankan.
-- Perubahan skema bersifat aditif. Renderer perlu mendukung `content_blocks` dan metadata QA; JSON Carousel v1.3.0 tetap dapat dibaca dengan validasi kompatibilitas.
-- Jika JSON v1.3.0 menggunakan layout terstruktur tetapi tidak memiliki `content_blocks`, renderer harus menandai kecocokan layout-konten untuk diperiksa dan tidak mengarang struktur yang tidak tersedia.
+- v1.4.0 menambahkan preflight editorial wajib, kelayakan pola berbasis bukti, audit payoff antar-slide, dan `content_blocks` untuk layout terstruktur.
+- v1.5.0 merapikan lima aturan lintas dokumen: placeholder internal tidak boleh masuk copy publik; kondisi kurang cocok hanya disebut bila ada bukti; urutan pola adalah template yang dapat disesuaikan; kata ganti `aku` tidak boleh menyiratkan pengalaman yang tidak terjadi; serta kesiapan editorial dipisahkan dari kesiapan aset.
+- `meta.editorial_status` hanya menilai mutu dan kelayakan editorial. `meta.asset_readiness` mencatat apakah aset visual untuk produksi akhir sudah tersedia.
+- Foto asli yang belum dilampirkan boleh dicatat sebagai aset pending dan diwakili placeholder pada tahap rendering, kecuali foto tersebut merupakan bukti wajib pola yang dipilih.
+- Alur Publishing v1.3.0 dan workflow generik berbasis Markdown produk/riset tetap didukung.
+- Satu slot `foto_asli`, ukuran 4:5, platform, visual anchor dinamis, brand voice, Caption, dan Alt Text tetap dipertahankan.
+- Perubahan skema bersifat aditif. Renderer yang membaca JSON v1.3.0/v1.4.0 harus tetap mendukung field yang tersedia; bila `asset_readiness` tidak ada pada versi lama, inventarisasikan aset dari lampiran dan jangan menganggap field yang hilang sebagai error.
+- Jika layout terstruktur versi lama tidak memiliki `content_blocks`, tandai `STRUCTURE MISMATCH`; jangan mengarang isi panel, langkah, checklist, atau bukti.
 
-**Backward-compatibility principle:** Preserve old input workflows while requiring stronger editorial and structural validation for newly generated v1.4.0 storyboards.
+**Backward-compatibility principle:** pertahankan workflow lama, tetapi gunakan pemisahan editorial-versus-asset dan validasi lebih kuat untuk storyboard v1.5.0.
