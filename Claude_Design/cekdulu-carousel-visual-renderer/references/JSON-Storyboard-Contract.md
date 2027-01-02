@@ -2,7 +2,7 @@
 
 ## Tujuan
 
-Dokumen ini menjelaskan cara membaca output JSON dari Carousel Skill v1.4.0 (backward-compatible with v1.3.0) untuk produksi visual. JSON adalah kontrak storyboard universal; bukan format file impor native Claude Design.
+Dokumen ini menjelaskan cara membaca output JSON dari Carousel Skill v1.5.0 (backward-compatible dengan v1.4.0 dan v1.3.0) untuk produksi visual. JSON adalah kontrak storyboard universal; bukan format file impor native Claude Design.
 
 Jangan meminta pengguna membuat JSON baru bila output Carousel Skill yang lengkap sudah tersedia.
 
@@ -49,7 +49,8 @@ Caption dan Alt Text berada di luar objek JSON pada output Carousel Skill. Simpa
 | design_tokens | Palet, tipografi, bentuk, garis, dan gaya artwork. |
 | brand_assets | Nama aset yang dapat digunakan bila file aktual tersedia. |
 | data_gaps | Catatan kekurangan atau konflik data. Metadata internal; jangan tampilkan pada artwork. |
-| editorial_status | READY, READY_WITH_OMISSIONS, atau BLOCKED. Jangan render storyboard BLOCKED. |
+| editorial_status | READY, READY_WITH_OMISSIONS, atau BLOCKED. Ini status editorial; jangan render storyboard BLOCKED. |
+| asset_readiness | Status kelengkapan aset visual (`READY` atau `PENDING`), beserta missing_assets dan notes. Tidak mengubah editorial_status. |
 | blockers | Alasan mengapa storyboard tidak siap; metadata internal. |
 | storyboard_qa | Hasil audit editorial; jangan render sebagai teks desain. |
 
@@ -80,6 +81,7 @@ Lakukan pemeriksaan berikut sebelum membangun canvas:
 - meta harus tersedia.
 - Jika editorial_status = BLOCKED, slides harus [] dan produksi dihentikan.
 - Jika editorial_status = READY/READY_WITH_OMISSIONS, slides harus tersedia dan jumlah objek slides harus sama dengan meta.jumlah_slide.
+- Pada JSON v1.5.0, periksa meta.asset_readiness secara terpisah. Jika field ini tidak ada pada JSON v1.3.0/v1.4.0, inventarisasikan aset dari lampiran; jangan anggap ketiadaan field sebagai kesalahan format.
 - Nomor slide harus berurutan 1 sampai N.
 - Tepat satu slide mempunyai mode_visual foto_asli.
 - Nomor slide tersebut harus sama dengan meta.slide_foto_asli.
@@ -89,7 +91,7 @@ Lakukan pemeriksaan berikut sebelum membangun canvas:
 - Swipe trigger pada slide terakhir harus null.
 - Slide foto_asli harus mencantumkan kebutuhan area foto di foto_asli_slot/layers.
 - Caption dan Alt Text tidak boleh dianggap bagian dari array slides.
-- Untuk `raster_bg_plus_html_text`, pastikan satu raster artwork tersedia untuk setiap slide ai_penuh sebelum status final.
+- Untuk `raster_bg_plus_html_text`, pastikan satu raster artwork tersedia untuk setiap slide ai_penuh sebelum status produksi final. Kekurangan aset raster membuat kesiapan aset/produksi pending atau blocked, bukan mengubah status editorial storyboard.
 - Periksa keselarasan setiap swipe trigger dengan payoff eksplisit pada slide berikutnya. Tandai mismatch untuk revisi storyboard; jangan mengarang isi.
 - Jika editorial_status = BLOCKED, jangan bangun artboard final; tampilkan blockers.
 - Untuk storyboard v1.4.0, validasi content_blocks sesuai layout. Jika field tersebut hilang pada layout yang memerlukannya, tandai STRUCTURE MISMATCH.
@@ -111,7 +113,7 @@ Gunakan 2–3 content_blocks ber-role step. Susun nomor dan arah baca menurut ur
 
 ### split_photo_right
 
-Hanya untuk slide foto_asli. Area teks menempati sekitar sisi kiri; sisi kanan disediakan untuk foto aktual. Bila foto tidak tersedia, gunakan placeholder yang jelas dan mudah diganti. Jangan membuat gambar generatif untuk menutup slot tersebut.
+Hanya untuk slide foto_asli. Area teks menempati sekitar sisi kiri; sisi kanan disediakan untuk foto aktual. Bila foto tidak tersedia, gunakan placeholder yang jelas dan mudah diganti, catat slot tersebut sebagai aset pending, dan jangan membuat gambar generatif untuk menutup slot. Placeholder tidak boleh disamarkan sebagai foto asli.
 
 ### checklist_saveable
 
@@ -161,6 +163,17 @@ Jika meta, layout, atau jumlah slide bertentangan dengan elemen slides:
 3. Tanyakan keputusan pengguna hanya untuk konflik yang benar-benar menghalangi produksi.
 4. Jika masalah tidak menghalangi produksi visual, bangun desain dengan data yang valid dan tandai keterbatasannya dalam laporan.
 
+
+## Editorial Status dan Asset Readiness (Carousel v1.5.0)
+
+Dua status ini menjawab pertanyaan yang berbeda:
+
+- `meta.editorial_status`: apakah storyboard jujur, didukung bukti, dan memiliki struktur naratif yang valid.
+- `meta.asset_readiness.status`: apakah seluruh file visual yang dibutuhkan untuk produksi akhir sudah tersedia.
+
+Contoh: storyboard dapat berstatus editorial `READY` sementara `asset_readiness.status = PENDING` karena foto produk asli atau artwork raster belum dilampirkan. Renderer boleh membangun kerangka artboard dan placeholder yang jelas, tetapi tidak boleh menyebut hasilnya final atau PASS produksi.
+
+Jika aset yang hilang justru merupakan bukti wajib pola (misalnya dokumentasi before-after/unboxing), masalahnya harus ditangani pada pattern eligibility sebelum status editorial READY diberikan.
 
 ## Content Blocks v1.4.0
 
