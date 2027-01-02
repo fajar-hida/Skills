@@ -46,7 +46,7 @@ Opsional:
 2. Unggah ZIP melalui pengaturan Skills di Claude dan aktifkan skill setelah proses unggah.
 3. Buka percakapan Claude dan aktifkan Design melalui Output > Design atau pilih template Design pada Artifacts.
 4. Lampirkan file JSON output Carousel Skill.
-5. Lampirkan foto asli yang akan ditempatkan pada slide yang ditentukan oleh meta.slide_foto_asli.
+5. Lampirkan foto asli untuk slide yang ditentukan oleh meta.slide_foto_asli bila tersedia. Jika belum tersedia, renderer akan membuat placeholder dan melaporkan status produksi belum final.
 6. Jika `artwork_renderer = raster_bg_plus_html_text`, buat satu artwork raster per slide `ai_penuh` menggunakan image generator eksternal. Lampirkan gambar referensi gaya yang sama pada setiap generasi. Panduan dan prompt tersedia di `references/Raster-Artwork-Workflow.md`.
 7. Lampirkan seluruh artwork raster tersebut, gambar referensi gaya, logo, dan aset tambahan ke Claude Design.
 8. Minta Claude membangun semua artboard langsung pada canvas menggunakan skill ini. Claude Design menyusun aset yang diimpor; ia bukan image generator.
